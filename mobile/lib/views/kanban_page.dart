@@ -116,41 +116,47 @@ class _KanbanPageState extends State<KanbanPage> {
   Future<void> _addCardDialog(int colIdx) async {
     final ctrl = TextEditingController();
     final colors = widget.colors;
-    final text = await showDialog<String>(
-      context: context,
-      builder: (ctx) => JiyueDialog(
-        colors: colors,
-        icon: 'plus',
-        title: tr('Nueva tarjeta', 'New Card'),
-        content: JiyueTextField(
+    String? text;
+    try {
+      text = await showDialog<String>(
+        context: context,
+        builder: (ctx) => JiyueDialog(
           colors: colors,
-          controller: ctrl,
-          autofocus: true,
-          hintText: tr('Escribe la tarea...', 'Enter task...'),
+          icon: 'plus',
+          title: tr('Nueva tarjeta', 'New Card'),
+          content: JiyueTextField(
+            colors: colors,
+            controller: ctrl,
+            autofocus: true,
+            hintText: tr('Escribe la tarea...', 'Enter task...'),
+          ),
+          actions: [
+            JiyueButton(
+              colors: colors,
+              label: tr('Cancelar', 'Cancel'),
+              kind: JiyueButtonKind.secondary,
+              size: JiyueControlSize.sm,
+              onPressed: () => Navigator.of(ctx).pop(null),
+            ),
+            const SizedBox(width: 8),
+            JiyueButton(
+              colors: colors,
+              label: tr('Añadir', 'Add'),
+              icon: 'check',
+              kind: JiyueButtonKind.primary,
+              size: JiyueControlSize.sm,
+              onPressed: () => Navigator.of(ctx).pop(ctrl.text.trim()),
+            ),
+          ],
         ),
-        actions: [
-          JiyueButton(
-            colors: colors,
-            label: tr('Cancelar', 'Cancel'),
-            kind: JiyueButtonKind.secondary,
-            size: JiyueControlSize.sm,
-            onPressed: () => Navigator.of(ctx).pop(null),
-          ),
-          const SizedBox(width: 8),
-          JiyueButton(
-            colors: colors,
-            label: tr('Añadir', 'Add'),
-            icon: 'check',
-            kind: JiyueButtonKind.primary,
-            size: JiyueControlSize.sm,
-            onPressed: () => Navigator.of(ctx).pop(ctrl.text.trim()),
-          ),
-        ],
-      ),
-    );
+      );
+    } finally {
+      ctrl.dispose();
+    }
+    if (!mounted) return;
     if (text != null && text.isNotEmpty) {
       setState(() {
-        _columns[colIdx].cards.add(_KanbanCard(text, false));
+        _columns[colIdx].cards.add(_KanbanCard(text!, false));
         _dirty = true;
       });
     }
@@ -159,41 +165,47 @@ class _KanbanPageState extends State<KanbanPage> {
   Future<void> _addColumnDialog() async {
     final ctrl = TextEditingController();
     final colors = widget.colors;
-    final name = await showDialog<String>(
-      context: context,
-      builder: (ctx) => JiyueDialog(
-        colors: colors,
-        icon: 'plus',
-        title: tr('Nueva columna', 'New Column'),
-        content: JiyueTextField(
+    String? name;
+    try {
+      name = await showDialog<String>(
+        context: context,
+        builder: (ctx) => JiyueDialog(
           colors: colors,
-          controller: ctrl,
-          autofocus: true,
-          hintText: tr('Nombre de la columna...', 'Column title...'),
+          icon: 'plus',
+          title: tr('Nueva columna', 'New Column'),
+          content: JiyueTextField(
+            colors: colors,
+            controller: ctrl,
+            autofocus: true,
+            hintText: tr('Nombre de la columna...', 'Column title...'),
+          ),
+          actions: [
+            JiyueButton(
+              colors: colors,
+              label: tr('Cancelar', 'Cancel'),
+              kind: JiyueButtonKind.secondary,
+              size: JiyueControlSize.sm,
+              onPressed: () => Navigator.of(ctx).pop(null),
+            ),
+            const SizedBox(width: 8),
+            JiyueButton(
+              colors: colors,
+              label: tr('Añadir', 'Add'),
+              icon: 'check',
+              kind: JiyueButtonKind.primary,
+              size: JiyueControlSize.sm,
+              onPressed: () => Navigator.of(ctx).pop(ctrl.text.trim()),
+            ),
+          ],
         ),
-        actions: [
-          JiyueButton(
-            colors: colors,
-            label: tr('Cancelar', 'Cancel'),
-            kind: JiyueButtonKind.secondary,
-            size: JiyueControlSize.sm,
-            onPressed: () => Navigator.of(ctx).pop(null),
-          ),
-          const SizedBox(width: 8),
-          JiyueButton(
-            colors: colors,
-            label: tr('Añadir', 'Add'),
-            icon: 'check',
-            kind: JiyueButtonKind.primary,
-            size: JiyueControlSize.sm,
-            onPressed: () => Navigator.of(ctx).pop(ctrl.text.trim()),
-          ),
-        ],
-      ),
-    );
+      );
+    } finally {
+      ctrl.dispose();
+    }
+    if (!mounted) return;
     if (name != null && name.isNotEmpty) {
       setState(() {
-        _columns.add(_KanbanColumn(name, []));
+        _columns.add(_KanbanColumn(name!, []));
         _dirty = true;
       });
     }

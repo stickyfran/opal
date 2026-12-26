@@ -1733,38 +1733,43 @@ class _ReaderPageState extends State<ReaderPage> {
                               InkWell(
                                 onTap: () async {
                                   final ctrl = TextEditingController(text: matchedLine);
-                                  final edited = await showDialog<String>(
-                                    context: ctx,
-                                    builder: (dctx) => JiyueDialog(
-                                      colors: colors,
-                                      icon: 'code',
-                                      title: tr('Editar código de imagen', 'Edit Image Code'),
-                                      content: JiyueTextField(
+                                  String? edited;
+                                  try {
+                                    edited = await showDialog<String>(
+                                      context: ctx,
+                                      builder: (dctx) => JiyueDialog(
                                         colors: colors,
-                                        controller: ctrl,
-                                        autofocus: true,
-                                        maxLines: 3,
+                                        icon: 'code',
+                                        title: tr('Editar código de imagen', 'Edit Image Code'),
+                                        content: JiyueTextField(
+                                          colors: colors,
+                                          controller: ctrl,
+                                          autofocus: true,
+                                          maxLines: 3,
+                                        ),
+                                        actions: [
+                                          JiyueButton(
+                                            colors: colors,
+                                            label: tr('Cancelar', 'Cancel'),
+                                            kind: JiyueButtonKind.secondary,
+                                            size: JiyueControlSize.sm,
+                                            onPressed: () => Navigator.of(dctx).pop(null),
+                                          ),
+                                          const SizedBox(width: 8),
+                                          JiyueButton(
+                                            colors: colors,
+                                            label: tr('Aplicar', 'Apply'),
+                                            icon: 'check',
+                                            kind: JiyueButtonKind.primary,
+                                            size: JiyueControlSize.sm,
+                                            onPressed: () => Navigator.of(dctx).pop(ctrl.text),
+                                          ),
+                                        ],
                                       ),
-                                      actions: [
-                                        JiyueButton(
-                                          colors: colors,
-                                          label: tr('Cancelar', 'Cancel'),
-                                          kind: JiyueButtonKind.secondary,
-                                          size: JiyueControlSize.sm,
-                                          onPressed: () => Navigator.of(dctx).pop(null),
-                                        ),
-                                        const SizedBox(width: 8),
-                                        JiyueButton(
-                                          colors: colors,
-                                          label: tr('Aplicar', 'Apply'),
-                                          icon: 'check',
-                                          kind: JiyueButtonKind.primary,
-                                          size: JiyueControlSize.sm,
-                                          onPressed: () => Navigator.of(dctx).pop(ctrl.text),
-                                        ),
-                                      ],
-                                    ),
-                                  );
+                                    );
+                                  } finally {
+                                    ctrl.dispose();
+                                  }
                                   if (edited != null && edited != matchedLine) {
                                     await _replaceImageLine(matchedLine, edited);
                                     if (ctx.mounted) Navigator.of(ctx).pop();

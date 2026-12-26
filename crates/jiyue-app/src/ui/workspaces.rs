@@ -295,7 +295,7 @@ mod tests {
             left_sidebar_open: false,
             right_sidebar_open: true,
         };
-        save_workspaces(&tmp, &[snap.clone()]);
+        save_workspaces(&tmp, std::slice::from_ref(&snap));
         assert_eq!(load_workspaces(&tmp), vec![snap]);
 
         save_view_mode(&tmp, "notes/spec.md", ViewMode::Read);
