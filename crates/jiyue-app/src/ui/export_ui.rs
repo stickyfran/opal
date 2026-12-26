@@ -92,7 +92,10 @@ pub fn run(app: &mut RustdianApp, cmd: Command, cx: &mut Context<RustdianApp>) {
     match cmd {
         Command::OpenHtmlDialog => {
             if active_target(app, cx).is_none() {
-                app.toast(ToastKind::Info, crate::i18n::tr("No hay nota abierta", "No open note"));
+                app.toast(
+                    ToastKind::Info,
+                    crate::i18n::tr("No hay nota abierta", "No open note"),
+                );
             } else {
                 app.ext.export.modal = true;
             }
@@ -110,7 +113,10 @@ pub fn palette_commands() -> Vec<PaletteCommand> {
     use crate::i18n::tr;
     vec![
         PaletteCommand {
-            label: tr("Exportar nota actual como HTML…", "Export active note as HTML…"),
+            label: tr(
+                "Exportar nota actual como HTML…",
+                "Export active note as HTML…",
+            ),
             icon: "file-text",
             shortcut: "",
             command: AppCommand::Ext(ExtCommand::Export(Command::OpenHtmlDialog)),
@@ -128,13 +134,19 @@ pub fn palette_commands() -> Vec<PaletteCommand> {
             command: AppCommand::Ext(ExtCommand::Export(Command::CopyMarkdown)),
         },
         PaletteCommand {
-            label: tr("Exportar toda la bóveda como sitio web…", "Export vault as static site…"),
+            label: tr(
+                "Exportar toda la bóveda como sitio web…",
+                "Export vault as static site…",
+            ),
             icon: "folder-open",
             shortcut: "",
             command: AppCommand::Ext(ExtCommand::Export(Command::ExportSite)),
         },
         PaletteCommand {
-            label: tr("Exportar nota y adjuntos como ZIP…", "Export Note + Attachments as ZIP…"),
+            label: tr(
+                "Exportar nota y adjuntos como ZIP…",
+                "Export Note + Attachments as ZIP…",
+            ),
             icon: "download",
             shortcut: "",
             command: AppCommand::Ext(ExtCommand::Export(Command::ExportNoteZip)),
@@ -163,7 +175,10 @@ fn save_html(app: &mut RustdianApp, cx: &mut Context<RustdianApp>) {
         return;
     }
     let Some(target) = active_target(app, cx) else {
-        app.toast(ToastKind::Info, crate::i18n::tr("No hay nota abierta", "No open note"));
+        app.toast(
+            ToastKind::Info,
+            crate::i18n::tr("No hay nota abierta", "No open note"),
+        );
         return;
     };
     let theme = app.ext.export.theme;
@@ -201,7 +216,10 @@ fn save_html(app: &mut RustdianApp, cx: &mut Context<RustdianApp>) {
 /// Writes `html` to `path` in the background. Success offers 在资源管理器中显示.
 fn export_note_zip(app: &mut RustdianApp, cx: &mut Context<RustdianApp>) {
     let Some(path) = app.active_path().map(str::to_string) else {
-        app.toast(ToastKind::Info, crate::i18n::tr("No hay nota abierta", "No open note"));
+        app.toast(
+            ToastKind::Info,
+            crate::i18n::tr("No hay nota abierta", "No open note"),
+        );
         return;
     };
     let Some(target) = active_target(app, cx) else {
@@ -215,8 +233,14 @@ fn export_note_zip(app: &mut RustdianApp, cx: &mut Context<RustdianApp>) {
     let mut search = 0;
     while let Some(open) = target.text[search..].find("![[") {
         let s = search + open + 3;
-        let Some(rel_end) = target.text[s..].find("]]") else { break };
-        let inner = target.text[s..s + rel_end].split('|').next().unwrap_or("").trim();
+        let Some(rel_end) = target.text[s..].find("]]") else {
+            break;
+        };
+        let inner = target.text[s..s + rel_end]
+            .split('|')
+            .next()
+            .unwrap_or("")
+            .trim();
         if !inner.is_empty() {
             refs.push(inner.to_string());
         }
@@ -225,9 +249,9 @@ fn export_note_zip(app: &mut RustdianApp, cx: &mut Context<RustdianApp>) {
     search = 0;
     while let Some(open) = target.text[search..].find("](") {
         let mid = search + open;
-        let is_img = target.text[..mid]
-            .rfind('[')
-            .is_some_and(|b| !target.text[b + 1..mid].contains(']') && target.text[..b].ends_with('!'));
+        let is_img = target.text[..mid].rfind('[').is_some_and(|b| {
+            !target.text[b + 1..mid].contains(']') && target.text[..b].ends_with('!')
+        });
         if is_img {
             let s = mid + 2;
             if let Some(rel_end) = target.text[s..].find(')') {
@@ -243,7 +267,11 @@ fn export_note_zip(app: &mut RustdianApp, cx: &mut Context<RustdianApp>) {
     }
 
     for r in refs {
-        let candidates = [root.join(&r), root.join("Attachments").join(&r), root.join("attachments").join(&r)];
+        let candidates = [
+            root.join(&r),
+            root.join("Attachments").join(&r),
+            root.join("attachments").join(&r),
+        ];
         if let Some(found) = candidates.into_iter().find(|p| p.is_file())
             && let Ok(bytes) = std::fs::read(&found)
             && let Ok(rel) = found.strip_prefix(&root)
@@ -255,12 +283,22 @@ fn export_note_zip(app: &mut RustdianApp, cx: &mut Context<RustdianApp>) {
         }
     }
 
-    let zip_name = format!("{}.zip", target.title.replace(['/', '\\', ':', '*', '?', '"', '<', '>', '|'], "-"));
+    let zip_name = format!(
+        "{}.zip",
+        target
+            .title
+            .replace(['/', '\\', ':', '*', '?', '"', '<', '>', '|'], "-")
+    );
     let dest = root.join(&zip_name);
     match crate::ui::importers::write_zip(&dest, &entries) {
         Ok(()) => app.toast_action(
             ToastKind::Success,
-            format!("{} {zip_name} ({} {})", crate::i18n::tr("Exportado", "Exported"), entries.len(), crate::i18n::tr("archivos", "files")),
+            format!(
+                "{} {zip_name} ({} {})",
+                crate::i18n::tr("Exportado", "Exported"),
+                entries.len(),
+                crate::i18n::tr("archivos", "files")
+            ),
             ToastAction::Reveal(dest),
         ),
         Err(e) => app.toast(ToastKind::Error, format!("ZIP: {e}")),
@@ -296,7 +334,10 @@ fn write_file(_app: &mut RustdianApp, path: PathBuf, html: String, cx: &mut Cont
 /// 复制为 HTML: the page of the active note (in the dialog's theme) goes to the clipboard.
 fn copy_html(app: &mut RustdianApp, cx: &mut Context<RustdianApp>) {
     let Some(target) = active_target(app, cx) else {
-        app.toast(ToastKind::Info, crate::i18n::tr("No hay nota abierta", "No open note"));
+        app.toast(
+            ToastKind::Info,
+            crate::i18n::tr("No hay nota abierta", "No open note"),
+        );
         return;
     };
     let theme = app.ext.export.theme;
@@ -316,12 +357,21 @@ fn copy_html(app: &mut RustdianApp, cx: &mut Context<RustdianApp>) {
 /// 复制为 Markdown: the note's text without the frontmatter.
 fn copy_markdown(app: &mut RustdianApp, cx: &mut Context<RustdianApp>) {
     let Some(target) = active_target(app, cx) else {
-        app.toast(ToastKind::Info, crate::i18n::tr("No hay nota abierta", "No open note"));
+        app.toast(
+            ToastKind::Info,
+            crate::i18n::tr("No hay nota abierta", "No open note"),
+        );
         return;
     };
     let body = pure::markdown_body(&target.text).to_owned();
     cx.write_to_clipboard(ClipboardItem::new_string(body));
-    app.toast(ToastKind::Success, crate::i18n::tr("Markdown copiado (sin propiedades)", "Copied Markdown (without frontmatter)"));
+    app.toast(
+        ToastKind::Success,
+        crate::i18n::tr(
+            "Markdown copiado (sin propiedades)",
+            "Copied Markdown (without frontmatter)",
+        ),
+    );
     cx.notify();
 }
 
@@ -336,7 +386,10 @@ fn pick_site_folder(app: &mut RustdianApp, cx: &mut Context<RustdianApp>) {
         files: false,
         directories: true,
         multiple: false,
-        prompt: Some(SharedString::from(crate::i18n::tr("Exportar a esta carpeta", "Export to this folder"))),
+        prompt: Some(SharedString::from(crate::i18n::tr(
+            "Exportar a esta carpeta",
+            "Export to this folder",
+        ))),
     });
     cx.spawn(async move |this, cx| {
         let chosen = picked.await;
@@ -472,5 +525,12 @@ pub fn overlays(app: &RustdianApp, cx: &mut Context<RustdianApp>) -> Vec<AnyElem
         this.ext.export.modal = false;
         cx.notify();
     });
-    vec![modal(&t, crate::i18n::tr("Exportar como HTML", "Export as HTML"), body, footer, 460.0, close)]
+    vec![modal(
+        &t,
+        crate::i18n::tr("Exportar como HTML", "Export as HTML"),
+        body,
+        footer,
+        460.0,
+        close,
+    )]
 }

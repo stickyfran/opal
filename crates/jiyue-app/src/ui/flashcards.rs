@@ -7,9 +7,7 @@ use std::fs;
 use std::path::Path;
 use std::time::{SystemTime, UNIX_EPOCH};
 
-use gpui::{
-    AnyElement, Context, FontWeight, MouseButton, SharedString, div, prelude::*, px,
-};
+use gpui::{AnyElement, Context, FontWeight, MouseButton, SharedString, div, prelude::*, px};
 use serde::{Deserialize, Serialize};
 
 use crate::RustdianApp;
@@ -252,7 +250,12 @@ pub fn grade_current(app: &mut RustdianApp, grade: u8, cx: &mut Context<Rustdian
     let Some(card) = app.flashcards.queue.get(app.flashcards.index).cloned() else {
         return;
     };
-    let prev = app.flashcards.progress.get(&card.id).cloned().unwrap_or_default();
+    let prev = app
+        .flashcards
+        .progress
+        .get(&card.id)
+        .cloned()
+        .unwrap_or_default();
     let next = sm2_review(&prev, grade, today_epoch_day());
     app.flashcards.progress.insert(card.id, next);
     save_progress(&app.vault.root_dir, &app.flashcards.progress);
@@ -262,7 +265,10 @@ pub fn grade_current(app: &mut RustdianApp, grade: u8, cx: &mut Context<Rustdian
     if app.flashcards.index >= app.flashcards.queue.len() {
         app.toast(
             ToastKind::Success,
-            crate::i18n::tr("¡Sesión de tarjetas completada!", "Flashcard review complete!"),
+            crate::i18n::tr(
+                "¡Sesión de tarjetas completada!",
+                "Flashcard review complete!",
+            ),
         );
     }
     cx.notify();
@@ -304,22 +310,25 @@ pub fn render_overlay(app: &RustdianApp, cx: &mut Context<RustdianApp>) -> AnyEl
                 .gap(px(10.0))
                 .child(segmented(
                     &t,
-                    &[tr("Nota actual", "Current Note"), tr("Toda la bóveda", "Entire Vault")],
+                    &[
+                        tr("Nota actual", "Current Note"),
+                        tr("Toda la bóveda", "Entire Vault"),
+                    ],
                     st.scope,
                     std::rc::Rc::new(cx.listener(|this, &idx, _, cx| {
                         open_flashcards(this, idx, cx);
                     })),
                 ))
                 .child(button(
-&t,
-tr("Cerrar", "Close"),
-ButtonKind::Ghost,
-Some("x"),
-cx.listener(|this, _, _, cx| {
+                    &t,
+                    tr("Cerrar", "Close"),
+                    ButtonKind::Ghost,
+                    Some("x"),
+                    cx.listener(|this, _, _, cx| {
                         this.flashcards.close();
                         cx.notify();
                     }),
-)),
+                )),
         );
 
     let body: AnyElement = if let Some(card) = st.queue.get(st.index) {
@@ -379,54 +388,52 @@ cx.listener(|this, _, _, cx| {
                         .gap(px(8.0))
                         .pt(px(8.0))
                         .child(button(
-&t,
-tr("Otra vez", "Again"),
-ButtonKind::Secondary,
-None,
-cx.listener(|this, _, _, cx| grade_current(this, 1, cx)),
-))
+                            &t,
+                            tr("Otra vez", "Again"),
+                            ButtonKind::Secondary,
+                            None,
+                            cx.listener(|this, _, _, cx| grade_current(this, 1, cx)),
+                        ))
                         .child(button(
-&t,
-tr("Difícil", "Hard"),
-ButtonKind::Secondary,
-None,
-cx.listener(|this, _, _, cx| grade_current(this, 2, cx)),
-))
+                            &t,
+                            tr("Difícil", "Hard"),
+                            ButtonKind::Secondary,
+                            None,
+                            cx.listener(|this, _, _, cx| grade_current(this, 2, cx)),
+                        ))
                         .child(button(
-&t,
-"OK",
-ButtonKind::Secondary,
-None,
-cx.listener(|this, _, _, cx| grade_current(this, 3, cx)),
-))
+                            &t,
+                            "OK",
+                            ButtonKind::Secondary,
+                            None,
+                            cx.listener(|this, _, _, cx| grade_current(this, 3, cx)),
+                        ))
                         .child(button(
-&t,
-tr("Bien", "Good"),
-ButtonKind::Primary,
-None,
-cx.listener(|this, _, _, cx| grade_current(this, 4, cx)),
-))
+                            &t,
+                            tr("Bien", "Good"),
+                            ButtonKind::Primary,
+                            None,
+                            cx.listener(|this, _, _, cx| grade_current(this, 4, cx)),
+                        ))
                         .child(button(
-&t,
-tr("Fácil", "Easy"),
-ButtonKind::Secondary,
-None,
-cx.listener(|this, _, _, cx| grade_current(this, 5, cx)),
-)),
+                            &t,
+                            tr("Fácil", "Easy"),
+                            ButtonKind::Secondary,
+                            None,
+                            cx.listener(|this, _, _, cx| grade_current(this, 5, cx)),
+                        )),
                 );
         } else {
-            card_box = card_box.child(
-                div().flex().justify_center().pt(px(8.0)).child(button(
-&t,
-tr("Mostrar respuesta (Espacio)", "Show Answer (Space)"),
-ButtonKind::Primary,
-Some("eye"),
-cx.listener(|this, _, _, cx| {
-                        this.flashcards.revealed = true;
-                        cx.notify();
-                    }),
-)),
-            );
+            card_box = card_box.child(div().flex().justify_center().pt(px(8.0)).child(button(
+                &t,
+                tr("Mostrar respuesta (Espacio)", "Show Answer (Space)"),
+                ButtonKind::Primary,
+                Some("eye"),
+                cx.listener(|this, _, _, cx| {
+                    this.flashcards.revealed = true;
+                    cx.notify();
+                }),
+            )));
         }
 
         div()
@@ -453,20 +460,21 @@ cx.listener(|this, _, _, cx| {
                     .font_weight(FontWeight::SEMIBOLD)
                     .text_color(t.tx)
                     .child(if st.total_found == 0 {
-                        tr("No hay tarjetas en este ámbito", "No flashcards found in this scope")
+                        tr(
+                            "No hay tarjetas en este ámbito",
+                            "No flashcards found in this scope",
+                        )
                     } else {
-                        tr("¡Al día! No quedan tarjetas pendientes", "All caught up! No cards due")
+                        tr(
+                            "¡Al día! No quedan tarjetas pendientes",
+                            "All caught up! No cards due",
+                        )
                     }),
             )
-            .child(
-                div()
-                    .text_size(px(13.0))
-                    .text_color(t.tx3)
-                    .child(tr(
-                        "Usa pares «Q: / A:», «Pregunta :: Respuesta» o «{{hueco}}» en tus notas.",
-                        "Use \"Q: / A:\" pairs, \"Front :: Back\", or \"{{cloze}}\" in your notes.",
-                    )),
-            )
+            .child(div().text_size(px(13.0)).text_color(t.tx3).child(tr(
+                "Usa pares «Q: / A:», «Pregunta :: Respuesta» o «{{hueco}}» en tus notas.",
+                "Use \"Q: / A:\" pairs, \"Front :: Back\", or \"{{cloze}}\" in your notes.",
+            )))
             .into_any_element()
     };
 

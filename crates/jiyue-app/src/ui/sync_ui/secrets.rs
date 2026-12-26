@@ -125,7 +125,11 @@ pub fn load_e2ee(cfg: &SyncConfig) -> Result<Option<String>, String> {
 
 pub fn save_e2ee(cfg: &SyncConfig, passphrase: &str) -> Result<bool, String> {
     if cfg.vault_id.is_empty() {
-        return Err(crate::i18n::tr("ID de bóveda vacío; no se guardó la frase E2EE", "Empty vault ID; could not save E2EE passphrase").to_string());
+        return Err(crate::i18n::tr(
+            "ID de bóveda vacío; no se guardó la frase E2EE",
+            "Empty vault ID; could not save E2EE passphrase",
+        )
+        .to_string());
     }
     credentials::write_field(
         &credentials::path(),
@@ -139,7 +143,11 @@ pub fn save_e2ee(cfg: &SyncConfig, passphrase: &str) -> Result<bool, String> {
 
 pub fn delete_e2ee(cfg: &SyncConfig) -> Result<bool, String> {
     if cfg.vault_id.is_empty() {
-        return Err(crate::i18n::tr("ID de bóveda vacío; no se borró la frase E2EE", "Empty vault ID; could not clear E2EE passphrase").to_string());
+        return Err(crate::i18n::tr(
+            "ID de bóveda vacío; no se borró la frase E2EE",
+            "Empty vault ID; could not clear E2EE passphrase",
+        )
+        .to_string());
     }
     credentials::write_field(
         &credentials::path(),
@@ -155,7 +163,11 @@ pub fn delete_e2ee(cfg: &SyncConfig) -> Result<bool, String> {
 /// Empty values remove the entry.
 pub fn save_identity_at(path: &Path, cfg: &SyncConfig) -> Result<bool, String> {
     if cfg.vault_id.is_empty() {
-        return Err(crate::i18n::tr("ID de bóveda vacío; no se guardaron credenciales", "Empty vault ID; could not save sync credentials").to_string());
+        return Err(crate::i18n::tr(
+            "ID de bóveda vacío; no se guardaron credenciales",
+            "Empty vault ID; could not save sync credentials",
+        )
+        .to_string());
     }
     let access = credentials::write_field(
         path,
@@ -186,7 +198,11 @@ fn non_empty(value: &str) -> Option<&str> {
 
 fn write_at(path: &Path, cfg: &SyncConfig, value: Option<&str>) -> Result<bool, String> {
     if cfg.vault_id.is_empty() {
-        return Err(crate::i18n::tr("ID de bóveda vacío; no se guardó la clave", "Empty vault ID; could not save sync secret").to_string());
+        return Err(crate::i18n::tr(
+            "ID de bóveda vacío; no se guardó la clave",
+            "Empty vault ID; could not save sync secret",
+        )
+        .to_string());
     }
     credentials::write_field(path, SYNC_TABLE, &cfg.vault_id, field(cfg), value)
         .map(|outcome| outcome.permissions_ok)

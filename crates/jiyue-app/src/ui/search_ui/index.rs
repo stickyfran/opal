@@ -265,7 +265,10 @@ pub fn pump(app: &mut RustdianApp, cx: &mut Context<RustdianApp>) {
                     }
                     if let Err(err) = result {
                         svc.build = None;
-                        app.toast(ToastKind::Warn, format!("Search index rebuild failed: {err}"));
+                        app.toast(
+                            ToastKind::Warn,
+                            format!("Search index rebuild failed: {err}"),
+                        );
                     }
                     pump(app, cx);
                     cx.notify();
@@ -287,7 +290,10 @@ pub fn pump(app: &mut RustdianApp, cx: &mut Context<RustdianApp>) {
                     svc.busy = false;
                     svc.build = None;
                     if let Err(err) = result {
-                        app.toast(ToastKind::Warn, format!("Search index rebuild failed: {err}"));
+                        app.toast(
+                            ToastKind::Warn,
+                            format!("Search index rebuild failed: {err}"),
+                        );
                     }
                     pump(app, cx);
                     cx.notify();
@@ -307,7 +313,10 @@ pub fn pump(app: &mut RustdianApp, cx: &mut Context<RustdianApp>) {
                  cx: &mut Context<RustdianApp>| {
                     app.ext.search.service.busy = false;
                     if let Err(err) = result {
-                        app.toast(ToastKind::Warn, format!("Search index update failed: {err}"));
+                        app.toast(
+                            ToastKind::Warn,
+                            format!("Search index update failed: {err}"),
+                        );
                     }
                     pump(app, cx);
                     cx.notify();

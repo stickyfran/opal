@@ -436,7 +436,7 @@ mod tests {
                 .preview
                 .items
                 .iter()
-                .any(|(l, _)| l == "选中文字")
+                .any(|(l, _)| l == "Selected text")
         );
         assert!(
             prepared

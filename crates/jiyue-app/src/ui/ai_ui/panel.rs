@@ -26,7 +26,9 @@ pub fn render(app: &RustdianApp, cx: &mut Context<RustdianApp>) -> AnyElement {
     let cfg = effective_config(s);
     let model_line = match cfg.chat_provider() {
         Some(p) => format!("{} · {}", p.name, p.chat_model),
-        None if s.config.enabled => crate::i18n::tr("Sin proveedor de chat", "No chat provider selected").to_string(),
+        None if s.config.enabled => {
+            crate::i18n::tr("Sin proveedor de chat", "No chat provider selected").to_string()
+        }
         None => crate::i18n::tr("IA desactivada", "AI Disabled").to_string(),
     };
 
@@ -43,7 +45,11 @@ pub fn render(app: &RustdianApp, cx: &mut Context<RustdianApp>) -> AnyElement {
                 .flex()
                 .flex_col()
                 .min_w_0()
-                .child(div().font_weight(FontWeight::SEMIBOLD).child(crate::i18n::tr("Asistente IA", "AI Assistant")))
+                .child(
+                    div()
+                        .font_weight(FontWeight::SEMIBOLD)
+                        .child(crate::i18n::tr("Asistente IA", "AI Assistant")),
+                )
                 .child(
                     div()
                         .text_size(px(11.5))
@@ -469,18 +475,32 @@ fn render_message(app: &RustdianApp, m: &UiMessage, cx: &mut Context<RustdianApp
     match &m.kind {
         Kind::Chat => {
             if m.text.is_empty() && m.streaming {
-                col = col.child(div().text_color(t.tx3).child(crate::i18n::tr("Generando…", "Generating…")));
+                col = col.child(
+                    div()
+                        .text_color(t.tx3)
+                        .child(crate::i18n::tr("Generando…", "Generating…")),
+                );
             } else {
                 col = col.child(render_blocks(app, &m.text, cx));
             }
             if m.streaming && !m.text.is_empty() {
-                col = col.child(div().text_size(px(11.5)).text_color(t.tx3).child(crate::i18n::tr("Generando…", "Generating…")));
+                col = col.child(
+                    div()
+                        .text_size(px(11.5))
+                        .text_color(t.tx3)
+                        .child(crate::i18n::tr("Generando…", "Generating…")),
+                );
             }
             if let Some(reasoning) = m.reasoning.as_ref().filter(|r| !r.trim().is_empty()) {
                 col = col.child(reasoning_block(&t, id, m.reasoning_open, reasoning, cx));
             }
             if m.stopped {
-                col = col.child(div().text_size(px(11.5)).text_color(t.tx3).child(crate::i18n::tr("Detenido", "Stopped")));
+                col = col.child(
+                    div()
+                        .text_size(px(11.5))
+                        .text_color(t.tx3)
+                        .child(crate::i18n::tr("Detenido", "Stopped")),
+                );
             }
             if let Some(e) = &m.error {
                 col = col.child(
@@ -556,7 +576,10 @@ fn render_message(app: &RustdianApp, m: &UiMessage, cx: &mut Context<RustdianApp
                             }
                             None => this.toast(
                                 crate::ui::ext::ToastKind::Info,
-                                crate::i18n::tr("Selecciona texto en la nota primero", "Select text in the note first"),
+                                crate::i18n::tr(
+                                    "Selecciona texto en la nota primero",
+                                    "Select text in the note first",
+                                ),
                             ),
                         }
                         cx.notify();
@@ -612,7 +635,10 @@ fn render_message(app: &RustdianApp, m: &UiMessage, cx: &mut Context<RustdianApp
                 div()
                     .text_size(px(11.5))
                     .text_color(t.tx3)
-                    .child(crate::i18n::tr("Etiquetas sugeridas (clic para añadir)", "Suggested tags (click to add)")),
+                    .child(crate::i18n::tr(
+                        "Etiquetas sugeridas (clic para añadir)",
+                        "Suggested tags (click to add)",
+                    )),
             );
             let mut row = div().flex().flex_wrap().gap(px(6.0));
             for tag in tags {
@@ -645,7 +671,12 @@ fn render_message(app: &RustdianApp, m: &UiMessage, cx: &mut Context<RustdianApp
             col = col.child(row);
         }
         Kind::Summary => {
-            col = col.child(div().text_size(px(11.5)).text_color(t.tx3).child(crate::i18n::tr("Resumen", "Summary")));
+            col = col.child(
+                div()
+                    .text_size(px(11.5))
+                    .text_color(t.tx3)
+                    .child(crate::i18n::tr("Resumen", "Summary")),
+            );
             col = col.child(render_blocks(app, &m.text, cx));
             let text = m.text.clone();
             let path = m.path.clone();
@@ -679,7 +710,10 @@ fn render_message(app: &RustdianApp, m: &UiMessage, cx: &mut Context<RustdianApp
                     .font_weight(FontWeight::SEMIBOLD)
                     .text_color(t.ac)
                     .child(icon("bulb", 14.0, t.ac))
-                    .child(crate::i18n::tr("Resultado de pulido IA", "AI Polish Result")),
+                    .child(crate::i18n::tr(
+                        "Resultado de pulido IA",
+                        "AI Polish Result",
+                    )),
             );
             col = col.child(render_blocks(app, &m.text, cx));
             let text = m.text.clone();
@@ -842,7 +876,12 @@ fn render_preview(app: &RustdianApp, p: &Preview, cx: &mut Context<RustdianApp>)
                 .justify_between()
                 .text_size(px(12.0))
                 .child(div().min_w_0().child(label.clone()))
-                .child(div().flex_none().text_color(t.tx3).child(format!("{n} chars"))),
+                .child(
+                    div()
+                        .flex_none()
+                        .text_color(t.tx3)
+                        .child(format!("{n} chars")),
+                ),
         );
     }
     let mut card = div()
@@ -865,7 +904,11 @@ fn render_preview(app: &RustdianApp, p: &Preview, cx: &mut Context<RustdianApp>)
                         .font_weight(FontWeight::SEMIBOLD)
                         .child(crate::i18n::tr("Contenido a enviar", "Content to send")),
                 )
-                .child(div().text_color(t.tx3).child(format!("Total: {total} chars"))),
+                .child(
+                    div()
+                        .text_color(t.tx3)
+                        .child(format!("Total: {total} chars")),
+                ),
         )
         .child(
             div()
@@ -878,7 +921,10 @@ fn render_preview(app: &RustdianApp, p: &Preview, cx: &mut Context<RustdianApp>)
             div()
                 .text_size(px(11.5))
                 .text_color(t.tx3)
-                .child(crate::i18n::tr("La consulta se envió al proveedor de embeddings.", "Query text was sent to the embedding provider.")),
+                .child(crate::i18n::tr(
+                    "La consulta se envió al proveedor de embeddings.",
+                    "Query text was sent to the embedding provider.",
+                )),
         );
     }
     if !p.sources.is_empty() {
@@ -926,7 +972,7 @@ mod answered_note_tests {
         assert_eq!(answered_note(Some("gpt-4o"), Some("  ")), None);
         assert_eq!(
             answered_note(Some("gpt-4o"), Some("openai/gpt-4o-2024")).as_deref(),
-            Some("实际回答的模型：openai/gpt-4o-2024")
+            Some("Answered by: openai/gpt-4o-2024")
         );
         assert!(answered_note(None, Some("alias")).is_some());
     }

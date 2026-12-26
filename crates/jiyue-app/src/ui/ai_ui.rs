@@ -226,20 +226,76 @@ pub fn new_input(
 pub fn init(app: &mut RustdianApp, cx: &mut Context<RustdianApp>) {
     let theme = app.theme;
     let inputs = Inputs {
-        draft: Some(new_input(cx, theme, crate::i18n::tr("Pregunta algo… (Enter para enviar)", "Ask anything… (Enter to send)"))),
-        rewrite: Some(new_input(cx, theme, crate::i18n::tr("Instrucción, p. ej.: más conciso, tono natural", "Instruction, e.g.: shorter, casual tone"))),
-        name: Some(new_input(cx, theme, crate::i18n::tr("Nombre del servicio, p. ej. Modelo local", "Provider name, e.g. Local Model"))),
+        draft: Some(new_input(
+            cx,
+            theme,
+            crate::i18n::tr(
+                "Pregunta algo… (Enter para enviar)",
+                "Ask anything… (Enter to send)",
+            ),
+        )),
+        rewrite: Some(new_input(
+            cx,
+            theme,
+            crate::i18n::tr(
+                "Instrucción, p. ej.: más conciso, tono natural",
+                "Instruction, e.g.: shorter, casual tone",
+            ),
+        )),
+        name: Some(new_input(
+            cx,
+            theme,
+            crate::i18n::tr(
+                "Nombre del servicio, p. ej. Modelo local",
+                "Provider name, e.g. Local Model",
+            ),
+        )),
         url: Some(new_input(cx, theme, "https://api.example.com/v1")),
-        chat_model: Some(new_input(cx, theme, crate::i18n::tr("Modelo de chat, p. ej. gpt-4o-mini", "Chat model, e.g. gpt-4o-mini"))),
-        embed_model: Some(new_input(cx, theme, crate::i18n::tr("Modelo de embeddings (opcional)", "Embedding model (optional)"))),
-        api_key: Some(new_input(cx, theme, crate::i18n::tr("Clave API (no se vuelve a mostrar)", "API Key (hidden after saving)"))),
+        chat_model: Some(new_input(
+            cx,
+            theme,
+            crate::i18n::tr(
+                "Modelo de chat, p. ej. gpt-4o-mini",
+                "Chat model, e.g. gpt-4o-mini",
+            ),
+        )),
+        embed_model: Some(new_input(
+            cx,
+            theme,
+            crate::i18n::tr(
+                "Modelo de embeddings (opcional)",
+                "Embedding model (optional)",
+            ),
+        )),
+        api_key: Some(new_input(
+            cx,
+            theme,
+            crate::i18n::tr(
+                "Clave API (no se vuelve a mostrar)",
+                "API Key (hidden after saving)",
+            ),
+        )),
         test_model: Some(new_input(
             cx,
             theme,
-            crate::i18n::tr("Modelo de prueba (opcional)", "Test model override (optional)"),
+            crate::i18n::tr(
+                "Modelo de prueba (opcional)",
+                "Test model override (optional)",
+            ),
         )),
-        folder: Some(new_input(cx, theme, crate::i18n::tr("Carpeta, p. ej. Privado/Diario", "Folder, e.g. Private/Daily"))),
-        tag: Some(new_input(cx, theme, crate::i18n::tr("Etiqueta, p. ej. secreto", "Tag, e.g. secret"))),
+        folder: Some(new_input(
+            cx,
+            theme,
+            crate::i18n::tr(
+                "Carpeta, p. ej. Privado/Diario",
+                "Folder, e.g. Private/Daily",
+            ),
+        )),
+        tag: Some(new_input(
+            cx,
+            theme,
+            crate::i18n::tr("Etiqueta, p. ej. secreto", "Tag, e.g. secret"),
+        )),
     };
     if let Some(input) = &inputs.api_key {
         input.update(cx, |i, cx| i.set_password(true, cx));
@@ -697,7 +753,7 @@ mod tests {
             host_of("http://user:pw@127.0.0.1:8080/v1"),
             "127.0.0.1:8080"
         );
-        assert_eq!(host_of(""), "未知服务器");
+        assert_eq!(host_of(""), "Unknown server");
     }
 
     #[test]

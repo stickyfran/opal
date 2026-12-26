@@ -200,14 +200,14 @@ mod tests {
     #[test]
     fn file_names_are_safe_on_windows() {
         assert_eq!(file_stem("a/b:c?"), "a_b_c_");
-        assert_eq!(file_stem("  "), "笔记");
+        assert_eq!(file_stem("  "), "Note");
         assert_eq!(file_stem("末尾点."), "末尾点");
         assert_eq!(html_file_name("沉积的想法"), "沉积的想法.html");
     }
 
     #[test]
     fn theme_labels_and_indexes() {
-        assert_eq!(Theme::Paper.label(), "纸张");
+        assert_eq!(Theme::Paper.label(), "Paper");
         assert_eq!(Theme::Ink.index(), 1);
         assert_eq!(Theme::default(), Theme::Paper);
     }

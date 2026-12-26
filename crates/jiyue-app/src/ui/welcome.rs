@@ -147,9 +147,15 @@ fn render_left_column(app: &RustdianApp, t: &ActiveTheme, cx: &mut Context<Rustd
                         )
                         .child(div().text_size(px(11.5)).text_color(t.tx3).child(
                             if today_exists {
-                                crate::i18n::tr("Registrado · Clic para ver la nota diaria", "Logged · Click to open today's note")
+                                crate::i18n::tr(
+                                    "Registrado · Clic para ver la nota diaria",
+                                    "Logged · Click to open today's note",
+                                )
                             } else {
-                                crate::i18n::tr("Sin entrada hoy · Clic para escribir", "No entry yet · Click to write")
+                                crate::i18n::tr(
+                                    "Sin entrada hoy · Clic para escribir",
+                                    "No entry yet · Click to write",
+                                )
                             },
                         )),
                 ),

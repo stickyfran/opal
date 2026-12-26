@@ -120,7 +120,11 @@ pub fn question_prompt(
         remove_part(&mut prompt, "Notes", "No matching notes were found.");
     }
     if let Some(sel) = selection {
-        append_part(&mut prompt, crate::i18n::tr("Texto seleccionado", "Selected text"), &selection_part(sel));
+        append_part(
+            &mut prompt,
+            crate::i18n::tr("Texto seleccionado", "Selected text"),
+            &selection_part(sel),
+        );
     }
     prompt
 }
@@ -229,7 +233,13 @@ mod tests {
         );
         let sum: usize = prompt.preview.items.iter().map(|(_, n)| *n).sum();
         assert_eq!(prompt.preview.total_chars, sum);
-        assert!(prompt.preview.items.iter().any(|(l, _)| l == "选中文字"));
+        assert!(
+            prompt
+                .preview
+                .items
+                .iter()
+                .any(|(l, _)| l == "Selected text")
+        );
         // The selection text really is part of the user message that will be sent.
         let user = prompt
             .messages

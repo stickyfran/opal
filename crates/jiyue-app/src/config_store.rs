@@ -195,7 +195,11 @@ impl ConfigStore {
         };
         let path = dir.join(config::USER_CONFIG_FILE);
         if self.is_broken(&path) {
-            return Err(crate::i18n::tr("Error en configuración: no se pudieron guardar las fuentes", "Invalid config: could not save font settings").to_string());
+            return Err(crate::i18n::tr(
+                "Error en configuración: no se pudieron guardar las fuentes",
+                "Invalid config: could not save font settings",
+            )
+            .to_string());
         }
         let result = write_appearance_at(&dir, value);
         self.note_written(&path);
@@ -289,7 +293,11 @@ impl ConfigStore {
         };
         let path = dir.join(config::USER_CONFIG_FILE);
         if self.is_broken(&path) {
-            return Err(crate::i18n::tr("Error en configuración: no se pudieron guardar los ajustes de interfaz", "Invalid config: could not save UI settings").to_string());
+            return Err(crate::i18n::tr(
+                "Error en configuración: no se pudieron guardar los ajustes de interfaz",
+                "Invalid config: could not save UI settings",
+            )
+            .to_string());
         }
         let mut disk: UiPrefs = config::load_section(&path, UI_SECTION).value;
         if base.theme != now.theme {

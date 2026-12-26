@@ -3,16 +3,15 @@
 //! YAML frontmatter and intro text intact on write-back.
 
 use gpui::{
-    AnyElement, Context, FontWeight, MouseButton, MouseDownEvent, SharedString, div, prelude::*,
-    px,
+    AnyElement, Context, FontWeight, MouseButton, MouseDownEvent, SharedString, div, prelude::*, px,
 };
 use jiyue_md::frontmatter;
 
 use crate::RustdianApp;
 use crate::ui::ext::ToastKind;
 use crate::ui::icons::icon;
-use crate::ui::widgets::controls::{ButtonKind, button};
 use crate::ui::widgets::LineInput;
+use crate::ui::widgets::controls::{ButtonKind, button};
 
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct KanbanCard {
@@ -238,7 +237,10 @@ pub fn open_for_active(app: &mut RustdianApp, cx: &mut Context<RustdianApp>) {
     let Some(path) = app.active_path().map(str::to_string) else {
         app.toast(
             ToastKind::Info,
-            crate::i18n::tr("Abre una nota para ver el tablero Kanban", "Open a note to view its Kanban board"),
+            crate::i18n::tr(
+                "Abre una nota para ver el tablero Kanban",
+                "Open a note to view its Kanban board",
+            ),
         );
         return;
     };
@@ -291,7 +293,13 @@ pub fn save_board(app: &mut RustdianApp, cx: &mut Context<RustdianApp>) {
             );
         }
         Err(e) => {
-            app.toast(ToastKind::Error, format!("{}: {e}", crate::i18n::tr("Error al guardar", "Save failed")));
+            app.toast(
+                ToastKind::Error,
+                format!(
+                    "{}: {e}",
+                    crate::i18n::tr("Error al guardar", "Save failed")
+                ),
+            );
         }
     }
     cx.notify();
@@ -338,11 +346,11 @@ pub fn render_overlay(app: &RustdianApp, cx: &mut Context<RustdianApp>) -> AnyEl
                     row.child(div().w(px(210.0)).child(inp))
                 })
                 .child(button(
-&t,
-tr("+ Columna", "+ Column"),
-ButtonKind::Secondary,
-Some("plus"),
-cx.listener(|this, _, _, cx| {
+                    &t,
+                    tr("+ Columna", "+ Column"),
+                    ButtonKind::Secondary,
+                    Some("plus"),
+                    cx.listener(|this, _, _, cx| {
                         let typed = this
                             .kanban
                             .new_text_input
@@ -362,31 +370,31 @@ cx.listener(|this, _, _, cx| {
                         this.kanban.dirty = true;
                         cx.notify();
                     }),
-))
+                ))
                 .child(button(
-&t,
-if app.kanban.dirty {
+                    &t,
+                    if app.kanban.dirty {
                         tr("Guardar *", "Save *")
                     } else {
                         tr("Guardar", "Save")
                     },
-ButtonKind::Primary,
-Some("check"),
-cx.listener(|this, _, _, cx| save_board(this, cx)),
-))
+                    ButtonKind::Primary,
+                    Some("check"),
+                    cx.listener(|this, _, _, cx| save_board(this, cx)),
+                ))
                 .child(button(
-&t,
-tr("Cerrar", "Close"),
-ButtonKind::Ghost,
-Some("x"),
-cx.listener(|this, _, _, cx| {
+                    &t,
+                    tr("Cerrar", "Close"),
+                    ButtonKind::Ghost,
+                    Some("x"),
+                    cx.listener(|this, _, _, cx| {
                         if this.kanban.dirty {
                             save_board(this, cx);
                         }
                         this.kanban.close();
                         cx.notify();
                     }),
-)),
+                )),
         );
 
     let mut cols_row = div()
@@ -444,11 +452,7 @@ cx.listener(|this, _, _, cx| {
                                 div()
                                     .flex_1()
                                     .text_size(px(13.0))
-                                    .text_color(if card.done {
-                                        t.tx3
-                                    } else {
-                                        t.tx
-                                    })
+                                    .text_color(if card.done { t.tx3 } else { t.tx })
                                     .when(card.done, |d| d.line_through())
                                     .child(SharedString::from(card.text.clone())),
                             ),
@@ -554,11 +558,11 @@ cx.listener(|this, _, _, cx| {
                 )
                 .child(cards_el)
                 .child(button(
-&t,
-tr("+ Añadir tarjeta", "+ Add card"),
-ButtonKind::Ghost,
-Some("plus"),
-cx.listener(move |this, _, _, cx| {
+                    &t,
+                    tr("+ Añadir tarjeta", "+ Add card"),
+                    ButtonKind::Ghost,
+                    Some("plus"),
+                    cx.listener(move |this, _, _, cx| {
                         let typed = this
                             .kanban
                             .new_text_input
@@ -584,7 +588,7 @@ cx.listener(move |this, _, _, cx| {
                         this.kanban.dirty = true;
                         cx.notify();
                     }),
-)),
+                )),
         );
     }
 

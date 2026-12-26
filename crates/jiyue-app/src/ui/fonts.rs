@@ -78,12 +78,13 @@ pub enum Slot {
 }
 
 impl Slot {
-    /// The Chinese label of the setting, as shown in the settings page.
+    /// The localized label of the setting, as shown in the settings page.
     pub fn label(self) -> &'static str {
+        use crate::i18n::tr;
         match self {
-            Slot::Ui => "界面字体",
-            Slot::Editor => "正文字体",
-            Slot::Code => "代码字体",
+            Slot::Ui => tr("Fuente de la interfaz", "UI Font"),
+            Slot::Editor => tr("Fuente del editor", "Editor Font"),
+            Slot::Code => tr("Fuente de código", "Code Font"),
         }
     }
 }
@@ -113,7 +114,17 @@ pub struct FontSettings {
 
 /// Message shown when a configured font is not installed.
 pub fn missing_message(slot: Slot, name: &str) -> String {
-    format!("{}：未找到字体 {name}，已使用默认字体", slot.label())
+    if crate::i18n::current_locale() == crate::i18n::LOCALE_ES_ES {
+        format!(
+            "{}: no se encontró la fuente {name}, usando la fuente predeterminada",
+            slot.label()
+        )
+    } else {
+        format!(
+            "{}: font {name} not found, using default font",
+            slot.label()
+        )
+    }
 }
 
 /// Turns the configured settings into the resolved ones. `installed` is the list of installed
@@ -543,8 +554,8 @@ mod tests {
         assert_eq!(s.ui_family, UI_FONT);
         assert_eq!(s.code_family, "Consolas");
         assert_eq!(s.missing, vec![missing_message(Slot::Ui, "Ghost Font")]);
-        assert!(s.missing[0].contains("未找到字体 Ghost Font"));
-        assert!(s.missing[0].ends_with("已使用默认字体"));
+        assert!(s.missing[0].contains("font Ghost Font not found"));
+        assert!(s.missing[0].ends_with("using default font"));
     }
 
     #[test]
@@ -757,7 +768,7 @@ mod tests {
     #[test]
     fn missing_message_names_the_setting_and_the_font() {
         let text = missing_message(Slot::Code, "Nope");
-        assert!(text.starts_with("代码字体"));
+        assert!(text.starts_with("Code Font"));
         assert!(text.contains("Nope"));
     }
 }

@@ -28,7 +28,10 @@ pub fn start(app: &mut RustdianApp, cx: &mut Context<RustdianApp>) {
     let watcher = match VaultWatcher::start(&app.vault.root_dir, tx) {
         Ok(watcher) => watcher,
         Err(err) => {
-            app.toast(ToastKind::Warn, format!("Could not watch vault files: {err}"));
+            app.toast(
+                ToastKind::Warn,
+                format!("Could not watch vault files: {err}"),
+            );
             return;
         }
     };
@@ -292,7 +295,13 @@ pub fn note_saved(app: &mut RustdianApp, path: &str, cx: &mut Context<RustdianAp
 /// The active note's disk file replaces its editor text, unsaved edits included.
 pub fn discard_and_reload(app: &mut RustdianApp, path: &str, cx: &mut Context<RustdianApp>) {
     let Ok(disk) = fs::read_to_string(app.vault.root_dir.join(path)) else {
-        app.toast(ToastKind::Error, crate::i18n::tr("No se pudo leer el archivo en disco", "Could not read file on disk"));
+        app.toast(
+            ToastKind::Error,
+            crate::i18n::tr(
+                "No se pudo leer el archivo en disco",
+                "Could not read file on disk",
+            ),
+        );
         return;
     };
     app.ext.files.conflicts.retain(|p| p != path);
@@ -352,16 +361,16 @@ pub fn conflict_bar(app: &RustdianApp, cx: &mut Context<RustdianApp>) -> Option<
             .text_size(px(12.5))
             .text_color(t.tx)
             .child(icon("info-circle", 15.0, t.ac))
-            .child(
-                div()
-                    .flex_1()
-                    .min_w_0()
-                    .truncate()
-                    .child(crate::i18n::tr("El archivo fue modificado externamente", "File was modified externally")),
-            )
+            .child(div().flex_1().min_w_0().truncate().child(crate::i18n::tr(
+                "El archivo fue modificado externamente",
+                "File was modified externally",
+            )))
             .child(button(
                 &t,
-                crate::i18n::tr("Recargar (descartar mis cambios)", "Reload (discard my changes)"),
+                crate::i18n::tr(
+                    "Recargar (descartar mis cambios)",
+                    "Reload (discard my changes)",
+                ),
                 ButtonKind::Ghost,
                 None,
                 move |_, _, cx| {

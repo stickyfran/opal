@@ -328,7 +328,10 @@ impl RustdianApp {
                 ui::ext::ToastKind::Error,
                 format!("Invalid config file, continuing with defaults: {issue}"),
             ),
-            None => self.toast(ui::ext::ToastKind::Info, crate::i18n::tr("Configuración recargada", "Configuration reloaded")),
+            None => self.toast(
+                ui::ext::ToastKind::Info,
+                crate::i18n::tr("Configuración recargada", "Configuration reloaded"),
+            ),
         }
         cx.notify();
     }
@@ -1236,7 +1239,9 @@ impl RustdianApp {
             if let Some(tab_idx) = self.vault.open_tabs.iter().position(|&i| i == idx) {
                 self.vault.active_tab_index = tab_idx;
             }
-            if let Some(pref_mode) = ui::workspaces::preferred_view_mode(&self.vault.root_dir, &path) {
+            if let Some(pref_mode) =
+                ui::workspaces::preferred_view_mode(&self.vault.root_dir, &path)
+            {
                 self.view_mode = pref_mode;
             }
         }
@@ -1315,18 +1320,54 @@ impl RustdianApp {
         }
         if key == "escape" {
             let mut closed_any = false;
-            if self.remote_wizard.open { self.remote_wizard.close(); closed_any = true; }
-            if self.kanban.open { self.kanban.close(); closed_any = true; }
-            if self.flashcards.open { self.flashcards.close(); closed_any = true; }
-            if self.insights.open { self.insights.close(); closed_any = true; }
-            if self.linter.open { self.linter.close(); closed_any = true; }
-            if self.composer.open { self.composer.close(); closed_any = true; }
-            if self.trash.open { self.trash.close(); closed_any = true; }
-            if self.workspaces.open { self.workspaces.close(); closed_any = true; }
-            if self.canvas.open { self.canvas.close(); closed_any = true; }
-            if self.drawing.open { self.drawing.close(); closed_any = true; }
-            if self.importers.open { self.importers.close(); closed_any = true; }
-            if self.lightbox.is_some() { self.lightbox = None; closed_any = true; }
+            if self.remote_wizard.open {
+                self.remote_wizard.close();
+                closed_any = true;
+            }
+            if self.kanban.open {
+                self.kanban.close();
+                closed_any = true;
+            }
+            if self.flashcards.open {
+                self.flashcards.close();
+                closed_any = true;
+            }
+            if self.insights.open {
+                self.insights.close();
+                closed_any = true;
+            }
+            if self.linter.open {
+                self.linter.close();
+                closed_any = true;
+            }
+            if self.composer.open {
+                self.composer.close();
+                closed_any = true;
+            }
+            if self.trash.open {
+                self.trash.close();
+                closed_any = true;
+            }
+            if self.workspaces.open {
+                self.workspaces.close();
+                closed_any = true;
+            }
+            if self.canvas.open {
+                self.canvas.close();
+                closed_any = true;
+            }
+            if self.drawing.open {
+                self.drawing.close();
+                closed_any = true;
+            }
+            if self.importers.open {
+                self.importers.close();
+                closed_any = true;
+            }
+            if self.lightbox.is_some() {
+                self.lightbox = None;
+                closed_any = true;
+            }
             if closed_any {
                 cx.notify();
                 return;
@@ -1347,13 +1388,23 @@ impl RustdianApp {
                 _ => {}
             }
         }
-        if self.kanban.open || self.flashcards.open || self.insights.open || self.linter.open
-            || self.composer.open || self.trash.open || self.workspaces.open
-            || self.canvas.open || self.drawing.open || self.importers.open
+        if self.kanban.open
+            || self.flashcards.open
+            || self.insights.open
+            || self.linter.open
+            || self.composer.open
+            || self.trash.open
+            || self.workspaces.open
+            || self.canvas.open
+            || self.drawing.open
+            || self.importers.open
         {
             return;
         }
-        if ev.keystroke.modifiers.control && ev.keystroke.modifiers.shift && key.eq_ignore_ascii_case("t") {
+        if ev.keystroke.modifiers.control
+            && ev.keystroke.modifiers.shift
+            && key.eq_ignore_ascii_case("t")
+        {
             self.run_command(AppCommand::ReopenClosedTab);
             cx.notify();
             return;
@@ -1595,13 +1646,21 @@ impl RustdianApp {
                 ));
             }
             AppCommand::OpenKanban => self.pending_ext.push(ui::ext::ExtCommand::OpenKanban),
-            AppCommand::OpenFlashcards => self.pending_ext.push(ui::ext::ExtCommand::OpenFlashcards),
-            AppCommand::OpenVaultInsights => self.pending_ext.push(ui::ext::ExtCommand::OpenVaultInsights),
+            AppCommand::OpenFlashcards => {
+                self.pending_ext.push(ui::ext::ExtCommand::OpenFlashcards)
+            }
+            AppCommand::OpenVaultInsights => self
+                .pending_ext
+                .push(ui::ext::ExtCommand::OpenVaultInsights),
             AppCommand::OpenLinter => self.pending_ext.push(ui::ext::ExtCommand::OpenLinter),
             AppCommand::OpenComposer => self.pending_ext.push(ui::ext::ExtCommand::OpenComposer),
             AppCommand::OpenTrash => self.pending_ext.push(ui::ext::ExtCommand::OpenTrash),
-            AppCommand::MoveActiveToTrash => self.pending_ext.push(ui::ext::ExtCommand::MoveActiveToTrash),
-            AppCommand::OpenWorkspaces => self.pending_ext.push(ui::ext::ExtCommand::OpenWorkspaces),
+            AppCommand::MoveActiveToTrash => self
+                .pending_ext
+                .push(ui::ext::ExtCommand::MoveActiveToTrash),
+            AppCommand::OpenWorkspaces => {
+                self.pending_ext.push(ui::ext::ExtCommand::OpenWorkspaces)
+            }
             AppCommand::ReopenClosedTab => {
                 if let Some(last_path) = self.closed_tabs.pop()
                     && let Some(idx) = self.vault.notes.iter().position(|n| n.path == last_path)
@@ -1610,7 +1669,10 @@ impl RustdianApp {
                 } else {
                     self.toast(
                         ui::ext::ToastKind::Info,
-                        crate::i18n::tr("No hay pestañas cerradas para reabrir", "No closed tabs to reopen"),
+                        crate::i18n::tr(
+                            "No hay pestañas cerradas para reabrir",
+                            "No closed tabs to reopen",
+                        ),
                     );
                 }
             }
@@ -1667,7 +1729,10 @@ impl RustdianApp {
                     t.accent = hex >> 8;
                     self.toast(ui::ext::ToastKind::Info, format!("Accent: {name}"));
                 } else {
-                    self.toast(ui::ext::ToastKind::Info, crate::i18n::tr("Acento del tema restaurado", "Theme accent restored"));
+                    self.toast(
+                        ui::ext::ToastKind::Info,
+                        crate::i18n::tr("Acento del tema restaurado", "Theme accent restored"),
+                    );
                 }
                 self.theme = t;
             }
@@ -2003,7 +2068,12 @@ impl Render for RustdianApp {
                 d.child(ui::keymap_ui::render_confirm(this, cx))
             })
             .when_some(self.lightbox.clone(), |d, (img, label)| {
-                let bg = gpui::Rgba { r: 0.0, g: 0.0, b: 0.0, a: 0.86 };
+                let bg = gpui::Rgba {
+                    r: 0.0,
+                    g: 0.0,
+                    b: 0.0,
+                    a: 0.86,
+                };
                 d.child(
                     div()
                         .id("image_lightbox")
@@ -2033,7 +2103,12 @@ impl Render for RustdianApp {
                             col.child(
                                 div()
                                     .text_size(px(13.0))
-                                    .text_color(gpui::Rgba { r: 0.9, g: 0.9, b: 0.9, a: 0.9 })
+                                    .text_color(gpui::Rgba {
+                                        r: 0.9,
+                                        g: 0.9,
+                                        b: 0.9,
+                                        a: 0.9,
+                                    })
                                     .child(SharedString::from(label)),
                             )
                         }),
@@ -2555,7 +2630,12 @@ pub fn update_toc_comments(markdown: &str) -> String {
     } else {
         format!("\n{}\n", toc_lines.join("\n"))
     };
-    format!("{}{}{}", &markdown[..after_start], generated, &markdown[end..])
+    format!(
+        "{}{}{}",
+        &markdown[..after_start],
+        generated,
+        &markdown[end..]
+    )
 }
 
 #[cfg(test)]

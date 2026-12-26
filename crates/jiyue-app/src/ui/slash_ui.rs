@@ -555,9 +555,9 @@ fn choose(app: &mut RustdianApp, kind: Kind, window: &mut Window, cx: &mut Conte
             app.toast(
                 crate::ui::ext::ToastKind::Info,
                 crate::i18n::tr(
-                "Termina la composición del método de entrada antes de insertar",
-                "Finish IME composition before inserting",
-            ),
+                    "Termina la composición del método de entrada antes de insertar",
+                    "Finish IME composition before inserting",
+                ),
             );
         }
         None => {}
@@ -1122,9 +1122,9 @@ fn pick_inline_row(app: &mut RustdianApp, index: usize, cx: &mut Context<Rustdia
             app.toast(
                 crate::ui::ext::ToastKind::Info,
                 crate::i18n::tr(
-                "Termina la composición del método de entrada antes de insertar",
-                "Finish IME composition before inserting",
-            ),
+                    "Termina la composición del método de entrada antes de insertar",
+                    "Finish IME composition before inserting",
+                ),
             );
             cx.notify();
         }
@@ -1276,9 +1276,9 @@ fn menu_overlay(app: &RustdianApp, cx: &mut Context<RustdianApp>) -> Option<AnyE
                 .text_size(px(13.0))
                 .text_color(t.tx3)
                 .child(crate::i18n::tr(
-                "No hay comandos coincidentes",
-                "No matching commands",
-            )),
+                    "No hay comandos coincidentes",
+                    "No matching commands",
+                )),
         );
     }
     for (row, &idx) in s.rows.iter().enumerate().skip(start).take(MAX_ROWS) {

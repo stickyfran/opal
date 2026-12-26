@@ -5,8 +5,7 @@
 use std::collections::HashSet;
 
 use gpui::{
-    AnyElement, Context, FontWeight, MouseButton, MouseDownEvent, SharedString, div, prelude::*,
-    px,
+    AnyElement, Context, FontWeight, MouseButton, MouseDownEvent, SharedString, div, prelude::*, px,
 };
 
 use crate::RustdianApp;
@@ -70,7 +69,10 @@ pub fn lint_markdown(markdown: &str, known_titles: &HashSet<String>) -> Vec<Lint
                 issues.push(LintIssue {
                     line: ln,
                     severity: Severity::Warn,
-                    message: trs("Más de 2 líneas en blanco seguidas", "More than 2 consecutive blank lines"),
+                    message: trs(
+                        "Más de 2 líneas en blanco seguidas",
+                        "More than 2 consecutive blank lines",
+                    ),
                     fixable: true,
                 });
             }
@@ -98,7 +100,11 @@ pub fn lint_markdown(markdown: &str, known_titles: &HashSet<String>) -> Vec<Lint
         }
 
         // Heading checks
-        if let Some(hashes) = line.bytes().take_while(|&b| b == b'#').count().checked_sub(0)
+        if let Some(hashes) = line
+            .bytes()
+            .take_while(|&b| b == b'#')
+            .count()
+            .checked_sub(0)
             && (1..=6).contains(&hashes)
             && line.as_bytes().get(hashes) == Some(&b' ')
         {
@@ -118,7 +124,10 @@ pub fn lint_markdown(markdown: &str, known_titles: &HashSet<String>) -> Vec<Lint
                 issues.push(LintIssue {
                     line: ln,
                     severity: Severity::Warn,
-                    message: format!("{} ({h_text})", trs("Encabezado duplicado", "Duplicate heading")),
+                    message: format!(
+                        "{} ({h_text})",
+                        trs("Encabezado duplicado", "Duplicate heading")
+                    ),
                     fixable: false,
                 });
             }
@@ -247,7 +256,12 @@ pub fn open_linter(app: &mut RustdianApp, cx: &mut Context<RustdianApp>) {
         );
         return;
     };
-    let known: HashSet<String> = app.vault.notes.iter().map(|n| n.title.to_lowercase()).collect();
+    let known: HashSet<String> = app
+        .vault
+        .notes
+        .iter()
+        .map(|n| n.title.to_lowercase())
+        .collect();
     let Some(note) = app.vault.notes.iter().find(|n| n.path == path) else {
         return;
     };
@@ -274,7 +288,13 @@ pub fn apply_autofix(app: &mut RustdianApp, cx: &mut Context<RustdianApp>) {
     let text = app
         .editor_for(&path)
         .map(|e| e.read(cx).text())
-        .or_else(|| app.vault.notes.iter().find(|n| n.path == path).map(|n| n.content().to_string()))
+        .or_else(|| {
+            app.vault
+                .notes
+                .iter()
+                .find(|n| n.path == path)
+                .map(|n| n.content().to_string())
+        })
         .unwrap_or_default();
     let fixed = auto_fix(&text);
     let full = app.vault.root_dir.join(&path);
@@ -285,7 +305,12 @@ pub fn apply_autofix(app: &mut RustdianApp, cx: &mut Context<RustdianApp>) {
         if let Some(note) = app.vault.notes.iter_mut().find(|n| n.path == path) {
             note.set_content(&fixed);
         }
-        let known: HashSet<String> = app.vault.notes.iter().map(|n| n.title.to_lowercase()).collect();
+        let known: HashSet<String> = app
+            .vault
+            .notes
+            .iter()
+            .map(|n| n.title.to_lowercase())
+            .collect();
         app.linter.issues = lint_markdown(&fixed, &known);
         app.toast(
             ToastKind::Success,
@@ -423,23 +448,23 @@ pub fn render_overlay(app: &RustdianApp, cx: &mut Context<RustdianApp>) -> AnyEl
                         .gap(px(8.0))
                         .when(fixable, |row| {
                             row.child(button(
-&t,
-tr("Autocorregir", "Auto-fix"),
-ButtonKind::Primary,
-Some("sparkles"),
-cx.listener(|this, _, _, cx| apply_autofix(this, cx)),
-))
+                                &t,
+                                tr("Autocorregir", "Auto-fix"),
+                                ButtonKind::Primary,
+                                Some("sparkles"),
+                                cx.listener(|this, _, _, cx| apply_autofix(this, cx)),
+                            ))
                         })
                         .child(button(
-&t,
-tr("Cerrar", "Close"),
-ButtonKind::Ghost,
-Some("x"),
-cx.listener(|this, _, _, cx| {
+                            &t,
+                            tr("Cerrar", "Close"),
+                            ButtonKind::Ghost,
+                            Some("x"),
+                            cx.listener(|this, _, _, cx| {
                                 this.linter.close();
                                 cx.notify();
                             }),
-)),
+                        )),
                 ),
         )
         .child(list)
@@ -452,13 +477,22 @@ mod tests {
 
     #[test]
     fn detects_and_autofixes_issues() {
-        let md = "# Title\ntext   \n\n\n\n##NoSpace\n# Second\n[]()\n[[MissingNote]]\n```\nunclosed";
+        let md =
+            "# Title\ntext   \n\n\n\n##NoSpace\n# Second\n[]()\n[[MissingNote]]\n```\nunclosed";
         let known: HashSet<String> = ["title".into()].into_iter().collect();
         let issues = lint_markdown(md, &known);
-        assert!(issues.iter().any(|i| i.message.contains("Trailing") || i.message.contains("final")));
+        assert!(
+            issues
+                .iter()
+                .any(|i| i.message.contains("Trailing") || i.message.contains("final"))
+        );
         assert!(issues.iter().any(|i| i.message.contains("[]()")));
         assert!(issues.iter().any(|i| i.message.contains("MissingNote")));
-        assert!(issues.iter().any(|i| i.message.contains("Unclosed") || i.message.contains("sin cerrar")));
+        assert!(
+            issues
+                .iter()
+                .any(|i| i.message.contains("Unclosed") || i.message.contains("sin cerrar"))
+        );
 
         let fixed = auto_fix("# Title\ntext   \n\n\n\n##NoSpace\n");
         assert!(fixed.contains("text\n"));

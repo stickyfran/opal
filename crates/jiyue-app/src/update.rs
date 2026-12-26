@@ -312,7 +312,9 @@ pub fn check_for_update(
         return Err(format!("Update check failed (HTTP {})", status));
     }
 
-    let release: GithubRelease = resp.json().map_err(|e| format!("Failed to parse release info: {e}"))?;
+    let release: GithubRelease = resp
+        .json()
+        .map_err(|e| format!("Failed to parse release info: {e}"))?;
 
     if !is_newer(&release.tag_name, current_version) {
         return Ok(None);
@@ -556,8 +558,8 @@ where
     }
 
     let total_size = resp.content_length().unwrap_or(info.file_size);
-    let mut file =
-        std::fs::File::create(&part_path).map_err(|e| format!("Failed to create temp file: {e}"))?;
+    let mut file = std::fs::File::create(&part_path)
+        .map_err(|e| format!("Failed to create temp file: {e}"))?;
 
     use std::io::Read;
     let mut buffer = [0u8; 16384]; // 16KB buffer
@@ -582,7 +584,8 @@ where
         progress(p, downloaded, total_size);
     }
 
-    file.sync_all().map_err(|e| format!("Failed to sync file: {e}"))?;
+    file.sync_all()
+        .map_err(|e| format!("Failed to sync file: {e}"))?;
     drop(file);
 
     // Verify hash if available
@@ -591,7 +594,11 @@ where
             verify_file_sha256(&part_path, hash).map_err(|e| format!("Checksum error: {e}"))?;
         if !valid {
             let _ = std::fs::remove_file(&part_path);
-            return Err(crate::i18n::tr("La verificación SHA-256 falló", "SHA-256 checksum verification failed").to_string());
+            return Err(crate::i18n::tr(
+                "La verificación SHA-256 falló",
+                "SHA-256 checksum verification failed",
+            )
+            .to_string());
         }
     }
 
@@ -599,7 +606,8 @@ where
     if final_path.exists() {
         let _ = std::fs::remove_file(&final_path);
     }
-    std::fs::rename(&part_path, &final_path).map_err(|e| format!("Failed to save final file: {e}"))?;
+    std::fs::rename(&part_path, &final_path)
+        .map_err(|e| format!("Failed to save final file: {e}"))?;
 
     Ok(final_path)
 }
@@ -740,9 +748,13 @@ pub fn apply_update_and_restart(installer_path: &Path) -> Result<(), String> {
 
         let mut cmd = std::process::Command::new("powershell.exe");
         if is_zip {
-            let install_dir = current_exe
-                .parent()
-                .ok_or_else(|| crate::i18n::tr("No se pudo determinar la carpeta de la app", "Could not determine executable directory").to_string())?;
+            let install_dir = current_exe.parent().ok_or_else(|| {
+                crate::i18n::tr(
+                    "No se pudo determinar la carpeta de la app",
+                    "Could not determine executable directory",
+                )
+                .to_string()
+            })?;
             cmd.args([
                 "-NoProfile",
                 "-NonInteractive",

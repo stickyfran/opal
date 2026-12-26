@@ -7,9 +7,7 @@ use std::collections::HashMap;
 use std::fs;
 use std::path::Path;
 
-use gpui::{
-    AnyElement, Context, FontWeight, MouseButton, SharedString, div, prelude::*, px,
-};
+use gpui::{AnyElement, Context, FontWeight, MouseButton, SharedString, div, prelude::*, px};
 use serde::{Deserialize, Serialize};
 
 use crate::RustdianApp;
@@ -136,7 +134,7 @@ pub fn render_overlay(app: &RustdianApp, cx: &mut Context<RustdianApp>) -> AnyEl
                 )),
         );
     } else {
-        for (_i, ws) in items.iter().enumerate() {
+        for ws in items {
             let ws_load = ws.clone();
             let ws_name_del = ws.name.clone();
             list = list.child(
@@ -163,27 +161,25 @@ pub fn render_overlay(app: &RustdianApp, cx: &mut Context<RustdianApp>) -> AnyEl
                                     .text_color(t.tx)
                                     .child(SharedString::from(ws.name.clone())),
                             )
-                            .child(
-                                div()
-                                    .text_size(px(11.0))
-                                    .text_color(t.tx3)
-                                    .child(SharedString::from(format!(
-                                        "{} {}",
-                                        ws.open_tabs.len(),
-                                        tr("pestañas", "tabs")
-                                    ))),
-                            ),
+                            .child(div().text_size(px(11.0)).text_color(t.tx3).child(
+                                SharedString::from(format!(
+                                    "{} {}",
+                                    ws.open_tabs.len(),
+                                    tr("pestañas", "tabs")
+                                )),
+                            )),
                     )
                     .child(button(
-&t,
-tr("Cargar", "Load"),
-ButtonKind::Primary,
-Some("check"),
-cx.listener(move |this, _, _, cx| {
+                        &t,
+                        tr("Cargar", "Load"),
+                        ButtonKind::Primary,
+                        Some("check"),
+                        cx.listener(move |this, _, _, cx| {
                             this.left_sidebar_open = ws_load.left_sidebar_open;
                             this.right_sidebar_open = ws_load.right_sidebar_open;
                             if let Some(target) = &ws_load.active_path
-                                && let Some(idx) = this.vault.notes.iter().position(|n| n.path == *target)
+                                && let Some(idx) =
+                                    this.vault.notes.iter().position(|n| n.path == *target)
                             {
                                 this.open_note_by_index(idx);
                             }
@@ -194,18 +190,18 @@ cx.listener(move |this, _, _, cx| {
                             );
                             cx.notify();
                         }),
-))
+                    ))
                     .child(button(
-&t,
-tr("Eliminar", "Delete"),
-ButtonKind::Ghost,
-Some("trash"),
-cx.listener(move |this, _, _, cx| {
+                        &t,
+                        tr("Eliminar", "Delete"),
+                        ButtonKind::Ghost,
+                        Some("trash"),
+                        cx.listener(move |this, _, _, cx| {
                             this.workspaces.items.retain(|w| w.name != ws_name_del);
                             save_workspaces(&this.vault.root_dir, &this.workspaces.items);
                             cx.notify();
                         }),
-)),
+                    )),
             );
         }
     }
@@ -247,11 +243,11 @@ cx.listener(move |this, _, _, cx| {
                         .flex()
                         .gap(px(8.0))
                         .child(button(
-&t,
-tr("+ Guardar actual", "+ Save Current"),
-ButtonKind::Primary,
-Some("plus"),
-cx.listener(|this, _, _, cx| {
+                            &t,
+                            tr("+ Guardar actual", "+ Save Current"),
+                            ButtonKind::Primary,
+                            Some("plus"),
+                            cx.listener(|this, _, _, cx| {
                                 let n = this.workspaces.items.len() + 1;
                                 let snap = capture_current_workspace(
                                     this,
@@ -265,17 +261,17 @@ cx.listener(|this, _, _, cx| {
                                 );
                                 cx.notify();
                             }),
-))
+                        ))
                         .child(button(
-&t,
-tr("Cerrar", "Close"),
-ButtonKind::Ghost,
-Some("x"),
-cx.listener(|this, _, _, cx| {
+                            &t,
+                            tr("Cerrar", "Close"),
+                            ButtonKind::Ghost,
+                            Some("x"),
+                            cx.listener(|this, _, _, cx| {
                                 this.workspaces.close();
                                 cx.notify();
                             }),
-)),
+                        )),
                 ),
         )
         .child(list)
@@ -303,7 +299,10 @@ mod tests {
         assert_eq!(load_workspaces(&tmp), vec![snap]);
 
         save_view_mode(&tmp, "notes/spec.md", ViewMode::Read);
-        assert_eq!(preferred_view_mode(&tmp, "notes/spec.md"), Some(ViewMode::Read));
+        assert_eq!(
+            preferred_view_mode(&tmp, "notes/spec.md"),
+            Some(ViewMode::Read)
+        );
         let _ = fs::remove_dir_all(&tmp);
     }
 }

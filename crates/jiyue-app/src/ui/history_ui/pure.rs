@@ -230,9 +230,9 @@ mod tests {
 
     #[test]
     fn kind_labels_are_chinese() {
-        assert_eq!(kind_label(Kind::Auto), "自动");
-        assert_eq!(kind_label(Kind::BeforeRestore), "恢复前");
-        assert_eq!(kind_label(Kind::Deleted), "删除前");
+        assert_eq!(kind_label(Kind::Auto), "Auto");
+        assert_eq!(kind_label(Kind::BeforeRestore), "Pre-restore");
+        assert_eq!(kind_label(Kind::Deleted), "Pre-delete");
     }
 
     #[test]
@@ -274,7 +274,7 @@ mod tests {
 
     #[test]
     fn unavailable_text_names_the_lock() {
-        assert!(unavailable_text("", true).contains("另一个 Jiyue"));
+        assert!(unavailable_text("", true).contains("another Opal"));
         assert!(unavailable_text("disk full", false).contains("disk full"));
     }
 }

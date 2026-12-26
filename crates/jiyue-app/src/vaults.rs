@@ -316,7 +316,9 @@ impl SystemFolder {
             SystemFolder::UserHome => crate::i18n::tr("carpeta personal", "home folder"),
             SystemFolder::Documents => crate::i18n::tr("carpeta Documentos", "Documents folder"),
             SystemFolder::Windows => crate::i18n::tr("carpeta del sistema", "system folder"),
-            SystemFolder::ProgramFiles => crate::i18n::tr("carpeta de programas", "Programs folder"),
+            SystemFolder::ProgramFiles => {
+                crate::i18n::tr("carpeta de programas", "Programs folder")
+            }
             SystemFolder::ProgramData => crate::i18n::tr("carpeta de datos", "Program Data folder"),
         }
     }
@@ -401,23 +403,53 @@ pub fn decide(
         return Action::AlreadyCurrent;
     }
     if normalize_path(path).is_empty() {
-        return Action::Error(crate::i18n::tr("Selecciona una carpeta", "Please select a folder").into());
+        return Action::Error(
+            crate::i18n::tr("Selecciona una carpeta", "Please select a folder").into(),
+        );
     }
     if mode == Mode::Open && !facts.exists {
-        return Action::Error(crate::i18n::tr("La carpeta no existe; puede haberse movido o eliminado", "Folder does not exist; it may have been moved or deleted").into());
+        return Action::Error(
+            crate::i18n::tr(
+                "La carpeta no existe; puede haberse movido o eliminado",
+                "Folder does not exist; it may have been moved or deleted",
+            )
+            .into(),
+        );
     }
     if facts.exists && !facts.is_dir {
-        return Action::Error(crate::i18n::tr("Esto es un archivo; selecciona una carpeta", "This is a file; please select a folder").into());
+        return Action::Error(
+            crate::i18n::tr(
+                "Esto es un archivo; selecciona una carpeta",
+                "This is a file; please select a folder",
+            )
+            .into(),
+        );
     }
     if is_inside_internal_folder(path) {
-        return Action::Error(crate::i18n::tr("No se pueden usar carpetas dentro de .jiyue, .git o target", "Cannot use a folder inside .jiyue, .git, or target as a vault").into());
+        return Action::Error(
+            crate::i18n::tr(
+                "No se pueden usar carpetas dentro de .jiyue, .git o target",
+                "Cannot use a folder inside .jiyue, .git, or target as a vault",
+            )
+            .into(),
+        );
     }
     if facts.is_dir && !facts.readable {
-        return Action::Error(crate::i18n::tr("No se puede leer la carpeta; revisa los permisos", "Cannot read folder; check permissions").into());
+        return Action::Error(
+            crate::i18n::tr(
+                "No se puede leer la carpeta; revisa los permisos",
+                "Cannot read folder; check permissions",
+            )
+            .into(),
+        );
     }
     if facts.is_dir && !facts.writable {
         return Action::Error(
-            crate::i18n::tr("La carpeta no tiene permiso de escritura. Elige otra carpeta.", "Folder is not writable. Check permissions or pick another folder.").into(),
+            crate::i18n::tr(
+                "La carpeta no tiene permiso de escritura. Elige otra carpeta.",
+                "Folder is not writable. Check permissions or pick another folder.",
+            )
+            .into(),
         );
     }
     let mut warnings: Vec<String> = Vec::new();
@@ -865,7 +897,7 @@ extra = true
             ..facts(true, true)
         };
         match decide(Mode::Create, "/n/old", None, &busy, None) {
-            Action::Confirm { message, .. } => assert!(message.contains("不是空的")),
+            Action::Confirm { message, .. } => assert!(message.contains("not empty")),
             other => panic!("expected a confirmation, got {other:?}"),
         }
         // Opening a folder with notes in it (an Obsidian vault) needs no question.
@@ -900,7 +932,7 @@ extra = true
             &facts(true, true),
             Some(SystemFolder::UserHome),
         ) {
-            Action::Confirm { message, .. } => assert!(message.contains("用户主文件夹")),
+            Action::Confirm { message, .. } => assert!(message.contains("home folder")),
             other => panic!("expected a confirmation, got {other:?}"),
         }
     }

@@ -343,7 +343,10 @@ fn activate(app: &mut RustdianApp, ix: usize, new_tab: bool, cx: &mut Context<Ru
         .iter()
         .position(|n| index::norm(&n.path) == key)
     else {
-        app.toast(ToastKind::Warn, crate::i18n::tr("Esta nota ya no existe", "This note no longer exists"));
+        app.toast(
+            ToastKind::Warn,
+            crate::i18n::tr("Esta nota ya no existe", "This note no longer exists"),
+        );
         return;
     };
     let terms = app.ext.search.panel.terms.clone();
@@ -632,7 +635,13 @@ pub fn render(app: &RustdianApp, cx: &mut Context<RustdianApp>) -> AnyElement {
             .gap(px(6.0))
             .px(px(12.0))
             .pb(px(8.0));
-        for (label, insert) in [("tag:", "tag:"), ("path:", "path:"), ("file:", "file:"), (crate::i18n::tr("\"frase\"", "\"phrase\""), "\""), (crate::i18n::tr("-excluir", "-exclude"), "-")] {
+        for (label, insert) in [
+            ("tag:", "tag:"),
+            ("path:", "path:"),
+            ("file:", "file:"),
+            (crate::i18n::tr("\"frase\"", "\"phrase\""), "\""),
+            (crate::i18n::tr("-excluir", "-exclude"), "-"),
+        ] {
             let insert = insert.to_string();
             chips = chips.child(controls::action_chip(
                 &t,
@@ -837,7 +846,10 @@ pub fn render_sidebar_panel(app: &RustdianApp, cx: &mut Context<RustdianApp>) ->
                 &t,
                 "search",
                 crate::i18n::tr("Búsqueda global abierta", "Global search overlay is open"),
-                crate::i18n::tr("Cierra la ventana superpuesta para buscar aquí", "Close overlay to continue searching here"),
+                crate::i18n::tr(
+                    "Cierra la ventana superpuesta para buscar aquí",
+                    "Close overlay to continue searching here",
+                ),
             ))
             .into_any_element();
     }
@@ -853,7 +865,10 @@ pub fn render_sidebar_panel(app: &RustdianApp, cx: &mut Context<RustdianApp>) ->
                 &t,
                 "search",
                 &crate::t!("sidebar-search"),
-                crate::i18n::tr("Inicializando índice de búsqueda…", "Initializing search index…"),
+                crate::i18n::tr(
+                    "Inicializando índice de búsqueda…",
+                    "Initializing search index…",
+                ),
             ))
             .into_any_element();
     };
@@ -938,7 +953,13 @@ pub fn render_sidebar_panel(app: &RustdianApp, cx: &mut Context<RustdianApp>) ->
             .gap(px(5.0))
             .px(px(8.0))
             .pb(px(8.0));
-        for (label, insert) in [("tag:", "tag:"), ("path:", "path:"), ("file:", "file:"), (crate::i18n::tr("\"frase\"", "\"phrase\""), "\""), (crate::i18n::tr("-excluir", "-exclude"), "-")] {
+        for (label, insert) in [
+            ("tag:", "tag:"),
+            ("path:", "path:"),
+            ("file:", "file:"),
+            (crate::i18n::tr("\"frase\"", "\"phrase\""), "\""),
+            (crate::i18n::tr("-excluir", "-exclude"), "-"),
+        ] {
             let insert = insert.to_string();
             chips = chips.child(controls::action_chip(
                 &t,
@@ -1010,6 +1031,9 @@ mod tests {
     #[test]
     fn syntax_chips_cover_the_documented_syntax() {
         let labels: Vec<&str> = SYNTAX_CHIPS.iter().map(|(l, _)| *l).collect();
-        assert_eq!(labels, vec!["tag:", "path:", "file:", "\"短语\"", "-排除"]);
+        assert_eq!(
+            labels,
+            vec!["tag:", "path:", "file:", "\"phrase\"", "-exclude"]
+        );
     }
 }

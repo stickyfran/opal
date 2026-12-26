@@ -91,11 +91,23 @@ pub fn init(app: &mut RustdianApp, cx: &mut Context<RustdianApp>) {
                 Ok(store) => Backend::Ready(store),
                 Err(OpenError::Locked) => {
                     let text = pure::unavailable_text("", true);
-                    app.toast(ToastKind::Warn, crate::i18n::tr("Historial desactivado: en uso por otra ventana", "History disabled: database in use by another window"));
+                    app.toast(
+                        ToastKind::Warn,
+                        crate::i18n::tr(
+                            "Historial desactivado: en uso por otra ventana",
+                            "History disabled: database in use by another window",
+                        ),
+                    );
                     Backend::Unavailable(text)
                 }
                 Err(OpenError::Other(e)) => {
-                    app.toast(ToastKind::Warn, crate::i18n::tr("Historial desactivado; revisa la ventana de historial", "History disabled; check history window"));
+                    app.toast(
+                        ToastKind::Warn,
+                        crate::i18n::tr(
+                            "Historial desactivado; revisa la ventana de historial",
+                            "History disabled; check history window",
+                        ),
+                    );
                     Backend::Unavailable(pure::unavailable_text(&e, false))
                 }
             };
@@ -233,7 +245,10 @@ fn external_changed(app: &mut RustdianApp, paths: &[String], cx: &mut Context<Ru
 /// Opens the dialog for the active note.
 pub fn open_modal(app: &mut RustdianApp, cx: &mut Context<RustdianApp>) {
     let Some(path) = app.active_path().map(str::to_owned) else {
-        app.toast(ToastKind::Info, crate::i18n::tr("No hay nota abierta", "No open note"));
+        app.toast(
+            ToastKind::Info,
+            crate::i18n::tr("No hay nota abierta", "No open note"),
+        );
         return;
     };
     let h = &mut app.ext.history;
@@ -364,7 +379,13 @@ pub fn restore(app: &mut RustdianApp, cx: &mut Context<RustdianApp>) {
     };
     let path = app.ext.history.path.clone();
     let Some(editor) = app.editor_for(&path) else {
-        app.toast(ToastKind::Info, crate::i18n::tr("La nota no está abierta; no se puede restaurar", "Note is not open; cannot restore"));
+        app.toast(
+            ToastKind::Info,
+            crate::i18n::tr(
+                "La nota no está abierta; no se puede restaurar",
+                "Note is not open; cannot restore",
+            ),
+        );
         cx.notify();
         return;
     };
@@ -385,7 +406,13 @@ pub fn restore(app: &mut RustdianApp, cx: &mut Context<RustdianApp>) {
                         editor.update(cx, |ed, cx| ed.set_text_undoable(&text, cx));
                     }
                     close_modal(app);
-                    app.toast(ToastKind::Success, crate::i18n::tr("Versión restaurada (Ctrl+Z para deshacer)", "Version restored (Ctrl+Z to undo)"));
+                    app.toast(
+                        ToastKind::Success,
+                        crate::i18n::tr(
+                            "Versión restaurada (Ctrl+Z para deshacer)",
+                            "Version restored (Ctrl+Z to undo)",
+                        ),
+                    );
                 }
                 Err(e) => app.toast(ToastKind::Error, format!("Restore failed: {e}")),
             }
@@ -410,7 +437,10 @@ pub fn copy_selected(app: &mut RustdianApp, cx: &mut Context<RustdianApp>) {
         return;
     };
     cx.write_to_clipboard(ClipboardItem::new_string(text));
-    app.toast(ToastKind::Success, crate::i18n::tr("Texto de esta versión copiado", "Copied version text"));
+    app.toast(
+        ToastKind::Success,
+        crate::i18n::tr("Texto de esta versión copiado", "Copied version text"),
+    );
     cx.notify();
 }
 
@@ -446,7 +476,10 @@ pub fn before_rename(
         },
         |app, error: Option<String>, cx| {
             if let Some(e) = error {
-                app.toast(ToastKind::Warn, format!("History could not track rename: {e}"));
+                app.toast(
+                    ToastKind::Warn,
+                    format!("History could not track rename: {e}"),
+                );
             }
             cx.notify();
         },
@@ -480,7 +513,10 @@ pub fn before_delete(app: &mut RustdianApp, paths: &[String], cx: &mut Context<R
         },
         |app, error: Option<String>, cx| {
             if let Some(e) = error {
-                app.toast(ToastKind::Warn, format!("History could not record deletion: {e}"));
+                app.toast(
+                    ToastKind::Warn,
+                    format!("History could not record deletion: {e}"),
+                );
             }
             cx.notify();
         },

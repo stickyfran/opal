@@ -98,9 +98,30 @@ pub struct State {
 /// Creates the three text fields, then reads the bookmarks file. Called once at start-up.
 pub fn init(app: &mut RustdianApp, cx: &mut Context<RustdianApp>) {
     let theme = app.theme;
-    let rename = cx.new(|cx| LineInput::new(cx, crate::i18n::tr("Nombre del marcador (vacío = predeterminado)", "Bookmark name (empty = default)")));
-    let mv = cx.new(|cx| LineInput::new(cx, crate::i18n::tr("Buscar grupo o escribir uno nuevo", "Search groups or type a new name")));
-    let picker = cx.new(|cx| LineInput::new(cx, crate::i18n::tr("Buscar marcadores…", "Search bookmarks…")));
+    let rename = cx.new(|cx| {
+        LineInput::new(
+            cx,
+            crate::i18n::tr(
+                "Nombre del marcador (vacío = predeterminado)",
+                "Bookmark name (empty = default)",
+            ),
+        )
+    });
+    let mv = cx.new(|cx| {
+        LineInput::new(
+            cx,
+            crate::i18n::tr(
+                "Buscar grupo o escribir uno nuevo",
+                "Search groups or type a new name",
+            ),
+        )
+    });
+    let picker = cx.new(|cx| {
+        LineInput::new(
+            cx,
+            crate::i18n::tr("Buscar marcadores…", "Search bookmarks…"),
+        )
+    });
     for input in [&rename, &mv, &picker] {
         input.update(cx, |i, cx| i.set_theme(theme, cx));
     }
@@ -149,7 +170,10 @@ pub fn palette_commands() -> Vec<PaletteCommand> {
     use crate::i18n::tr;
     vec![
         PaletteCommand {
-            label: tr("Añadir/quitar marcador de nota actual", "Toggle bookmark on active note"),
+            label: tr(
+                "Añadir/quitar marcador de nota actual",
+                "Toggle bookmark on active note",
+            ),
             icon: "bookmark",
             shortcut: "",
             command: AppCommand::Ext(ExtCommand::Bookmarks(Command::ToggleActiveNote)),
@@ -174,7 +198,10 @@ pub fn run(app: &mut RustdianApp, cmd: Command, cx: &mut Context<RustdianApp>) {
     match cmd {
         Command::ToggleActiveNote => match app.active_path().map(str::to_string) {
             Some(path) => toggle_path(app, &path, cx),
-            None => app.toast(ToastKind::Info, crate::i18n::tr("No hay notas abiertas", "No open note")),
+            None => app.toast(
+                ToastKind::Info,
+                crate::i18n::tr("No hay notas abiertas", "No open note"),
+            ),
         },
         Command::AddHeadingAtCaret => add_heading_at_caret(app),
         Command::OpenPicker => open_picker(app, cx),
@@ -286,7 +313,10 @@ fn load(app: &mut RustdianApp) {
         None => app.ext.bookmarks.items = logic::from_doc(loaded.value),
         Some(issue) => {
             app.ext.bookmarks.broken = true;
-            app.toast(ToastKind::Warn, format!("Invalid bookmarks file, ignored: {issue}"));
+            app.toast(
+                ToastKind::Warn,
+                format!("Invalid bookmarks file, ignored: {issue}"),
+            );
         }
     }
 }
@@ -299,7 +329,10 @@ fn save(app: &mut RustdianApp) {
         jiyue_core::config::load_file(&path);
     if let Some(issue) = check.error {
         app.ext.bookmarks.broken = true;
-        app.toast(ToastKind::Error, format!("Bookmarks not saved; invalid file: {issue}"));
+        app.toast(
+            ToastKind::Error,
+            format!("Bookmarks not saved; invalid file: {issue}"),
+        );
         return;
     }
     let result = jiyue_core::config::save_file(
@@ -390,12 +423,21 @@ pub fn toggle_path(app: &mut RustdianApp, path: &str, cx: &mut Context<RustdianA
 /// 为当前标题添加书签: the nearest heading above the caret of the active note.
 fn add_heading_at_caret(app: &mut RustdianApp) {
     let Some(note) = app.vault.active_note() else {
-        app.toast(ToastKind::Info, crate::i18n::tr("No hay notas abiertas", "No open note"));
+        app.toast(
+            ToastKind::Info,
+            crate::i18n::tr("No hay notas abiertas", "No open note"),
+        );
         return;
     };
     let path = note.path.clone();
     let Some((level, text)) = logic::heading_at_line(note.content(), app.cursor_row) else {
-        app.toast(ToastKind::Info, crate::i18n::tr("No hay encabezado antes del cursor", "No heading before caret"));
+        app.toast(
+            ToastKind::Info,
+            crate::i18n::tr(
+                "No hay encabezado antes del cursor",
+                "No heading before caret",
+            ),
+        );
         return;
     };
     let kind = Kind::Heading {
@@ -404,7 +446,10 @@ fn add_heading_at_caret(app: &mut RustdianApp) {
         level,
     };
     if logic::has_duplicate(&app.ext.bookmarks.items, &kind) {
-        app.toast(ToastKind::Info, format!("Heading already bookmarked: {text}"));
+        app.toast(
+            ToastKind::Info,
+            format!("Heading already bookmarked: {text}"),
+        );
         return;
     }
     let id = next_id(app);
@@ -423,7 +468,13 @@ pub fn add_search(app: &mut RustdianApp, query: &str) {
         query: q.to_string(),
     };
     if logic::has_duplicate(&app.ext.bookmarks.items, &kind) {
-        app.toast(ToastKind::Info, crate::i18n::tr("Esta búsqueda ya está en marcadores", "Search is already bookmarked"));
+        app.toast(
+            ToastKind::Info,
+            crate::i18n::tr(
+                "Esta búsqueda ya está en marcadores",
+                "Search is already bookmarked",
+            ),
+        );
         return;
     }
     let id = next_id(app);
@@ -449,7 +500,13 @@ pub fn open_item(app: &mut RustdianApp, id: &str, cx: &mut Context<RustdianApp>)
                     None => app.toast(ToastKind::Warn, format!("Heading no longer exists: {text}")),
                 }
             } else {
-                app.toast(ToastKind::Warn, crate::i18n::tr("El archivo ya no existe; puedes quitar este marcador", "File no longer exists; you can remove this bookmark"));
+                app.toast(
+                    ToastKind::Warn,
+                    crate::i18n::tr(
+                        "El archivo ya no existe; puedes quitar este marcador",
+                        "File no longer exists; you can remove this bookmark",
+                    ),
+                );
             }
         }
         Kind::Search { query } => search_ui::open_query(app, &query, cx),
@@ -458,7 +515,13 @@ pub fn open_item(app: &mut RustdianApp, id: &str, cx: &mut Context<RustdianApp>)
                 files_ui::expand_folder(app, &path);
                 app.ext.files.selected = Some(path);
             } else {
-                app.toast(ToastKind::Warn, crate::i18n::tr("La carpeta ya no existe; puedes quitar este marcador", "Folder no longer exists; you can remove this bookmark"));
+                app.toast(
+                    ToastKind::Warn,
+                    crate::i18n::tr(
+                        "La carpeta ya no existe; puedes quitar este marcador",
+                        "Folder no longer exists; you can remove this bookmark",
+                    ),
+                );
             }
         }
         Kind::Group { .. } => toggle_group(app, id),
@@ -476,7 +539,13 @@ fn open_note(app: &mut RustdianApp, path: &str) {
             app.ext.files.selected = Some(path.to_string());
             app.open_note_by_index(idx);
         }
-        None => app.toast(ToastKind::Warn, crate::i18n::tr("El archivo ya no existe; puedes quitar este marcador", "File no longer exists; you can remove this bookmark")),
+        None => app.toast(
+            ToastKind::Warn,
+            crate::i18n::tr(
+                "El archivo ya no existe; puedes quitar este marcador",
+                "File no longer exists; you can remove this bookmark",
+            ),
+        ),
     }
 }
 
@@ -494,7 +563,10 @@ pub fn toggle_group(app: &mut RustdianApp, id: &str) {
 pub fn remove_item(app: &mut RustdianApp, id: &str, cx: &mut Context<RustdianApp>) {
     if logic::remove(&mut app.ext.bookmarks.items, id) {
         save(app);
-        app.toast(ToastKind::Info, crate::i18n::tr("Marcador eliminado", "Bookmark removed"));
+        app.toast(
+            ToastKind::Info,
+            crate::i18n::tr("Marcador eliminado", "Bookmark removed"),
+        );
     }
     cx.notify();
 }
@@ -531,7 +603,10 @@ pub fn drop_on(app: &mut RustdianApp, dragged: &str, target: &str, cx: &mut Cont
     if moved {
         save(app);
     } else {
-        app.toast(ToastKind::Info, crate::i18n::tr("No se puede mover aquí", "Cannot move here"));
+        app.toast(
+            ToastKind::Info,
+            crate::i18n::tr("No se puede mover aquí", "Cannot move here"),
+        );
     }
     cx.notify();
 }
@@ -691,7 +766,13 @@ pub fn apply_move(app: &mut RustdianApp, id: &str, opt: MoveOpt) {
     if moved {
         save(app);
     } else {
-        app.toast(ToastKind::Info, crate::i18n::tr("No se puede mover a este grupo", "Cannot move to this group"));
+        app.toast(
+            ToastKind::Info,
+            crate::i18n::tr(
+                "No se puede mover a este grupo",
+                "Cannot move to this group",
+            ),
+        );
     }
 }
 

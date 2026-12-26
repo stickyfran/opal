@@ -43,21 +43,27 @@ pub fn replace_checked(
     text: &str,
     cx: &mut App,
 ) -> Result<(), String> {
-    let editor = app
-        .editor_for(path)
-        .ok_or_else(|| crate::i18n::tr("La nota no está abierta", "Note is not open").to_string())?;
+    let editor = app.editor_for(path).ok_or_else(|| {
+        crate::i18n::tr("La nota no está abierta", "Note is not open").to_string()
+    })?;
     let current = editor.read(cx).text();
     if start > end
         || end > current.len()
         || !current.is_char_boundary(start)
         || !current.is_char_boundary(end)
     {
-        return Err(crate::i18n::tr("La nota cambió; no se escribió", "Note changed; aborted").into());
+        return Err(
+            crate::i18n::tr("La nota cambió; no se escribió", "Note changed; aborted").into(),
+        );
     }
     if let Some(expected) = expected
         && &current[start..end] != expected
     {
-        return Err(crate::i18n::tr("La selección cambió; no se reemplazó", "Selection changed; aborted").into());
+        return Err(crate::i18n::tr(
+            "La selección cambió; no se reemplazó",
+            "Selection changed; aborted",
+        )
+        .into());
     }
     let applied = editor.update(cx, |ed: &mut TextEditor, cx: &mut Context<TextEditor>| {
         ed.replace_text_range(start..end, text, cx)
@@ -67,7 +73,11 @@ pub fn replace_checked(
         history_ui::keep_before_edit(app, path, &current);
         Ok(())
     } else {
-        Err(crate::i18n::tr("Composición de entrada activa; termina antes de continuar", "IME composition active; finish first").into())
+        Err(crate::i18n::tr(
+            "Composición de entrada activa; termina antes de continuar",
+            "IME composition active; finish first",
+        )
+        .into())
     }
 }
 
@@ -78,9 +88,9 @@ pub fn append_to_note(
     text: &str,
     cx: &mut App,
 ) -> Result<(), String> {
-    let len = editor_text(app, path, cx)
-        .map(|t| t.len())
-        .ok_or_else(|| crate::i18n::tr("La nota no está abierta", "Note is not open").to_string())?;
+    let len = editor_text(app, path, cx).map(|t| t.len()).ok_or_else(|| {
+        crate::i18n::tr("La nota no está abierta", "Note is not open").to_string()
+    })?;
     let body = format!("\n\n{}", text.trim_end());
     replace_checked(app, path, len, len, None, &body, cx)
 }
@@ -97,8 +107,9 @@ pub fn insert_at_body_start(
     text: &str,
     cx: &mut App,
 ) -> Result<(), String> {
-    let current =
-        editor_text(app, path, cx).ok_or_else(|| crate::i18n::tr("La nota no está abierta", "Note is not open").to_string())?;
+    let current = editor_text(app, path, cx).ok_or_else(|| {
+        crate::i18n::tr("La nota no está abierta", "Note is not open").to_string()
+    })?;
     let at = body_start(&current);
     replace_checked(app, path, at, at, None, text, cx)
 }

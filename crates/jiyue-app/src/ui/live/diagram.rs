@@ -56,11 +56,18 @@ pub enum Support {
 /// Support of a diagram source. `dark` is the theme kind: Sankey is only poor in the dark theme.
 pub fn support(source: &str, dark: bool) -> Support {
     match detect_kind(source) {
-        Some(DiagramKind::Requirement) => Support::Unsupported(crate::i18n::tr("Diagrama de requisitos", "Requirement diagram")),
-        Some(DiagramKind::Block) => Support::Unsupported(crate::i18n::tr("Diagrama de bloques", "Block diagram")),
+        Some(DiagramKind::Requirement) => Support::Unsupported(crate::i18n::tr(
+            "Diagrama de requisitos",
+            "Requirement diagram",
+        )),
+        Some(DiagramKind::Block) => {
+            Support::Unsupported(crate::i18n::tr("Diagrama de bloques", "Block diagram"))
+        }
         Some(DiagramKind::Kanban) => Support::Unsupported(crate::i18n::tr("Kanban", "Kanban")),
         Some(DiagramKind::Radar) => Support::Unsupported(crate::i18n::tr("Radar", "Radar chart")),
-        Some(DiagramKind::Sankey) if dark => Support::Unsupported(crate::i18n::tr("Sankey", "Sankey diagram")),
+        Some(DiagramKind::Sankey) if dark => {
+            Support::Unsupported(crate::i18n::tr("Sankey", "Sankey diagram"))
+        }
         _ => Support::Render,
     }
 }
@@ -69,11 +76,23 @@ pub fn support(source: &str, dark: bool) -> Support {
 pub fn error_message(err: &DiagramError) -> String {
     match err {
         DiagramError::Parse { line: Some(n), .. } => format!("Syntax error on line {n}"),
-        DiagramError::Parse { line: None, .. } => crate::i18n::tr("Error de sintaxis en el diagrama", "Diagram syntax error").to_string(),
-        DiagramError::Unsupported(_) => crate::i18n::tr("Este tipo de diagrama aún no tiene vista previa", "Diagram type not yet supported").to_string(),
-        DiagramError::TooLarge => crate::i18n::tr("El diagrama es demasiado grande", "Diagram too large").to_string(),
-        DiagramError::Timeout => crate::i18n::tr("Tiempo de espera agotado", "Render timed out").to_string(),
-        DiagramError::Render(_) => crate::i18n::tr("Error de renderizado", "Render failed").to_string(),
+        DiagramError::Parse { line: None, .. } => {
+            crate::i18n::tr("Error de sintaxis en el diagrama", "Diagram syntax error").to_string()
+        }
+        DiagramError::Unsupported(_) => crate::i18n::tr(
+            "Este tipo de diagrama aún no tiene vista previa",
+            "Diagram type not yet supported",
+        )
+        .to_string(),
+        DiagramError::TooLarge => {
+            crate::i18n::tr("El diagrama es demasiado grande", "Diagram too large").to_string()
+        }
+        DiagramError::Timeout => {
+            crate::i18n::tr("Tiempo de espera agotado", "Render timed out").to_string()
+        }
+        DiagramError::Render(_) => {
+            crate::i18n::tr("Error de renderizado", "Render failed").to_string()
+        }
     }
 }
 
@@ -145,23 +164,23 @@ mod tests {
     fn support_flags_the_poor_kinds() {
         assert_eq!(
             support("requirementDiagram\n requirement r {}", true),
-            Support::Unsupported("需求图")
+            Support::Unsupported("Requirement diagram")
         );
         assert_eq!(
             support("block-beta\n columns 2", false),
-            Support::Unsupported("块图")
+            Support::Unsupported("Block diagram")
         );
         assert_eq!(
             support("kanban\n Todo", false),
-            Support::Unsupported("看板图")
+            Support::Unsupported("Kanban")
         );
         assert_eq!(
             support("radar-beta\n axis a", false),
-            Support::Unsupported("雷达图")
+            Support::Unsupported("Radar chart")
         );
         assert_eq!(
             support("sankey-beta\n a,b,1", true),
-            Support::Unsupported("桑基图")
+            Support::Unsupported("Sankey diagram")
         );
         assert_eq!(support("sankey-beta\n a,b,1", false), Support::Render);
         assert_eq!(support("flowchart TD\n A-->B", true), Support::Render);
@@ -177,7 +196,7 @@ mod tests {
             message: "unexpected 'x'".into(),
             line: Some(4),
         };
-        assert_eq!(error_message(&parse), "第 4 行有语法错误");
+        assert_eq!(error_message(&parse), "Syntax error on line 4");
         let no_line = DiagramError::Parse {
             message: "bad".into(),
             line: None,

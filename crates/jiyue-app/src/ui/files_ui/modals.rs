@@ -232,7 +232,11 @@ fn restore_from_trash(app: &mut RustdianApp, entry: &TrashEntry, cx: &mut Contex
 /// Deletes one trash entry (its item and its sidecar) for good.
 fn purge_entry(app: &mut RustdianApp, entry: &TrashEntry) -> Result<(), String> {
     if entry.name.contains(['/', '\\']) || entry.name == ".." || entry.name == "." {
-        return Err(crate::i18n::tr("Nombre de elemento de papelera no válido", "Invalid trash item name").to_string());
+        return Err(crate::i18n::tr(
+            "Nombre de elemento de papelera no válido",
+            "Invalid trash item name",
+        )
+        .to_string());
     }
     let trash = app.vault.root_dir.join(TRASH_DIR);
     let item = trash.join(&entry.name);
@@ -298,7 +302,14 @@ pub fn overlay(app: &RustdianApp, cx: &mut Context<RustdianApp>) -> Option<AnyEl
                 )
                 .into_any_element(),
             );
-            modal(&t, crate::i18n::tr("Papelera", "Trash"), body, footer, 580.0, on_close)
+            modal(
+                &t,
+                crate::i18n::tr("Papelera", "Trash"),
+                body,
+                footer,
+                580.0,
+                on_close,
+            )
         }
         Modal::Move {
             items,
@@ -315,12 +326,10 @@ pub fn overlay(app: &RustdianApp, cx: &mut Context<RustdianApp>) -> Option<AnyEl
                 .overflow_y_scroll()
                 .gap(px(2.0));
             if candidates.is_empty() {
-                list = list.child(
-                    div()
-                        .py(px(14.0))
-                        .text_color(t.tx3)
-                        .child(crate::i18n::tr("No hay carpetas coincidentes", "No matching folders")),
-                );
+                list = list.child(div().py(px(14.0)).text_color(t.tx3).child(crate::i18n::tr(
+                    "No hay carpetas coincidentes",
+                    "No matching folders",
+                )));
             }
             for dest in candidates {
                 let label = if dest.is_empty() {
@@ -384,7 +393,14 @@ pub fn overlay(app: &RustdianApp, cx: &mut Context<RustdianApp>) -> Option<AnyEl
                 )
                 .into_any_element(),
             ];
-            modal(&t, crate::i18n::tr("Mover a", "Move to"), body, footer, 420.0, on_close)
+            modal(
+                &t,
+                crate::i18n::tr("Mover a", "Move to"),
+                body,
+                footer,
+                420.0,
+                on_close,
+            )
         }
         Modal::Diff { path, rows } => {
             let name = pure::name_of(path).to_string();
@@ -396,7 +412,10 @@ pub fn overlay(app: &RustdianApp, cx: &mut Context<RustdianApp>) -> Option<AnyEl
             let footer = vec![
                 button(
                     &t,
-                    crate::i18n::tr("Recargar (descartar mis cambios)", "Reload (discard my changes)"),
+                    crate::i18n::tr(
+                        "Recargar (descartar mis cambios)",
+                        "Reload (discard my changes)",
+                    ),
                     ButtonKind::Ghost,
                     None,
                     move |_, _, cx| {
@@ -457,13 +476,19 @@ fn confirm_texts(confirm: &ConfirmKey) -> (String, String, String, bool) {
     match confirm {
         ConfirmKey::Delete { path, .. } => (
             crate::i18n::tr("Mover a la papelera", "Move to Trash").to_string(),
-            format!("Move «{}» to trash? You can restore it later.", pure::name_of(path)),
+            format!(
+                "Move «{}» to trash? You can restore it later.",
+                pure::name_of(path)
+            ),
             crate::i18n::tr("Mover a la papelera", "Move to Trash").to_string(),
             true,
         ),
         ConfirmKey::DeleteMany(items) => (
             crate::i18n::tr("Mover a la papelera", "Move to Trash").to_string(),
-            format!("Move {} selected items to trash? You can restore them later.", items.len()),
+            format!(
+                "Move {} selected items to trash? You can restore them later.",
+                items.len()
+            ),
             crate::i18n::tr("Mover a la papelera", "Move to Trash").to_string(),
             true,
         ),
@@ -475,12 +500,18 @@ fn confirm_texts(confirm: &ConfirmKey) -> (String, String, String, bool) {
         ),
         ConfirmKey::Empty(count) => (
             crate::i18n::tr("Vaciar papelera", "Empty Trash").to_string(),
-            format!("{count} items in the trash will be permanently deleted and cannot be recovered."),
+            format!(
+                "{count} items in the trash will be permanently deleted and cannot be recovered."
+            ),
             crate::i18n::tr("Vaciar", "Empty").to_string(),
             true,
         ),
         ConfirmKey::DiscardRecovery(paths) => (
-            crate::i18n::tr("Descartar todos los cambios sin guardar", "Discard all unsaved changes").to_string(),
+            crate::i18n::tr(
+                "Descartar todos los cambios sin guardar",
+                "Discard all unsaved changes",
+            )
+            .to_string(),
             format!(
                 "Unsaved changes in {} notes will be discarded. Files on disk are untouched.",
                 paths.len()
@@ -490,7 +521,9 @@ fn confirm_texts(confirm: &ConfirmKey) -> (String, String, String, bool) {
         ),
         ConfirmKey::CloseDespiteFailures(count) => (
             crate::i18n::tr("¿Cerrar de todos modos?", "Close anyway?").to_string(),
-            format!("{count} notes failed to save. Their unsaved content was written to recovery files."),
+            format!(
+                "{count} notes failed to save. Their unsaved content was written to recovery files."
+            ),
             crate::i18n::tr("Cerrar igualmente", "Close Anyway").to_string(),
             true,
         ),
@@ -557,7 +590,10 @@ fn run_confirm(app: &mut RustdianApp, confirm: ConfirmKey, cx: &mut Context<Rust
         }
         ConfirmKey::Purge { entry, .. } => {
             match purge_entry(app, &entry) {
-                Ok(()) => app.toast(ToastKind::Success, crate::i18n::tr("Eliminado permanentemente", "Permanently deleted")),
+                Ok(()) => app.toast(
+                    ToastKind::Success,
+                    crate::i18n::tr("Eliminado permanentemente", "Permanently deleted"),
+                ),
                 Err(message) => app.toast(ToastKind::Error, message),
             }
             open_trash(app);
@@ -579,7 +615,9 @@ fn run_confirm(app: &mut RustdianApp, confirm: ConfirmKey, cx: &mut Context<Rust
         }
         ConfirmKey::Empty(_) => {
             match fsops::empty_trash(&app.vault.root_dir) {
-                Ok(count) => app.toast(ToastKind::Success, format!("Emptied trash ({count} items)")),
+                Ok(count) => {
+                    app.toast(ToastKind::Success, format!("Emptied trash ({count} items)"))
+                }
                 Err(err) => app.toast(ToastKind::Error, pure::fs_error_zh(&err)),
             }
             open_trash(app);
@@ -599,7 +637,10 @@ fn trash_body(
             t,
             "trash",
             crate::i18n::tr("La papelera está vacía", "Trash is empty"),
-            crate::i18n::tr("Las notas y carpetas eliminadas aparecerán aquí.", "Deleted notes and folders will appear here."),
+            crate::i18n::tr(
+                "Las notas y carpetas eliminadas aparecerán aquí.",
+                "Deleted notes and folders will appear here.",
+            ),
         )
         .into_any_element();
     }
@@ -670,8 +711,14 @@ pub(super) fn diff_body(t: &crate::theme::ActiveTheme, rows: Option<&[DiffRow]>)
         return empty_state(
             t,
             "info-circle",
-            crate::i18n::tr("Archivo demasiado grande para mostrar diferencias", "File too large to show diff"),
-            crate::i18n::tr("Usa «Recargar» o «Conservar mis cambios».", "Use Reload or Keep my changes."),
+            crate::i18n::tr(
+                "Archivo demasiado grande para mostrar diferencias",
+                "File too large to show diff",
+            ),
+            crate::i18n::tr(
+                "Usa «Recargar» o «Conservar mis cambios».",
+                "Use Reload or Keep my changes.",
+            ),
         )
         .into_any_element();
     };
@@ -686,8 +733,16 @@ pub(super) fn diff_body(t: &crate::theme::ActiveTheme, rows: Option<&[DiffRow]>)
             .gap(px(8.0))
             .pb(px(6.0))
             .text_color(t.tx3)
-            .child(div().flex_1().child(crate::i18n::tr("Archivo en disco", "File on disk")))
-            .child(div().flex_1().child(crate::i18n::tr("Contenido del editor", "Editor content"))),
+            .child(
+                div()
+                    .flex_1()
+                    .child(crate::i18n::tr("Archivo en disco", "File on disk")),
+            )
+            .child(
+                div()
+                    .flex_1()
+                    .child(crate::i18n::tr("Contenido del editor", "Editor content")),
+            ),
     );
     for row in rows.iter().take(DIFF_ROW_LIMIT) {
         let (left_bg, right_bg) = match row.kind {

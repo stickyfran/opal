@@ -159,7 +159,9 @@ fn bare_url_at(line: &str, rel: usize) -> Option<String> {
         while let Some(start) = find_ascii_ci(bytes, scheme, search) {
             if scheme == b"www."
                 && start > 0
-                && (bytes[start - 1].is_ascii_alphanumeric() || bytes[start - 1] == b'/' || bytes[start - 1] == b'.')
+                && (bytes[start - 1].is_ascii_alphanumeric()
+                    || bytes[start - 1] == b'/'
+                    || bytes[start - 1] == b'.')
             {
                 search = start + scheme.len();
                 continue;
@@ -870,6 +872,10 @@ mod tests {
         let segs = parse("E=mc^2^ y H~2~O ~~strike~~");
         assert!(segs.iter().any(|s| s.style == Style::Sup && s.text == "2"));
         assert!(segs.iter().any(|s| s.style == Style::Sub && s.text == "2"));
-        assert!(!segs.iter().any(|s| s.style == Style::Sub && s.text == "strike"));
+        assert!(
+            !segs
+                .iter()
+                .any(|s| s.style == Style::Sub && s.text == "strike")
+        );
     }
 }

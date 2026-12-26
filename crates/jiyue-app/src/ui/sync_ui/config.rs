@@ -380,19 +380,35 @@ impl SyncConfig {
     /// Checks connection fields and E2EE passphrase availability when `e2ee_enabled` is true.
     pub fn validate_all(&self, has_secret: bool, has_e2ee: bool) -> Result<(), String> {
         if self.e2ee_enabled && !has_e2ee {
-            return Err(crate::i18n::tr("E2EE activado: introduce y guarda la frase de cifrado", "E2EE enabled: enter and save a passphrase").into());
+            return Err(crate::i18n::tr(
+                "E2EE activado: introduce y guarda la frase de cifrado",
+                "E2EE enabled: enter and save a passphrase",
+            )
+            .into());
         }
         match self.backend {
             Backend::S3 => {
                 check_endpoint(&self.s3_endpoint)?;
                 if self.s3_bucket.trim().is_empty() {
-                    return Err(crate::i18n::tr("Introduce el nombre del bucket", "Enter bucket name").into());
+                    return Err(crate::i18n::tr(
+                        "Introduce el nombre del bucket",
+                        "Enter bucket name",
+                    )
+                    .into());
                 }
                 if self.s3_access_key_id.trim().is_empty() {
-                    return Err(crate::i18n::tr("Introduce el Access Key ID", "Enter Access Key ID").into());
+                    return Err(crate::i18n::tr(
+                        "Introduce el Access Key ID",
+                        "Enter Access Key ID",
+                    )
+                    .into());
                 }
                 if !has_secret {
-                    return Err(crate::i18n::tr("Introduce el Secret Access Key", "Enter Secret Access Key").into());
+                    return Err(crate::i18n::tr(
+                        "Introduce el Secret Access Key",
+                        "Enter Secret Access Key",
+                    )
+                    .into());
                 }
                 check_prefix(&self.s3_root_prefix)
             }
@@ -504,15 +520,27 @@ pub fn normalize_endpoint(raw: &str) -> String {
 pub fn check_endpoint(raw: &str) -> Result<(), String> {
     let endpoint = normalize_endpoint(raw);
     if endpoint.is_empty() {
-        return Err(crate::i18n::tr("Introduce la dirección del servidor", "Enter server address").into());
+        return Err(crate::i18n::tr(
+            "Introduce la dirección del servidor",
+            "Enter server address",
+        )
+        .into());
     }
     let rest = endpoint
         .strip_prefix("https://")
         .or_else(|| endpoint.strip_prefix("http://"))
-        .ok_or_else(|| crate::i18n::tr("La URL debe empezar con http:// o https://", "Server URL must start with http:// or https://").to_owned())?;
+        .ok_or_else(|| {
+            crate::i18n::tr(
+                "La URL debe empezar con http:// o https://",
+                "Server URL must start with http:// or https://",
+            )
+            .to_owned()
+        })?;
     let host = rest.split('/').next().unwrap_or("");
     if host.is_empty() || host.chars().any(|c| c.is_whitespace()) {
-        return Err(crate::i18n::tr("Formato de URL no válido", "Invalid server URL format").into());
+        return Err(
+            crate::i18n::tr("Formato de URL no válido", "Invalid server URL format").into(),
+        );
     }
     Ok(())
 }
@@ -533,7 +561,11 @@ pub fn normalize_prefix(raw: &str) -> String {
 pub fn check_prefix(raw: &str) -> Result<(), String> {
     let normalized = normalize_prefix(raw);
     if normalized.split('/').any(|seg| seg == "..") {
-        return Err(crate::i18n::tr("La ruta remota no puede contener ..", "Remote path cannot contain ..").into());
+        return Err(crate::i18n::tr(
+            "La ruta remota no puede contener ..",
+            "Remote path cannot contain ..",
+        )
+        .into());
     }
     Ok(())
 }
@@ -565,7 +597,7 @@ mod tests {
     fn endpoint_must_be_http_or_https_with_host() {
         assert!(check_endpoint("http://192.0.2.10:9100").is_ok());
         assert!(check_endpoint("https://s3.example.com/").is_ok());
-        assert_eq!(check_endpoint("   "), Err("请填写服务器地址".into()));
+        assert_eq!(check_endpoint("   "), Err("Enter server address".into()));
         assert!(check_endpoint("s3.example.com").is_err());
         assert!(check_endpoint("ftp://x").is_err());
         assert!(check_endpoint("http://").is_err());
@@ -597,15 +629,15 @@ mod tests {
     fn validation_messages_are_chinese_and_specific() {
         let mut c = s3_config();
         assert!(c.validate(true).is_ok());
-        assert_eq!(c.validate(false), Err("请填写 Secret Access Key".into()));
+        assert_eq!(c.validate(false), Err("Enter Secret Access Key".into()));
         c.s3_bucket = "  ".into();
-        assert_eq!(c.validate(true), Err("请填写存储桶名称".into()));
+        assert_eq!(c.validate(true), Err("Enter bucket name".into()));
         c.s3_bucket = "notes".into();
         c.s3_access_key_id.clear();
-        assert_eq!(c.validate(true), Err("请填写 Access Key ID".into()));
+        assert_eq!(c.validate(true), Err("Enter Access Key ID".into()));
         c.s3_access_key_id = "AK".into();
         c.s3_endpoint.clear();
-        assert_eq!(c.validate(true), Err("请填写服务器地址".into()));
+        assert_eq!(c.validate(true), Err("Enter server address".into()));
     }
 
     #[test]
@@ -615,12 +647,12 @@ mod tests {
             webdav_endpoint: "https://dav.example.com/remote.php/dav/files/me".into(),
             ..SyncConfig::default()
         };
-        assert_eq!(c.validate(true), Err("请填写用户名".into()));
+        assert_eq!(c.validate(true), Err("Enter username".into()));
         let c = SyncConfig {
             webdav_username: "me".into(),
             ..c
         };
-        assert_eq!(c.validate(false), Err("请填写密码".into()));
+        assert_eq!(c.validate(false), Err("Enter password".into()));
         assert!(c.validate(true).is_ok());
     }
 

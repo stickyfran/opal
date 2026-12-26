@@ -56,7 +56,12 @@ fn file_block(
 ) -> AnyElement {
     let t = app.theme;
     if link.external {
-        return placeholder(&t, "link", crate::i18n::tr("Imagen externa", "External image"), &link.target);
+        return placeholder(
+            &t,
+            "link",
+            crate::i18n::tr("Imagen externa", "External image"),
+            &link.target,
+        );
     }
     let name = basename(&link.target).to_string();
     let hint = app.ext.attach.fixed_folder();
@@ -226,8 +231,22 @@ fn note_embed(
         None => title.clone(),
     };
     match embed_guard(clicks.depth, clicks.stack, &note.path) {
-        EmbedGuard::Cycle => return placeholder(&t, "file-text", crate::i18n::tr("Incrustación circular", "Circular embed"), &label),
-        EmbedGuard::TooDeep => return placeholder(&t, "file-text", crate::i18n::tr("Incrustación demasiado profunda", "Embed nested too deeply"), &label),
+        EmbedGuard::Cycle => {
+            return placeholder(
+                &t,
+                "file-text",
+                crate::i18n::tr("Incrustación circular", "Circular embed"),
+                &label,
+            );
+        }
+        EmbedGuard::TooDeep => {
+            return placeholder(
+                &t,
+                "file-text",
+                crate::i18n::tr("Incrustación demasiado profunda", "Embed nested too deeply"),
+                &label,
+            );
+        }
         EmbedGuard::Ok => {}
     }
     let full = note.content();
@@ -238,11 +257,25 @@ fn note_embed(
         }
         Some(Anchor::Heading(h)) => match extract_section(full, h) {
             Some(text) => text,
-            None => return placeholder(&t, "file-text", crate::i18n::tr("Encabezado no encontrado", "Referenced heading not found"), &label),
+            None => {
+                return placeholder(
+                    &t,
+                    "file-text",
+                    crate::i18n::tr("Encabezado no encontrado", "Referenced heading not found"),
+                    &label,
+                );
+            }
         },
         Some(Anchor::Block(id)) => match extract_block_text(full, id) {
             Some(text) => text,
-            None => return placeholder(&t, "file-text", crate::i18n::tr("Bloque no encontrado", "Referenced block not found"), &label),
+            None => {
+                return placeholder(
+                    &t,
+                    "file-text",
+                    crate::i18n::tr("Bloque no encontrado", "Referenced block not found"),
+                    &label,
+                );
+            }
         },
     };
 

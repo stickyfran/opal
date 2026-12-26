@@ -106,7 +106,10 @@ impl Action {
         use crate::i18n::tr;
         match self {
             Action::Polish => tr("Pulir redacción", "Polish"),
-            Action::FixGrammar => tr("Corregir gramática y puntuación", "Fix grammar & punctuation"),
+            Action::FixGrammar => tr(
+                "Corregir gramática y puntuación",
+                "Fix grammar & punctuation",
+            ),
             Action::Professional => tr("Tono profesional / académico", "Professional tone"),
             Action::Casual => tr("Tono cercano / natural", "Casual tone"),
             Action::Shorten => tr("Acortar / resumir", "Shorten"),
@@ -214,18 +217,33 @@ pub fn diff_runs(segs: &[diff::Seg]) -> (String, Vec<(Range<usize>, SegKind)>) {
 /// Ctrl+J and the palette: opens the menu at the selection (or the note's end, without one).
 pub fn open_menu(app: &mut RustdianApp, cx: &mut Context<RustdianApp>) {
     if !app.ext.ai.config.enabled {
-        app.toast(ToastKind::Warn, crate::i18n::tr("IA desactivada; actívala en Ajustes → IA", "AI is disabled; enable it in Settings → AI"));
+        app.toast(
+            ToastKind::Warn,
+            crate::i18n::tr(
+                "IA desactivada; actívala en Ajustes → IA",
+                "AI is disabled; enable it in Settings → AI",
+            ),
+        );
         return;
     }
     let Some((path, editor)) = active_editor(app) else {
-        app.toast(ToastKind::Info, crate::i18n::tr("Abre una nota primero", "Open a note first"));
+        app.toast(
+            ToastKind::Info,
+            crate::i18n::tr("Abre una nota primero", "Open a note first"),
+        );
         return;
     };
     let cfg = effective_config(&app.ext.ai);
     if let Some(note) = app.vault.active_note() {
         let tags = super::exclusion_tags(note.content(), &note.tags);
         if cfg.is_note_excluded(&note.path, &tags) {
-            app.toast(ToastKind::Warn, crate::i18n::tr("Esta nota está excluida de IA", "This note is excluded from AI"));
+            app.toast(
+                ToastKind::Warn,
+                crate::i18n::tr(
+                    "Esta nota está excluida de IA",
+                    "This note is excluded from AI",
+                ),
+            );
             return;
         }
     }
@@ -323,7 +341,10 @@ fn menu_pick(
             if menu.target.selected && menu.target.text.chars().count() > MAX_ACTION_CHARS {
                 app.toast(
                     ToastKind::Warn,
-                    crate::i18n::tr("Selección demasiado larga (> 8000 caracteres)", "Selection too long (> 8000 chars)"),
+                    crate::i18n::tr(
+                        "Selección demasiado larga (> 8000 caracteres)",
+                        "Selection too long (> 8000 chars)",
+                    ),
                 );
                 return;
             }
@@ -336,7 +357,13 @@ fn menu_pick(
 /// Palette command 改写选区: needs a selection, then asks for the instruction.
 pub fn start_rewrite(app: &mut RustdianApp, cx: &mut Context<RustdianApp>) {
     if !app.ext.ai.config.enabled {
-        app.toast(ToastKind::Warn, crate::i18n::tr("IA desactivada; actívala en Ajustes → IA", "AI is disabled; enable it in Settings → AI"));
+        app.toast(
+            ToastKind::Warn,
+            crate::i18n::tr(
+                "IA desactivada; actívala en Ajustes → IA",
+                "AI is disabled; enable it in Settings → AI",
+            ),
+        );
         return;
     }
     match editing::selection(app, cx) {
@@ -345,7 +372,13 @@ pub fn start_rewrite(app: &mut RustdianApp, cx: &mut Context<RustdianApp>) {
             app.ext.ai.modal = Modal::Rewrite;
             cx.notify();
         }
-        None => app.toast(ToastKind::Info, crate::i18n::tr("Selecciona el texto a reescribir", "Select text to rewrite first")),
+        None => app.toast(
+            ToastKind::Info,
+            crate::i18n::tr(
+                "Selecciona el texto a reescribir",
+                "Select text to rewrite first",
+            ),
+        ),
     }
 }
 
@@ -355,7 +388,13 @@ pub fn confirm_rewrite_from_modal(app: &mut RustdianApp, cx: &mut Context<Rustdi
         .trim()
         .to_string();
     if instruction.is_empty() {
-        app.toast(ToastKind::Warn, crate::i18n::tr("Introduce instrucciones de reescritura", "Enter rewrite instruction"));
+        app.toast(
+            ToastKind::Warn,
+            crate::i18n::tr(
+                "Introduce instrucciones de reescritura",
+                "Enter rewrite instruction",
+            ),
+        );
         return;
     }
     let Some(target) = app.ext.ai.target.take() else {
@@ -377,7 +416,13 @@ pub fn start_action(
     cx: &mut Context<RustdianApp>,
 ) {
     if !app.ext.ai.config.enabled || effective_config(&app.ext.ai).chat_provider().is_none() {
-        app.toast(ToastKind::Warn, crate::i18n::tr("Activa la IA y elige un proveedor en Ajustes → IA", "Enable AI and pick a chat provider in Settings → AI"));
+        app.toast(
+            ToastKind::Warn,
+            crate::i18n::tr(
+                "Activa la IA y elige un proveedor en Ajustes → IA",
+                "Enable AI and pick a chat provider in Settings → AI",
+            ),
+        );
         return;
     }
     if let Some(prev) = app.ext.ai.card.as_mut()
@@ -496,7 +541,13 @@ pub fn accept(app: &mut RustdianApp, cx: &mut Context<RustdianApp>) {
         return;
     };
     if card.streaming || card.error.is_some() || card.output.trim().is_empty() {
-        app.toast(ToastKind::Warn, crate::i18n::tr("La respuesta aún no ha terminado", "Result is still generating"));
+        app.toast(
+            ToastKind::Warn,
+            crate::i18n::tr(
+                "La respuesta aún no ha terminado",
+                "Result is still generating",
+            ),
+        );
         return;
     }
     let output = card.output.clone();
@@ -520,7 +571,10 @@ pub fn accept(app: &mut RustdianApp, cx: &mut Context<RustdianApp>) {
             {
                 c.cancel();
             }
-            app.toast(ToastKind::Success, crate::i18n::tr("Aplicado a la nota", "Applied to note"));
+            app.toast(
+                ToastKind::Success,
+                crate::i18n::tr("Aplicado a la nota", "Applied to note"),
+            );
         }
         Err(msg) => app.toast(ToastKind::Error, msg),
     }
@@ -547,7 +601,14 @@ pub fn render_card(app: &RustdianApp, cx: &mut Context<RustdianApp>) -> AnyEleme
     } else if card.output.trim().is_empty() {
         (crate::i18n::tr("Sin resultado", "No result").into(), t.tx3)
     } else {
-        (crate::i18n::tr("Listo: pulsa Aceptar para aplicar", "Done: click Accept to apply").into(), t.tx3)
+        (
+            crate::i18n::tr(
+                "Listo: pulsa Aceptar para aplicar",
+                "Done: click Accept to apply",
+            )
+            .into(),
+            t.tx3,
+        )
     };
     let title = match card.action {
         Action::Continue => format!("{} (end)", card.action.label()),
@@ -744,7 +805,7 @@ mod tests {
         assert!(!Action::Summarize.needs_selection());
         assert_eq!(MENU_ITEMS.len(), 12);
         let labels: Vec<&str> = MENU_ITEMS.iter().map(|a| a.label()).collect();
-        assert_eq!(labels[0], "智能润色");
+        assert_eq!(labels[0], "Polish");
     }
 
     #[test]

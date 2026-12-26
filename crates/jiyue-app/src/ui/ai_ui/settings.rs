@@ -121,7 +121,10 @@ pub fn toggle_enabled(app: &mut RustdianApp, cx: &mut Context<RustdianApp>) {
         runner::stop_index(app);
         chat::cancel_preview(app);
         chat::stop(app);
-        app.toast(ToastKind::Info, crate::i18n::tr("IA desactivada", "AI disabled"));
+        app.toast(
+            ToastKind::Info,
+            crate::i18n::tr("IA desactivada", "AI disabled"),
+        );
     } else {
         app.ext.ai.modal = Modal::Consent;
     }
@@ -133,7 +136,10 @@ pub fn confirm_enable(app: &mut RustdianApp, cx: &mut Context<RustdianApp>) {
     app.ext.ai.modal = Modal::None;
     app.ext.ai.config.enabled = true;
     if persist(app) {
-        app.toast(ToastKind::Success, crate::i18n::tr("IA activada", "AI enabled"));
+        app.toast(
+            ToastKind::Success,
+            crate::i18n::tr("IA activada", "AI enabled"),
+        );
         if super::index_wanted(app) {
             runner::start_index(app, cx, None);
         }
@@ -280,7 +286,13 @@ pub fn save_edit(app: &mut RustdianApp, cx: &mut Context<RustdianApp>) {
                         crate::ui::config_ui::check_permissions(app, ok);
                         app.ext.ai.settings.key_saved.insert(id.clone(), true);
                         app.ext.ai.settings.key_display.insert(id.clone(), display);
-                        app.toast(ToastKind::Success, crate::i18n::tr("Clave guardada en credentials.toml", "Key saved to credentials.toml"));
+                        app.toast(
+                            ToastKind::Success,
+                            crate::i18n::tr(
+                                "Clave guardada en credentials.toml",
+                                "Key saved to credentials.toml",
+                            ),
+                        );
                     }
                     Err(m) => app.toast(ToastKind::Error, format!("Key not saved: {m}")),
                 }
@@ -325,7 +337,8 @@ pub fn delete_provider(app: &mut RustdianApp, id: &str, cx: &mut Context<Rustdia
             cx.notify();
         },
     );
-    app.ext.ai.settings.notice = Some(crate::i18n::tr("Proveedor eliminado", "Provider deleted").into());
+    app.ext.ai.settings.notice =
+        Some(crate::i18n::tr("Proveedor eliminado", "Provider deleted").into());
     cx.notify();
 }
 
@@ -376,7 +389,13 @@ pub fn add_excluded(app: &mut RustdianApp, kind: ListKind, cx: &mut Context<Rust
     };
     let input = input.clone();
     let Some(item) = normalise(&raw) else {
-        app.toast(ToastKind::Warn, crate::i18n::tr("Introduce una carpeta o etiqueta", "Enter a folder or tag name"));
+        app.toast(
+            ToastKind::Warn,
+            crate::i18n::tr(
+                "Introduce una carpeta o etiqueta",
+                "Enter a folder or tag name",
+            ),
+        );
         return;
     };
     let list = match kind {
@@ -393,7 +412,10 @@ pub fn add_excluded(app: &mut RustdianApp, kind: ListKind, cx: &mut Context<Rust
             runner::start_index(app, cx, None);
         }
     } else {
-        app.toast(ToastKind::Info, crate::i18n::tr("Ya está en la lista", "Already in list"));
+        app.toast(
+            ToastKind::Info,
+            crate::i18n::tr("Ya está en la lista", "Already in list"),
+        );
     }
     cx.notify();
 }
@@ -516,11 +538,23 @@ pub fn quick_test_provider(
 /// The index button: deletes and rebuilds the vector index.
 pub fn rebuild(app: &mut RustdianApp, cx: &mut Context<RustdianApp>) {
     if !super::index_wanted(app) {
-        app.toast(ToastKind::Warn, crate::i18n::tr("Elige un proveedor de embeddings", "Select an embedding provider first"));
+        app.toast(
+            ToastKind::Warn,
+            crate::i18n::tr(
+                "Elige un proveedor de embeddings",
+                "Select an embedding provider first",
+            ),
+        );
         return;
     }
     runner::rebuild_index(app, cx);
-    app.toast(ToastKind::Info, crate::i18n::tr("Reconstruyendo índice vectorial…", "Rebuilding vector index…"));
+    app.toast(
+        ToastKind::Info,
+        crate::i18n::tr(
+            "Reconstruyendo índice vectorial…",
+            "Rebuilding vector index…",
+        ),
+    );
 }
 
 fn text_field(t: &ActiveTheme, label: &str, input: Option<Entity<LineInput>>) -> Div {
@@ -544,7 +578,14 @@ fn status_text(app: &RustdianApp) -> (String, bool) {
         return (crate::i18n::tr("IA desactivada", "AI off").into(), false);
     }
     if cfg.embedding_provider().is_none() {
-        return (crate::i18n::tr("Sin embeddings: solo búsqueda por palabras clave", "No embedding provider: keyword search only").into(), false);
+        return (
+            crate::i18n::tr(
+                "Sin embeddings: solo búsqueda por palabras clave",
+                "No embedding provider: keyword search only",
+            )
+            .into(),
+            false,
+        );
     }
     if s.index.running.is_some() {
         return (
@@ -566,7 +607,11 @@ fn status_text(app: &RustdianApp) -> (String, bool) {
             false,
         ),
         None => (
-            crate::i18n::tr("Sin índice aún; se actualiza al guardar notas.", "Not indexed yet; updates automatically on save.").into(),
+            crate::i18n::tr(
+                "Sin índice aún; se actualiza al guardar notas.",
+                "Not indexed yet; updates automatically on save.",
+            )
+            .into(),
             false,
         ),
     }
@@ -886,10 +931,18 @@ fn provider_row(app: &RustdianApp, p: &ProviderEntry, cx: &mut Context<RustdianA
                         )
                         .child(badge(&t, kind_label, kind_badge))
                         .when(is_active_chat, |el| {
-                            el.child(badge(&t, crate::i18n::tr("Chat actual", "Active chat"), BadgeKind::Accent))
+                            el.child(badge(
+                                &t,
+                                crate::i18n::tr("Chat actual", "Active chat"),
+                                BadgeKind::Accent,
+                            ))
                         })
                         .when(is_active_embed, |el| {
-                            el.child(badge(&t, crate::i18n::tr("Embeddings actuales", "Active embed"), BadgeKind::Accent))
+                            el.child(badge(
+                                &t,
+                                crate::i18n::tr("Embeddings actuales", "Active embed"),
+                                BadgeKind::Accent,
+                            ))
                         }),
                 )
                 .child(
@@ -962,7 +1015,10 @@ fn provider_row(app: &RustdianApp, p: &ProviderEntry, cx: &mut Context<RustdianA
                         .gap(px(4.0))
                         .text_color(t.ok)
                         .child(icon("check", 12.0, t.ok))
-                        .child(crate::i18n::tr("Clave API guardada en credenciales", "API key saved in credentials"))
+                        .child(crate::i18n::tr(
+                            "Clave API guardada en credenciales",
+                            "API key saved in credentials",
+                        ))
                 } else {
                     div()
                         .flex()
@@ -970,7 +1026,10 @@ fn provider_row(app: &RustdianApp, p: &ProviderEntry, cx: &mut Context<RustdianA
                         .gap(px(4.0))
                         .text_color(t.warn)
                         .child(icon("alert-triangle", 12.0, t.warn))
-                        .child(crate::i18n::tr("Sin clave API (edita para añadirla)", "No API key (edit to add)"))
+                        .child(crate::i18n::tr(
+                            "Sin clave API (edita para añadirla)",
+                            "No API key (edit to add)",
+                        ))
                 }),
         )
 }
@@ -1044,19 +1103,28 @@ fn render_form(app: &RustdianApp, cx: &mut Context<RustdianApp>) -> Div {
                                 .text_size(px(12.0))
                                 .font_weight(FontWeight::SEMIBOLD)
                                 .text_color(t.tx)
-                                .child(crate::i18n::tr("Prueba de conexión y modelo", "Connection & model test")),
+                                .child(crate::i18n::tr(
+                                    "Prueba de conexión y modelo",
+                                    "Connection & model test",
+                                )),
                         ),
                 )
                 .child(
                     div()
                         .text_size(px(11.0))
                         .text_color(t.tx3)
-                        .child(crate::i18n::tr("Prueba temporalmente otro modelo", "Test a specific model temporarily")),
+                        .child(crate::i18n::tr(
+                            "Prueba temporalmente otro modelo",
+                            "Test a specific model temporarily",
+                        )),
                 ),
         )
         .child(text_field(
             &t,
-            crate::i18n::tr("Modelo de prueba (opcional)", "Test model override (optional)"),
+            crate::i18n::tr(
+                "Modelo de prueba (opcional)",
+                "Test model override (optional)",
+            ),
             inputs.test_model.clone(),
         ))
         .when_some(
@@ -1075,7 +1143,10 @@ fn render_form(app: &RustdianApp, cx: &mut Context<RustdianApp>) -> Div {
                         .text_size(px(12.0))
                         .text_color(t.tx2)
                         .child(icon("refresh", 12.0, t.ac))
-                        .child(crate::i18n::tr("Conectando y probando respuesta…", "Connecting and testing model…")),
+                        .child(crate::i18n::tr(
+                            "Conectando y probando respuesta…",
+                            "Connecting and testing model…",
+                        )),
                 ),
                 TestState::Ok { latency_ms, model } => Some(
                     div()
@@ -1308,7 +1379,10 @@ pub fn clear_key(app: &mut RustdianApp, id: &str, cx: &mut Context<RustdianApp>)
             match result {
                 Ok(ok) => {
                     crate::ui::config_ui::check_permissions(app, ok);
-                    app.toast(ToastKind::Info, crate::i18n::tr("Clave API eliminada", "API key cleared"));
+                    app.toast(
+                        ToastKind::Info,
+                        crate::i18n::tr("Clave API eliminada", "API key cleared"),
+                    );
                 }
                 Err(m) => app.toast(ToastKind::Error, format!("Could not clear API key: {m}")),
             }
@@ -1337,7 +1411,7 @@ mod tests {
 
     #[test]
     fn index_label_matches_status_bar() {
-        assert_eq!(index_label(2, 5), "AI 索引 2/5");
+        assert_eq!(index_label(2, 5), "AI index 2/5");
     }
 
     #[test]

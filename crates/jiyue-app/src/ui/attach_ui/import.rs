@@ -96,7 +96,9 @@ fn import_one(job: &Job, src: &Source) -> Outcome {
         },
     };
     if bytes.is_empty() {
-        return Outcome::Failed(crate::i18n::tr("El archivo está vacío", "File is empty").to_string());
+        return Outcome::Failed(
+            crate::i18n::tr("El archivo está vacío", "File is empty").to_string(),
+        );
     }
     let root = &job.root;
     let plan = plan_import_checked(
@@ -461,7 +463,7 @@ mod tests {
             &[],
         ));
         assert!(matches!(outcomes[0], Outcome::Failed(_)));
-        assert_eq!(outcomes[1], Outcome::Failed("文件是空的".to_string()));
+        assert_eq!(outcomes[1], Outcome::Failed("File is empty".to_string()));
         assert!(!root.join("附件").exists());
         let _ = fs::remove_dir_all(&root);
     }

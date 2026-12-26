@@ -217,7 +217,10 @@ pub fn init(app: &mut RustdianApp, cx: &mut Context<RustdianApp>) {
                     cfg.stream_file = trimmed.to_string();
                     let _ = cfg.save(&root);
                     invalidate_cache(this);
-                    this.toast(ToastKind::Success, format!("Stream filename set to: {trimmed}"));
+                    this.toast(
+                        ToastKind::Success,
+                        format!("Stream filename set to: {trimmed}"),
+                    );
                     cx.notify();
                 }
             }
@@ -351,7 +354,8 @@ fn write_vault_markdown_synced(
     if let Some(parent) = abs.parent() {
         fs::create_dir_all(parent).map_err(|e| format!("Failed to create folder: {e}"))?;
     }
-    fsops::write_atomic(&abs, new_text.as_bytes()).map_err(|e| format!("Failed to write file: {e}"))?;
+    fsops::write_atomic(&abs, new_text.as_bytes())
+        .map_err(|e| format!("Failed to write file: {e}"))?;
     app.ext
         .files
         .last_written
@@ -640,10 +644,19 @@ pub fn delete_memo(app: &mut RustdianApp, memo_name: &str, cx: &mut Context<Rust
             .await;
         let _ = this.update(cx, |app, cx| {
             match result {
-                Ok(()) => app.toast(ToastKind::Info, crate::i18n::tr("Entrada remota de Memos eliminada", "Deleted remote Memos item")),
+                Ok(()) => app.toast(
+                    ToastKind::Info,
+                    crate::i18n::tr(
+                        "Entrada remota de Memos eliminada",
+                        "Deleted remote Memos item",
+                    ),
+                ),
                 Err(e) => {
                     app.ext.memos.memos = original_memos;
-                    app.toast(ToastKind::Error, format!("Failed to delete remote Memo: {e}"));
+                    app.toast(
+                        ToastKind::Error,
+                        format!("Failed to delete remote Memo: {e}"),
+                    );
                 }
             }
             cx.notify();
@@ -770,7 +783,13 @@ pub fn submit_new_memo(app: &mut RustdianApp, cx: &mut Context<RustdianApp>) {
                 if let Ok(memo) = result {
                     app.ext.memos.memos.insert(0, memo);
                 } else {
-                    app.toast(ToastKind::Warn, crate::i18n::tr("Guardado localmente, pero falló la sincronización remota con Memos", "Saved locally, but remote Memos sync failed"));
+                    app.toast(
+                        ToastKind::Warn,
+                        crate::i18n::tr(
+                            "Guardado localmente, pero falló la sincronización remota con Memos",
+                            "Saved locally, but remote Memos sync failed",
+                        ),
+                    );
                 }
                 cx.notify();
             });
@@ -790,7 +809,13 @@ pub fn toggle_local_todo(
 ) {
     let current = read_freshest_note_text(app, note_path, cx);
     let Some(updated) = inbox::toggle_todo_line(&current, line_index) else {
-        app.toast(ToastKind::Warn, crate::i18n::tr("No se encontró la tarea; actualiza e inténtalo de nuevo", "Matching todo line not found; refresh and retry"));
+        app.toast(
+            ToastKind::Warn,
+            crate::i18n::tr(
+                "No se encontró la tarea; actualiza e inténtalo de nuevo",
+                "Matching todo line not found; refresh and retry",
+            ),
+        );
         return;
     };
     if let Err(err) = write_vault_markdown_synced(app, note_path, &updated, cx) {
@@ -810,13 +835,22 @@ pub fn delete_local_entry(
     if let Some(line) = line_index {
         let current = read_freshest_note_text(app, note_path, cx);
         let Some(updated) = inbox::delete_list_entry(&current, line) else {
-            app.toast(ToastKind::Warn, crate::i18n::tr("No se pudo localizar la entrada para eliminar", "Could not locate item to delete"));
+            app.toast(
+                ToastKind::Warn,
+                crate::i18n::tr(
+                    "No se pudo localizar la entrada para eliminar",
+                    "Could not locate item to delete",
+                ),
+            );
             return;
         };
         if let Err(err) = write_vault_markdown_synced(app, note_path, &updated, cx) {
             app.toast(ToastKind::Error, err);
         } else {
-            app.toast(ToastKind::Info, crate::i18n::tr("Entrada eliminada", "Item removed"));
+            app.toast(
+                ToastKind::Info,
+                crate::i18n::tr("Entrada eliminada", "Item removed"),
+            );
         }
         cx.notify();
     } else if let Err(err) = files_ui::actions::delete_item(app, note_path, false, cx) {
@@ -865,7 +899,10 @@ pub fn toggle_todo(
             .await;
         let _ = this.update(cx, |app, cx| {
             if let Err(e) = result {
-                app.toast(ToastKind::Error, format!("Failed to update remote todo: {e}"));
+                app.toast(
+                    ToastKind::Error,
+                    format!("Failed to update remote todo: {e}"),
+                );
                 refresh(app, cx);
             }
         });
@@ -880,7 +917,13 @@ pub fn insert_memo_to_active(
     cx: &mut Context<RustdianApp>,
 ) {
     let Some(path) = app.active_path().map(str::to_string) else {
-        app.toast(ToastKind::Warn, crate::i18n::tr("Abre una nota antes de insertar", "Open a note before inserting"));
+        app.toast(
+            ToastKind::Warn,
+            crate::i18n::tr(
+                "Abre una nota antes de insertar",
+                "Open a note before inserting",
+            ),
+        );
         return;
     };
 
@@ -1023,7 +1066,11 @@ pub fn render_sidebar_panel(
         top_left = top_left
             .child(choice_chip(
                 &t,
-                if core_on { crate::i18n::tr("Carpetas principales", "Core folders") } else { crate::i18n::tr("Toda la bóveda", "Entire vault") },
+                if core_on {
+                    crate::i18n::tr("Carpetas principales", "Core folders")
+                } else {
+                    crate::i18n::tr("Toda la bóveda", "Entire vault")
+                },
                 true,
                 cx.listener(move |this, _, _, cx| {
                     let root = this.vault.root_dir.clone();
@@ -1225,11 +1272,26 @@ fn render_memos_body(app: &RustdianApp, full_panel: bool, cx: &mut Context<Rustd
     // Fast Input Box with Todo-mode Toggle
     let as_todo = app.ext.memos.as_todo;
     let placeholder_text = match (as_todo, inbox_cfg.capture_mode) {
-        (true, CaptureMode::DailyNote) => crate::i18n::tr("Escribe una tarea y pulsa Enter…", "Type a todo and press Enter…"),
-        (true, _) => crate::i18n::tr("Escribe una tarea para guardar localmente…", "Type a todo to save locally…"),
-        (false, CaptureMode::DailyNote) => crate::i18n::tr("Captura rápida para la nota diaria…", "Quick capture for today's note…"),
-        (false, CaptureMode::CardNote) => crate::i18n::tr("Captura una idea como nota independiente…", "Capture an idea as a new card…"),
-        (false, CaptureMode::StreamFile) => crate::i18n::tr("Captura rápida en el archivo de flujo…", "Quick capture to stream file…"),
+        (true, CaptureMode::DailyNote) => crate::i18n::tr(
+            "Escribe una tarea y pulsa Enter…",
+            "Type a todo and press Enter…",
+        ),
+        (true, _) => crate::i18n::tr(
+            "Escribe una tarea para guardar localmente…",
+            "Type a todo to save locally…",
+        ),
+        (false, CaptureMode::DailyNote) => crate::i18n::tr(
+            "Captura rápida para la nota diaria…",
+            "Quick capture for today's note…",
+        ),
+        (false, CaptureMode::CardNote) => crate::i18n::tr(
+            "Captura una idea como nota independiente…",
+            "Capture an idea as a new card…",
+        ),
+        (false, CaptureMode::StreamFile) => crate::i18n::tr(
+            "Captura rápida en el archivo de flujo…",
+            "Quick capture to stream file…",
+        ),
     };
     let input_el = if let Some(inp) = &app.ext.memos.input {
         inp.update(cx, |i, cx| {
@@ -1343,8 +1405,14 @@ fn render_memos_body(app: &RustdianApp, full_panel: bool, cx: &mut Context<Rustd
         }
 
         let groups = [
-            (crate::i18n::tr("Tareas de hoy", "Today's Todos"), today_rows),
-            (crate::i18n::tr("Buzón y carpetas de tareas", "Inbox & Todo folders"), core_rows),
+            (
+                crate::i18n::tr("Tareas de hoy", "Today's Todos"),
+                today_rows,
+            ),
+            (
+                crate::i18n::tr("Buzón y carpetas de tareas", "Inbox & Todo folders"),
+                core_rows,
+            ),
             (crate::i18n::tr("Otras notas", "Other notes"), other_rows),
         ];
         for (heading, items) in groups {
@@ -1491,7 +1559,11 @@ fn render_memos_body(app: &RustdianApp, full_panel: bool, cx: &mut Context<Rustd
                             .items_center()
                             .justify_between()
                             .mb(px(3.0))
-                            .child(badge(&t, crate::i18n::tr("Memos remoto", "Remote Memos"), BadgeKind::Accent)),
+                            .child(badge(
+                                &t,
+                                crate::i18n::tr("Memos remoto", "Remote Memos"),
+                                BadgeKind::Accent,
+                            )),
                     )
                     .child(
                         div()
@@ -1551,12 +1623,18 @@ fn render_memos_body(app: &RustdianApp, full_panel: bool, cx: &mut Context<Rustd
         let (title, hint) = if tab == Tab::Todos {
             (
                 crate::t!("memos-empty-todos"),
-                crate::i18n::tr("Marca la casilla superior para crear una tarea, o escribe - [ ] en una nota", "Check the box above to add a todo, or write - [ ] in a note"),
+                crate::i18n::tr(
+                    "Marca la casilla superior para crear una tarea, o escribe - [ ] en una nota",
+                    "Check the box above to add a todo, or write - [ ] in a note",
+                ),
             )
         } else {
             (
                 crate::t!("memos-empty-all"),
-                crate::i18n::tr("Escribe una idea y pulsa Enter para guardarla localmente", "Type an idea and press Enter to save it locally"),
+                crate::i18n::tr(
+                    "Escribe una idea y pulsa Enter para guardarla localmente",
+                    "Type an idea and press Enter to save it locally",
+                ),
             )
         };
         card_container = card_container.child(empty_state(
@@ -1873,8 +1951,14 @@ pub fn render_settings_section(app: &RustdianApp, cx: &mut Context<RustdianApp>)
     if is_stream {
         let preview = inbox_cfg.stream_rel_path(Date::today());
         let stream_presets = [
-            (crate::i18n::tr("Capturas", "Captures"), crate::i18n::tr("Archivo único", "Single file")),
-            ("YYYY-MM", crate::i18n::tr("Mensual YYYY-MM", "Monthly YYYY-MM")),
+            (
+                crate::i18n::tr("Capturas", "Captures"),
+                crate::i18n::tr("Archivo único", "Single file"),
+            ),
+            (
+                "YYYY-MM",
+                crate::i18n::tr("Mensual YYYY-MM", "Monthly YYYY-MM"),
+            ),
             ("YYYY", crate::i18n::tr("Anual YYYY", "Yearly YYYY")),
         ];
         let mut chips = div().flex().flex_wrap().items_center().gap(px(6.0));
@@ -1919,7 +2003,10 @@ pub fn render_settings_section(app: &RustdianApp, cx: &mut Context<RustdianApp>)
         local_card = local_card.child(crate::ui::widgets::controls::form_row_with_extra(
             &t,
             crate::i18n::tr("Nombre de archivo de flujo", "Stream filename"),
-            crate::i18n::tr("Archivo dentro de la carpeta de capturas (configurable en Carpetas y plantillas)", "Filename inside the inbox folder (configure in Folders & Templates)"),
+            crate::i18n::tr(
+                "Archivo dentro de la carpeta de capturas (configurable en Carpetas y plantillas)",
+                "Filename inside the inbox folder (configure in Folders & Templates)",
+            ),
             stream_input_box,
             preset_row,
             false,
@@ -1952,7 +2039,10 @@ pub fn render_settings_section(app: &RustdianApp, cx: &mut Context<RustdianApp>)
     let mut memos_card = setting_card(&t).child(form_row(
         &t,
         &crate::t!("settings-memos-enabled"),
-        crate::i18n::tr("Opcional: funciona 100% en local; activa esto para sincronizar con tu servidor Memos", "Optional: works 100% offline; enable to sync with a self-hosted Memos server"),
+        crate::i18n::tr(
+            "Opcional: funciona 100% en local; activa esto para sincronizar con tu servidor Memos",
+            "Optional: works 100% offline; enable to sync with a self-hosted Memos server",
+        ),
         toggle_btn,
         !memos_cfg.enabled,
     ));
@@ -1964,7 +2054,10 @@ pub fn render_settings_section(app: &RustdianApp, cx: &mut Context<RustdianApp>)
             memos_card = memos_card.child(form_row(
                 &t,
                 &crate::t!("settings-memos-url"),
-                crate::i18n::tr("URL de tu servidor Memos, p. ej. http://192.168.1.10:5230", "Self-hosted Memos Web/API URL, e.g. http://192.168.1.10:5230"),
+                crate::i18n::tr(
+                    "URL de tu servidor Memos, p. ej. http://192.168.1.10:5230",
+                    "Self-hosted Memos Web/API URL, e.g. http://192.168.1.10:5230",
+                ),
                 div().w(px(280.0)).flex_none().child(inp),
                 !has_token,
             ));
@@ -1973,7 +2066,10 @@ pub fn render_settings_section(app: &RustdianApp, cx: &mut Context<RustdianApp>)
             memos_card = memos_card.child(form_row(
                 &t,
                 &crate::t!("settings-memos-token"),
-                crate::i18n::tr("Generado en Memos → Ajustes → Tokens de acceso", "Generated in Memos Settings → Access Tokens"),
+                crate::i18n::tr(
+                    "Generado en Memos → Ajustes → Tokens de acceso",
+                    "Generated in Memos Settings → Access Tokens",
+                ),
                 div().w(px(280.0)).flex_none().child(inp),
                 true,
             ));
@@ -2036,7 +2132,13 @@ pub fn render_settings_section(app: &RustdianApp, cx: &mut Context<RustdianApp>)
                         let _ = save_token(&tok);
                     }
 
-                    this.toast(ToastKind::Info, crate::i18n::tr("Ajustes de Memos guardados", "Remote Memos settings saved"));
+                    this.toast(
+                        ToastKind::Info,
+                        crate::i18n::tr(
+                            "Ajustes de Memos guardados",
+                            "Remote Memos settings saved",
+                        ),
+                    );
                     refresh(this, cx);
                     cx.notify();
                 }),

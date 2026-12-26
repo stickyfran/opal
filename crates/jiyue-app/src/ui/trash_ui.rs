@@ -6,9 +6,7 @@ use std::fs;
 use std::path::{Path, PathBuf};
 use std::time::{SystemTime, UNIX_EPOCH};
 
-use gpui::{
-    AnyElement, Context, FontWeight, MouseButton, SharedString, div, prelude::*, px,
-};
+use gpui::{AnyElement, Context, FontWeight, MouseButton, SharedString, div, prelude::*, px};
 use serde::{Deserialize, Serialize};
 
 use crate::RustdianApp;
@@ -139,7 +137,10 @@ impl TrashState {
 
 pub fn open_trash(app: &mut RustdianApp, cx: &mut Context<RustdianApp>) {
     let entries = load_index(&app.vault.root_dir);
-    app.trash = TrashState { open: true, entries };
+    app.trash = TrashState {
+        open: true,
+        entries,
+    };
     cx.notify();
 }
 
@@ -160,7 +161,10 @@ pub fn trash_active_note(app: &mut RustdianApp, cx: &mut Context<RustdianApp>) {
             );
         }
         Err(e) => {
-            app.toast(ToastKind::Error, format!("{}: {e}", crate::i18n::tr("Error", "Error")));
+            app.toast(
+                ToastKind::Error,
+                format!("{}: {e}", crate::i18n::tr("Error", "Error")),
+            );
         }
     }
     cx.notify();
@@ -199,7 +203,7 @@ pub fn render_overlay(app: &RustdianApp, cx: &mut Context<RustdianApp>) -> AnyEl
                 ),
         );
     } else {
-        for (_i, entry) in entries.iter().enumerate() {
+        for entry in entries {
             let name_restore = entry.trashed_name.clone();
             let name_delete = entry.trashed_name.clone();
             list = list.child(
@@ -222,11 +226,11 @@ pub fn render_overlay(app: &RustdianApp, cx: &mut Context<RustdianApp>) -> AnyEl
                             .child(SharedString::from(entry.original_path.clone())),
                     )
                     .child(button(
-&t,
-tr("Restaurar", "Restore"),
-ButtonKind::Secondary,
-Some("refresh"),
-cx.listener(move |this, _, _, cx| {
+                        &t,
+                        tr("Restaurar", "Restore"),
+                        ButtonKind::Secondary,
+                        Some("refresh"),
+                        cx.listener(move |this, _, _, cx| {
                             if restore_from_trash(&this.vault.root_dir, &name_restore).is_ok() {
                                 this.vault.reload_from_disk(&[], &[]);
                                 this.trash.entries = load_index(&this.vault.root_dir);
@@ -237,18 +241,18 @@ cx.listener(move |this, _, _, cx| {
                             }
                             cx.notify();
                         }),
-))
+                    ))
                     .child(button(
-&t,
-tr("Borrar", "Delete"),
-ButtonKind::Ghost,
-Some("trash"),
-cx.listener(move |this, _, _, cx| {
+                        &t,
+                        tr("Borrar", "Delete"),
+                        ButtonKind::Ghost,
+                        Some("trash"),
+                        cx.listener(move |this, _, _, cx| {
                             let _ = delete_permanently(&this.vault.root_dir, &name_delete);
                             this.trash.entries = load_index(&this.vault.root_dir);
                             cx.notify();
                         }),
-)),
+                    )),
             );
         }
     }
@@ -295,11 +299,11 @@ cx.listener(move |this, _, _, cx| {
                         .gap(px(8.0))
                         .when(!entries.is_empty(), |row| {
                             row.child(button(
-&t,
-tr("Vaciar papelera", "Empty Trash"),
-ButtonKind::Secondary,
-Some("trash"),
-cx.listener(|this, _, _, cx| {
+                                &t,
+                                tr("Vaciar papelera", "Empty Trash"),
+                                ButtonKind::Secondary,
+                                Some("trash"),
+                                cx.listener(|this, _, _, cx| {
                                     let _ = empty_trash(&this.vault.root_dir);
                                     this.trash.entries.clear();
                                     this.toast(
@@ -308,18 +312,18 @@ cx.listener(|this, _, _, cx| {
                                     );
                                     cx.notify();
                                 }),
-))
+                            ))
                         })
                         .child(button(
-&t,
-tr("Cerrar", "Close"),
-ButtonKind::Ghost,
-Some("x"),
-cx.listener(|this, _, _, cx| {
+                            &t,
+                            tr("Cerrar", "Close"),
+                            ButtonKind::Ghost,
+                            Some("x"),
+                            cx.listener(|this, _, _, cx| {
                                 this.trash.close();
                                 cx.notify();
                             }),
-)),
+                        )),
                 ),
         )
         .child(list)

@@ -97,8 +97,7 @@ pub fn block_body(block: &str) -> &str {
     let rest = &block[after_open..];
     if let Some(pos) = rest.rfind('\n') {
         let last = rest[pos + 1..].trim();
-        if last.len() >= 3 && (last.bytes().all(|b| b == b'`') || last.bytes().all(|b| b == b'~'))
-        {
+        if last.len() >= 3 && (last.bytes().all(|b| b == b'`') || last.bytes().all(|b| b == b'~')) {
             return &rest[..pos];
         }
     }
@@ -203,10 +202,10 @@ pub fn parse(src: &str) -> Result<Query, String> {
                     desc,
                 });
             }
-        } else if let Some(rest) = strip_kw(line, "LIMIT") {
-            if let Ok(n) = rest.trim().parse::<usize>() {
-                limit = Some(n);
-            }
+        } else if let Some(rest) = strip_kw(line, "LIMIT")
+            && let Ok(n) = rest.trim().parse::<usize>()
+        {
+            limit = Some(n);
         }
     }
 
@@ -266,8 +265,7 @@ fn note_has_tag(body: &str, props: &HashMap<String, String>, tag: &str) -> bool 
     let mut search = 0;
     while let Some(p) = lower[search..].find(&needle) {
         let abs = search + p;
-        let prev_ok = abs == 0
-            || !lower.as_bytes()[abs - 1].is_ascii_alphanumeric();
+        let prev_ok = abs == 0 || !lower.as_bytes()[abs - 1].is_ascii_alphanumeric();
         let after = abs + needle.len();
         let next_ok = after >= lower.len()
             || !matches!(lower.as_bytes()[after], b'a'..=b'z' | b'0'..=b'9' | b'_' | b'-');
@@ -312,7 +310,8 @@ pub fn execute(query: &Query, notes: &[DvNote<'_>]) -> QueryResult {
                 } else {
                     props.get(field).map(String::as_str).unwrap_or("")
                 };
-                got.to_ascii_lowercase().contains(&value.to_ascii_lowercase())
+                got.to_ascii_lowercase()
+                    .contains(&value.to_ascii_lowercase())
             }
             WhereClause::FieldExists(field) => props.contains_key(field),
         });
@@ -326,17 +325,23 @@ pub fn execute(query: &Query, notes: &[DvNote<'_>]) -> QueryResult {
             let ka = if sort.field == "file.name" {
                 na.title.to_ascii_lowercase()
             } else {
-                pa.get(&sort.field).cloned().unwrap_or_default().to_ascii_lowercase()
+                pa.get(&sort.field)
+                    .cloned()
+                    .unwrap_or_default()
+                    .to_ascii_lowercase()
             };
             let kb = if sort.field == "file.name" {
                 nb.title.to_ascii_lowercase()
             } else {
-                pb.get(&sort.field).cloned().unwrap_or_default().to_ascii_lowercase()
+                pb.get(&sort.field)
+                    .cloned()
+                    .unwrap_or_default()
+                    .to_ascii_lowercase()
             };
             if sort.desc { kb.cmp(&ka) } else { ka.cmp(&kb) }
         });
     } else {
-        matched.sort_by(|(na, _), (nb, _)| na.title.to_ascii_lowercase().cmp(&nb.title.to_ascii_lowercase()));
+        matched.sort_by_key(|(n, _)| n.title.to_ascii_lowercase());
     }
 
     let limit = query.limit.unwrap_or(50);

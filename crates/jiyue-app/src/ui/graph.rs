@@ -1253,7 +1253,10 @@ impl RustdianApp {
                     .justify_between()
                     .text_size(px(12.5))
                     .text_color(t.tx)
-                    .child(crate::i18n::tr("Mostrar notas huérfanas", "Show orphan notes"))
+                    .child(crate::i18n::tr(
+                        "Mostrar notas huérfanas",
+                        "Show orphan notes",
+                    ))
                     .child(switch),
             )
             .child(

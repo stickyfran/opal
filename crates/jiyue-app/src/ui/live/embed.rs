@@ -642,7 +642,10 @@ mod tests {
         assert_eq!(listed.len(), 1);
         assert_eq!(listed[0].size, Some((300, None)));
 
-        let html = line_images(r#"<img src="https://example.com/p.svg" alt="logo" width="240" height="120" />"#).unwrap();
+        let html = line_images(
+            r#"<img src="https://example.com/p.svg" alt="logo" width="240" height="120" />"#,
+        )
+        .unwrap();
         assert_eq!(html.len(), 1);
         assert_eq!(html[0].class, EmbedClass::Remote);
         assert_eq!(html[0].alias.as_deref(), Some("logo"));

@@ -205,14 +205,14 @@ mod tests {
 
     #[test]
     fn default_name_detection() {
-        assert!(is_default_name("未命名 1"));
-        assert!(is_default_name("未命名 12"));
-        assert!(!is_default_name("未命名"));
-        assert!(!is_default_name("未命名 "));
-        assert!(!is_default_name("未命名 6 2"));
-        assert!(!is_default_name("未命名 a"));
-        assert!(!is_default_name("我的未命名 3"));
-        assert!(!is_default_name("Untitled 3"));
+        assert!(is_default_name("Untitled 1"));
+        assert!(is_default_name("Untitled 12"));
+        assert!(!is_default_name("Untitled"));
+        assert!(!is_default_name("Untitled "));
+        assert!(!is_default_name("Untitled 6 2"));
+        assert!(!is_default_name("Untitled a"));
+        assert!(!is_default_name("My Untitled 3"));
+        assert!(!is_default_name("未命名 3"));
     }
 
     #[test]
@@ -331,7 +331,7 @@ mod tests {
         let base = Check {
             enabled: true,
             created_here: true,
-            stem: "未命名 6",
+            stem: "Untitled 6",
             auto_stem: None,
             heading: Some("我的第一篇"),
             last_tried: None,
@@ -485,7 +485,7 @@ mod tests {
         let c = Check {
             enabled: true,
             created_here: true,
-            stem: "未命名 6",
+            stem: "Untitled 6",
             auto_stem: None,
             heading: Some("我的第一篇"),
             last_tried: None,

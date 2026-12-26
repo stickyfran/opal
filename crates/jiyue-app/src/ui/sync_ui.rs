@@ -222,13 +222,22 @@ pub fn start_run(app: &mut RustdianApp, kind: RunKind, cx: &mut Context<Rustdian
     let cfg = app.ext.sync.saved.clone();
     if !cfg.enabled {
         if manual {
-            app.toast(ToastKind::Warn, crate::i18n::tr("Sincronización desactivada; actívala en Ajustes", "Sync disabled; enable it in Settings"));
+            app.toast(
+                ToastKind::Warn,
+                crate::i18n::tr(
+                    "Sincronización desactivada; actívala en Ajustes",
+                    "Sync disabled; enable it in Settings",
+                ),
+            );
         }
         return false;
     }
     if app.ext.sync.service.running.is_some() {
         if manual {
-            app.toast(ToastKind::Info, crate::i18n::tr("Sincronización en curso", "Sync already in progress"));
+            app.toast(
+                ToastKind::Info,
+                crate::i18n::tr("Sincronización en curso", "Sync already in progress"),
+            );
         }
         return false;
     }
@@ -279,7 +288,10 @@ pub fn on_close_requested(app: &mut RustdianApp, cx: &mut Context<RustdianApp>) 
     if !failed.is_empty() {
         app.toast(
             ToastKind::Error,
-            format!("{} notes could not be saved; kept in recovery files", failed.len()),
+            format!(
+                "{} notes could not be saved; kept in recovery files",
+                failed.len()
+            ),
         );
         crate::ui::files_ui::confirm_close_despite_failures(app, failed.len());
         cx.notify();
@@ -298,7 +310,13 @@ pub fn on_close_requested(app: &mut RustdianApp, cx: &mut Context<RustdianApp>) 
         return true;
     }
     app.ext.sync.exit_started = Some(std::time::Instant::now());
-    app.toast(ToastKind::Info, crate::i18n::tr("Sincronizando antes de salir (cierra de nuevo para cancelar)", "Syncing before exit (close again to cancel)"));
+    app.toast(
+        ToastKind::Info,
+        crate::i18n::tr(
+            "Sincronizando antes de salir (cierra de nuevo para cancelar)",
+            "Syncing before exit (close again to cancel)",
+        ),
+    );
     cx.notify();
     let waiter = cx.spawn(async move |this, cx| {
         loop {
@@ -388,7 +406,10 @@ fn finish_run(app: &mut RustdianApp, outcome: service::Outcome, cx: &mut Context
         }
         None if report.cancelled => {
             if manual {
-                toast = Some((ToastKind::Info, crate::i18n::tr("Sincronización cancelada", "Sync cancelled").into()));
+                toast = Some((
+                    ToastKind::Info,
+                    crate::i18n::tr("Sincronización cancelada", "Sync cancelled").into(),
+                ));
             }
         }
         None if report.errors.is_empty() => {
@@ -439,7 +460,13 @@ pub fn close_modal(app: &mut RustdianApp) {
 /// Deletes `.jiyue/sync/` (state, base cache, conflict list, device id) after confirmation.
 pub fn reset_state(app: &mut RustdianApp, cx: &mut Context<RustdianApp>) {
     if app.ext.sync.service.running.is_some() {
-        app.toast(ToastKind::Info, crate::i18n::tr("Espera a que termine la sincronización para restablecer", "Sync in progress; wait before resetting"));
+        app.toast(
+            ToastKind::Info,
+            crate::i18n::tr(
+                "Espera a que termine la sincronización para restablecer",
+                "Sync in progress; wait before resetting",
+            ),
+        );
         return;
     }
     let dir = jiyue_sync::state::sync_dir(&app.vault.root_dir);
@@ -459,7 +486,10 @@ pub fn reset_state(app: &mut RustdianApp, cx: &mut Context<RustdianApp>) {
     s.service.next_auto_at = None;
     s.last_ok_ms = None;
     s.banner = None;
-    app.toast(ToastKind::Success, crate::i18n::tr("Estado de sincronización restablecido", "Sync state reset"));
+    app.toast(
+        ToastKind::Success,
+        crate::i18n::tr("Estado de sincronización restablecido", "Sync state reset"),
+    );
     cx.notify();
 }
 

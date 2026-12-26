@@ -339,7 +339,10 @@ pub fn render_sidebar_panel(app: &RustdianApp, cx: &mut Context<RustdianApp>) ->
             div()
                 .text_size(px(11.0))
                 .text_color(t.tx3)
-                .child(crate::i18n::tr("Clic derecho para editar / arrastrar", "Right-click to edit / drag to group")),
+                .child(crate::i18n::tr(
+                    "Clic derecho para editar / arrastrar",
+                    "Right-click to edit / drag to group",
+                )),
         );
 
     let mut list = div()
@@ -556,7 +559,14 @@ pub fn modal_overlay(app: &RustdianApp, cx: &mut Context<RustdianApp>) -> Vec<An
                 )
                 .into_any_element(),
             ];
-            vec![modal(&t, crate::i18n::tr("Renombrar marcador", "Rename Bookmark"), body, footer, 380.0, dismiss)]
+            vec![modal(
+                &t,
+                crate::i18n::tr("Renombrar marcador", "Rename Bookmark"),
+                body,
+                footer,
+                380.0,
+                dismiss,
+            )]
         }
         Modal::MoveTo(_) => {
             let query = super::move_query(app, cx);
@@ -573,16 +583,26 @@ pub fn modal_overlay(app: &RustdianApp, cx: &mut Context<RustdianApp>) -> Vec<An
                         .py(px(12.0))
                         .text_size(px(13.0))
                         .text_color(t.tx3)
-                        .child(crate::i18n::tr("No hay grupos disponibles", "No groups available")),
+                        .child(crate::i18n::tr(
+                            "No hay grupos disponibles",
+                            "No groups available",
+                        )),
                 );
             }
             for (row, opt) in options.iter().enumerate() {
                 let (label, sub) = match opt {
-                    MoveOpt::Root => (crate::i18n::tr("Sacar del grupo", "Ungroup").to_string(), crate::i18n::tr("Mover al nivel superior", "Move to top level").to_string()),
-                    MoveOpt::Group { path, .. } => (path.clone(), crate::i18n::tr("Grupo", "Group").to_string()),
-                    MoveOpt::New(name) => {
-                        (format!("New group: {name}"), crate::i18n::tr("Pulsa Enter para crear", "Press Enter to create").to_string())
+                    MoveOpt::Root => (
+                        crate::i18n::tr("Sacar del grupo", "Ungroup").to_string(),
+                        crate::i18n::tr("Mover al nivel superior", "Move to top level").to_string(),
+                    ),
+                    MoveOpt::Group { path, .. } => {
+                        (path.clone(), crate::i18n::tr("Grupo", "Group").to_string())
                     }
+                    MoveOpt::New(name) => (
+                        format!("New group: {name}"),
+                        crate::i18n::tr("Pulsa Enter para crear", "Press Enter to create")
+                            .to_string(),
+                    ),
                 };
                 let on = row == st.highlight;
                 list = list.child(list_row(
@@ -612,7 +632,14 @@ pub fn modal_overlay(app: &RustdianApp, cx: &mut Context<RustdianApp>) -> Vec<An
                 )
                 .into_any_element(),
             ];
-            vec![modal(&t, crate::i18n::tr("Mover a grupo", "Move to Group"), body, footer, 420.0, dismiss)]
+            vec![modal(
+                &t,
+                crate::i18n::tr("Mover a grupo", "Move to Group"),
+                body,
+                footer,
+                420.0,
+                dismiss,
+            )]
         }
         Modal::Picker => {
             let mut list = div()
@@ -627,7 +654,10 @@ pub fn modal_overlay(app: &RustdianApp, cx: &mut Context<RustdianApp>) -> Vec<An
                         .py(px(12.0))
                         .text_size(px(13.0))
                         .text_color(t.tx3)
-                        .child(crate::i18n::tr("Aún no hay marcadores. Marca una nota o haz clic derecho para añadir.", "No bookmarks yet. Star a note or right-click to add one.")),
+                        .child(crate::i18n::tr(
+                            "Aún no hay marcadores. Marca una nota o haz clic derecho para añadir.",
+                            "No bookmarks yet. Star a note or right-click to add one.",
+                        )),
                 );
             } else if st.picker_shown.is_empty() {
                 list = list.child(
@@ -635,7 +665,10 @@ pub fn modal_overlay(app: &RustdianApp, cx: &mut Context<RustdianApp>) -> Vec<An
                         .py(px(12.0))
                         .text_size(px(13.0))
                         .text_color(t.tx3)
-                        .child(crate::i18n::tr("No hay marcadores coincidentes", "No matching bookmarks")),
+                        .child(crate::i18n::tr(
+                            "No hay marcadores coincidentes",
+                            "No matching bookmarks",
+                        )),
                 );
             }
             for (row, &idx) in st.picker_shown.iter().take(ROW_LIMIT).enumerate() {
@@ -670,7 +703,14 @@ pub fn modal_overlay(app: &RustdianApp, cx: &mut Context<RustdianApp>) -> Vec<An
                 )
                 .into_any_element(),
             ];
-            vec![modal(&t, crate::i18n::tr("Abrir marcador", "Open Bookmark"), body, footer, 520.0, dismiss)]
+            vec![modal(
+                &t,
+                crate::i18n::tr("Abrir marcador", "Open Bookmark"),
+                body,
+                footer,
+                520.0,
+                dismiss,
+            )]
         }
     }
 }

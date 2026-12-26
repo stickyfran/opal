@@ -19,7 +19,7 @@ use super::icons::icon;
 use super::widgets::controls::{ListAction, PickIndex};
 use super::widgets::overlay::{MenuItem, context_menu, menu_action};
 use super::{export_ui, folder_key, path_parts, template_ui};
-use crate::daily::{Date, weekday_name_zh};
+use crate::daily::Date;
 use crate::theme::{ActiveTheme, ICON_GAP_TIGHT, RADIUS_M, RADIUS_S};
 use crate::{AppCommand, RustdianApp};
 
@@ -75,22 +75,62 @@ pub struct State {
 pub fn row_specs() -> Vec<Option<(&'static str, &'static str, Act)>> {
     use crate::i18n::tr;
     vec![
-        Some((tr("Historial de versiones", "Version History"), "clock", Act::History)),
+        Some((
+            tr("Historial de versiones", "Version History"),
+            "clock",
+            Act::History,
+        )),
         None,
-        Some((tr("Exportar como HTML…", "Export as HTML…"), "file-text", Act::ExportHtml)),
-        Some((tr("Copiar como HTML", "Copy as HTML"), "code", Act::CopyHtml)),
-        Some((tr("Copiar como Markdown", "Copy as Markdown"), "copy", Act::CopyMarkdown)),
+        Some((
+            tr("Exportar como HTML…", "Export as HTML…"),
+            "file-text",
+            Act::ExportHtml,
+        )),
+        Some((
+            tr("Copiar como HTML", "Copy as HTML"),
+            "code",
+            Act::CopyHtml,
+        )),
+        Some((
+            tr("Copiar como Markdown", "Copy as Markdown"),
+            "copy",
+            Act::CopyMarkdown,
+        )),
         None,
-        Some((tr("Insertar plantilla…", "Insert Template…"), "file-plus", Act::InsertTemplate)),
+        Some((
+            tr("Insertar plantilla…", "Insert Template…"),
+            "file-plus",
+            Act::InsertTemplate,
+        )),
         None,
-        Some((tr("Dividir a la derecha", "Split Right"), "layout-columns", Act::SplitRight)),
-        Some((tr("Dividir abajo", "Split Down"), "arrow-down", Act::SplitDown)),
+        Some((
+            tr("Dividir a la derecha", "Split Right"),
+            "layout-columns",
+            Act::SplitRight,
+        )),
+        Some((
+            tr("Dividir abajo", "Split Down"),
+            "arrow-down",
+            Act::SplitDown,
+        )),
         Some((tr("Cerrar división", "Close Split"), "x", Act::CloseSplit)),
         Some((tr("Modo Zen", "Zen Mode"), "focus-2", Act::ToggleZen)),
-        Some((tr("Presentar diapositivas", "Present Slides"), "eye", Act::Present)),
+        Some((
+            tr("Presentar diapositivas", "Present Slides"),
+            "eye",
+            Act::Present,
+        )),
         None,
-        Some((tr("Mostrar en el explorador", "Reveal in File Manager"), "folder-open", Act::Reveal)),
-        Some((tr("Copiar ruta del archivo", "Copy File Path"), "copy", Act::CopyPath)),
+        Some((
+            tr("Mostrar en el explorador", "Reveal in File Manager"),
+            "folder-open",
+            Act::Reveal,
+        )),
+        Some((
+            tr("Copiar ruta del archivo", "Copy File Path"),
+            "copy",
+            Act::CopyPath,
+        )),
         None,
         Some((tr("Atrás", "Back"), "chevron-left", Act::NavBack)),
         Some((tr("Adelante", "Forward"), "chevron-right", Act::NavForward)),
@@ -122,13 +162,19 @@ pub fn palette_commands() -> Vec<PaletteCommand> {
     use crate::i18n::tr;
     vec![
         PaletteCommand {
-            label: tr("Copiar ruta de la nota actual", "Copy active note file path"),
+            label: tr(
+                "Copiar ruta de la nota actual",
+                "Copy active note file path",
+            ),
             icon: "copy",
             shortcut: "",
             command: AppCommand::Ext(ExtCommand::Crumb(Command::CopyPath)),
         },
         PaletteCommand {
-            label: tr("Mostrar nota actual en el explorador", "Reveal active note in file manager"),
+            label: tr(
+                "Mostrar nota actual en el explorador",
+                "Reveal active note in file manager",
+            ),
             icon: "folder-open",
             shortcut: "",
             command: AppCommand::Ext(ExtCommand::Crumb(Command::Reveal)),
@@ -149,7 +195,10 @@ pub fn run(app: &mut RustdianApp, cmd: Command, cx: &mut Context<RustdianApp>) {
 fn active_rel(app: &mut RustdianApp) -> Option<String> {
     let rel = app.active_path().map(str::to_owned);
     if rel.is_none() {
-        app.toast(ToastKind::Info, crate::i18n::tr("No hay nota abierta", "No open note"));
+        app.toast(
+            ToastKind::Info,
+            crate::i18n::tr("No hay nota abierta", "No open note"),
+        );
     }
     rel
 }
@@ -160,7 +209,10 @@ fn copy_path(app: &mut RustdianApp, cx: &mut Context<RustdianApp>) {
     };
     let abs = app.vault.root_dir.join(&rel);
     cx.write_to_clipboard(ClipboardItem::new_string(abs.display().to_string()));
-    app.toast(ToastKind::Success, crate::i18n::tr("Ruta copiada", "Path copied"));
+    app.toast(
+        ToastKind::Success,
+        crate::i18n::tr("Ruta copiada", "Path copied"),
+    );
 }
 
 fn reveal(app: &mut RustdianApp) {
@@ -605,7 +657,10 @@ fn daily_nav(app: &RustdianApp, cx: &mut Context<RustdianApp>, date: Date) -> Di
     let next_d = date.add_days(1);
 
     let prev_tip = if let Some(d) = prev_existing {
-        format!("Previous daily note ({}-{:02}-{:02})", d.year, d.month, d.day)
+        format!(
+            "Previous daily note ({}-{:02}-{:02})",
+            d.year, d.month, d.day
+        )
     } else {
         format!(
             "Create previous daily note ({}-{:02}-{:02})",
@@ -648,7 +703,10 @@ fn daily_nav(app: &RustdianApp, cx: &mut Context<RustdianApp>, date: Date) -> Di
         .text_color(t.tx2)
         .cursor_pointer()
         .hover(|s| s.bg(t.hover).text_color(t.tx))
-        .tooltip(super::widgets::overlay::tooltip(t, crate::i18n::tr("Volver a hoy", "Go to today's note")))
+        .tooltip(super::widgets::overlay::tooltip(
+            t,
+            crate::i18n::tr("Volver a hoy", "Go to today's note"),
+        ))
         .child(crate::i18n::tr("Hoy", "Today"))
         .on_mouse_down(
             MouseButton::Left,
@@ -709,9 +767,23 @@ fn nav_button(
     }
 }
 
-/// Crumb title of a daily note: the note title and its weekday, e.g. "2026-11-03 · 星期二".
+/// Localized weekday label for a `Date`.
+fn weekday_label(date: Date) -> &'static str {
+    use crate::i18n::tr;
+    match date.weekday() {
+        0 => tr("Lunes", "Monday"),
+        1 => tr("Martes", "Tuesday"),
+        2 => tr("Miércoles", "Wednesday"),
+        3 => tr("Jueves", "Thursday"),
+        4 => tr("Viernes", "Friday"),
+        5 => tr("Sábado", "Saturday"),
+        _ => tr("Domingo", "Sunday"),
+    }
+}
+
+/// Crumb title of a daily note: the note title and its weekday.
 pub fn daily_crumb_title(title: &str, date: Date) -> String {
-    format!("{} · {}", title, weekday_name_zh(date))
+    format!("{} · {}", title, weekday_label(date))
 }
 
 #[cfg(test)]
@@ -721,11 +793,14 @@ mod tests {
     #[test]
     fn daily_title_shows_weekday() {
         let date = Date::new(2026, 11, 3).expect("valid date");
-        assert_eq!(daily_crumb_title("2026-11-03", date), "2026-11-03 · 星期二");
+        assert_eq!(
+            daily_crumb_title("2026-11-03", date),
+            "2026-11-03 · Tuesday"
+        );
         let sunday = Date::new(2026, 11, 8).expect("valid date");
         assert_eq!(
             daily_crumb_title("2026-11-08", sunday),
-            "2026-11-08 · 星期日"
+            "2026-11-08 · Sunday"
         );
     }
 
@@ -739,21 +814,22 @@ mod tests {
         assert_eq!(
             labels,
             vec![
-                "历史版本",
-                "导出为 HTML…",
-                "复制为 HTML",
-                "复制为 Markdown",
-                "插入模板…",
-                "向右拆分",
-                "向下拆分",
-                "关闭分屏",
-                "禅模式",
-                "在资源管理器中显示",
-                "复制文件路径",
-                "后退",
-                "前进",
-                "重命名",
-                "删除",
+                "Version History",
+                "Export as HTML…",
+                "Copy as HTML",
+                "Copy as Markdown",
+                "Insert Template…",
+                "Split Right",
+                "Split Down",
+                "Close Split",
+                "Zen Mode",
+                "Present Slides",
+                "Reveal in File Manager",
+                "Copy File Path",
+                "Back",
+                "Forward",
+                "Rename",
+                "Delete",
             ]
         );
     }
@@ -764,8 +840,8 @@ mod tests {
         let mut acts: Vec<Act> = rows.iter().map(|(_, _, a)| *a).collect();
         acts.sort_by_key(|a| format!("{a:?}"));
         acts.dedup();
-        assert_eq!(acts.len(), 15, "each of the fifteen acts is in the menu");
-        assert_eq!(rows.len(), 15, "no act is listed twice");
+        assert_eq!(acts.len(), 16, "each of the sixteen acts is in the menu");
+        assert_eq!(rows.len(), 16, "no act is listed twice");
         let dir = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("assets/icons");
         for (_, icon_name, _) in &rows {
             assert!(

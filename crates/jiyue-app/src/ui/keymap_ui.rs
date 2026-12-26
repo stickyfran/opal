@@ -155,9 +155,9 @@ pub fn capture_key(
             app.keymap_ui.notice = Some((
                 id,
                 crate::i18n::trs(
-                "Ctrl+Alt+letra puede tratarse como AltGr en algunos teclados y no responder",
-                "Ctrl+Alt+letter may act as AltGr on some keyboard layouts and have no effect",
-            ),
+                    "Ctrl+Alt+letra puede tratarse como AltGr en algunos teclados y no responder",
+                    "Ctrl+Alt+letter may act as AltGr on some keyboard layouts and have no effect",
+                ),
             ));
         }
     } else {
@@ -410,23 +410,18 @@ fn row(
         ));
     }
 
-    let mut block = div().flex().flex_col().gap(px(4.0)).py(px(9.0)).child(
-        div()
-            .flex()
-            .items_center()
-            .justify_between()
-            .gap(px(12.0))
-            .child(
-                div()
-                    .min_w_0()
-                    .text_size(px(13.5))
-                    .text_color(t.tx)
-                    .child(SharedString::from(
-                        crate::ui::keymap::localized_label(s.label).to_string(),
-                    )),
-            )
-            .child(right),
-    );
+    let mut block =
+        div().flex().flex_col().gap(px(4.0)).py(px(9.0)).child(
+            div()
+                .flex()
+                .items_center()
+                .justify_between()
+                .gap(px(12.0))
+                .child(div().min_w_0().text_size(px(13.5)).text_color(t.tx).child(
+                    SharedString::from(crate::ui::keymap::localized_label(s.label).to_string()),
+                ))
+                .child(right),
+        );
     if capturing {
         block = block.child(hint_text(&t, &crate::t!("keymap-capture-hint"), t.tx3));
     }

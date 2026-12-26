@@ -5,8 +5,7 @@
 use std::collections::{HashMap, HashSet};
 
 use gpui::{
-    AnyElement, Context, FontWeight, MouseButton, MouseDownEvent, SharedString, div, prelude::*,
-    px,
+    AnyElement, Context, FontWeight, MouseButton, MouseDownEvent, SharedString, div, prelude::*, px,
 };
 
 use crate::RustdianApp;
@@ -53,7 +52,14 @@ where
     let mut broken_links = Vec::new();
     for (idx, (title, content, _)) in notes.iter().enumerate() {
         for link in extract_links(content) {
-            let target = link.split('|').next().unwrap_or("").split('#').next().unwrap_or("").trim();
+            let target = link
+                .split('|')
+                .next()
+                .unwrap_or("")
+                .split('#')
+                .next()
+                .unwrap_or("")
+                .trim();
             if target.is_empty() {
                 continue;
             }
@@ -88,7 +94,7 @@ where
     hubs.truncate(10);
     broken_links.truncate(20);
 
-    let avg_words = if note_count == 0 { 0 } else { total_words / note_count };
+    let avg_words = total_words.checked_div(note_count).unwrap_or(0);
 
     VaultStats {
         note_count,
@@ -190,9 +196,15 @@ pub fn render_overlay(app: &RustdianApp, cx: &mut Context<RustdianApp>) -> AnyEl
                 .gap(px(12.0))
                 .child(metric(tr("Notas", "Notes"), s.note_count.to_string()))
                 .child(metric(tr("Palabras", "Words"), s.total_words.to_string()))
-                .child(metric(tr("Promedio/nota", "Avg words"), s.avg_words.to_string()))
+                .child(metric(
+                    tr("Promedio/nota", "Avg words"),
+                    s.avg_words.to_string(),
+                ))
                 .child(metric(tr("Enlaces", "Links"), s.total_links.to_string()))
-                .child(metric(tr("Huérfanas", "Orphans"), s.orphans.len().to_string())),
+                .child(metric(
+                    tr("Huérfanas", "Orphans"),
+                    s.orphans.len().to_string(),
+                )),
         );
 
     if !s.top_tags.is_empty() {
@@ -231,38 +243,36 @@ pub fn render_overlay(app: &RustdianApp, cx: &mut Context<RustdianApp>) -> AnyEl
         let mut hub_list = div().flex().flex_col().gap(px(4.0));
         for (idx, title, deg) in &s.hubs {
             let note_idx = *idx;
-            hub_list = hub_list.child(
-                div()
-                    .id(("ins_hub", note_idx))
-                    .cursor_pointer()
-                    .px(px(10.0))
-                    .py(px(6.0))
-                    .rounded(px(6.0))
-                    .bg(t.surface)
-                    .hover(|st| st.bg(t.hover))
-                    .flex()
-                    .justify_between()
-                    .child(
-                        div()
-                            .text_size(px(13.0))
-                            .text_color(t.tx)
-                            .child(SharedString::from(title.clone())),
-                    )
-                    .child(
-                        div()
-                            .text_size(px(12.0))
-                            .text_color(t.ac)
-                            .child(SharedString::from(format!("{deg} {}", tr("enlaces", "links")))),
-                    )
-                    .on_mouse_down(
-                        MouseButton::Left,
-                        cx.listener(move |this, _: &MouseDownEvent, _, cx| {
-                            this.insights.close();
-                            this.open_note_by_index(note_idx);
-                            cx.notify();
-                        }),
-                    ),
-            );
+            hub_list =
+                hub_list.child(
+                    div()
+                        .id(("ins_hub", note_idx))
+                        .cursor_pointer()
+                        .px(px(10.0))
+                        .py(px(6.0))
+                        .rounded(px(6.0))
+                        .bg(t.surface)
+                        .hover(|st| st.bg(t.hover))
+                        .flex()
+                        .justify_between()
+                        .child(
+                            div()
+                                .text_size(px(13.0))
+                                .text_color(t.tx)
+                                .child(SharedString::from(title.clone())),
+                        )
+                        .child(div().text_size(px(12.0)).text_color(t.ac).child(
+                            SharedString::from(format!("{deg} {}", tr("enlaces", "links"))),
+                        ))
+                        .on_mouse_down(
+                            MouseButton::Left,
+                            cx.listener(move |this, _: &MouseDownEvent, _, cx| {
+                                this.insights.close();
+                                this.open_note_by_index(note_idx);
+                                cx.notify();
+                            }),
+                        ),
+                );
         }
         content = content.child(
             div()
@@ -399,15 +409,15 @@ pub fn render_overlay(app: &RustdianApp, cx: &mut Context<RustdianApp>) -> AnyEl
                         ),
                 )
                 .child(button(
-&t,
-tr("Cerrar", "Close"),
-ButtonKind::Ghost,
-Some("x"),
-cx.listener(|this, _, _, cx| {
+                    &t,
+                    tr("Cerrar", "Close"),
+                    ButtonKind::Ghost,
+                    Some("x"),
+                    cx.listener(|this, _, _, cx| {
                         this.insights.close();
                         cx.notify();
                     }),
-)),
+                )),
         )
         .child(content)
         .into_any_element()
@@ -420,8 +430,16 @@ mod tests {
     #[test]
     fn computes_stats_orphans_and_broken_links() {
         let notes = vec![
-            ("Alpha".into(), "hello [[Beta]] [[Missing]]".into(), vec!["work".into()]),
-            ("Beta".into(), "world note".into(), vec!["work".into(), "idea".into()]),
+            (
+                "Alpha".into(),
+                "hello [[Beta]] [[Missing]]".into(),
+                vec!["work".into()],
+            ),
+            (
+                "Beta".into(),
+                "world note".into(),
+                vec!["work".into(), "idea".into()],
+            ),
             ("Alone".into(), "orphan text".into(), vec![]),
         ];
         let stats = compute_stats(&notes, extract_wikilinks);

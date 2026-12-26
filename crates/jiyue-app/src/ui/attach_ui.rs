@@ -490,12 +490,18 @@ fn clipboard_has_pasteable(cx: &App) -> bool {
 /// Ctrl+V or palette: imports the clipboard image/file at the caret when editing.
 fn paste_image(app: &mut RustdianApp, cx: &mut Context<RustdianApp>) {
     if app.active_path().is_none() {
-        app.toast(ToastKind::Warn, crate::i18n::tr("No hay nota abierta", "No open note"));
+        app.toast(
+            ToastKind::Warn,
+            crate::i18n::tr("No hay nota abierta", "No open note"),
+        );
         return;
     }
     let sources = clipboard_sources(cx);
     if sources.is_empty() {
-        app.toast(ToastKind::Warn, crate::i18n::tr("No hay imagen en el portapapeles", "No image in clipboard"));
+        app.toast(
+            ToastKind::Warn,
+            crate::i18n::tr("No hay imagen en el portapapeles", "No image in clipboard"),
+        );
         return;
     }
     let at_caret = matches!(app.view_mode, ViewMode::Source | ViewMode::Live);
@@ -543,7 +549,13 @@ pub fn drop_sources_at(
             }
         }
         if !opened {
-            app.toast(ToastKind::Warn, crate::i18n::tr("Abre una nota antes de soltar archivos", "Open a note before dropping attachments"));
+            app.toast(
+                ToastKind::Warn,
+                crate::i18n::tr(
+                    "Abre una nota antes de soltar archivos",
+                    "Open a note before dropping attachments",
+                ),
+            );
         }
         cx.notify();
         return;
@@ -577,7 +589,10 @@ pub fn drop_files(
         .map(Source::File)
         .collect();
     if sources.is_empty() {
-        app.toast(ToastKind::Warn, crate::i18n::tr("No es un archivo válido", "Dropped item is not a file"));
+        app.toast(
+            ToastKind::Warn,
+            crate::i18n::tr("No es un archivo válido", "Dropped item is not a file"),
+        );
         return;
     }
     drop_sources_at(app, sources, at_pos, window, cx);
@@ -670,7 +685,10 @@ pub fn drop_tree_items_at(
             }
         }
         if !opened {
-            app.toast(ToastKind::Warn, crate::i18n::tr("Abre una nota primero", "Open a note first"));
+            app.toast(
+                ToastKind::Warn,
+                crate::i18n::tr("Abre una nota primero", "Open a note first"),
+            );
         }
         cx.notify();
         return;
@@ -748,7 +766,10 @@ pub fn import_sources(
     cx: &mut Context<RustdianApp>,
 ) {
     let Some(note_path) = app.active_path().map(str::to_string) else {
-        app.toast(ToastKind::Warn, crate::i18n::tr("No hay nota abierta", "No open note"));
+        app.toast(
+            ToastKind::Warn,
+            crate::i18n::tr("No hay nota abierta", "No open note"),
+        );
         return;
     };
     if sources.is_empty() {
@@ -815,7 +836,10 @@ fn finish_import(
 
     app.ensure_editor(note_path, cx);
     let Some(editor) = app.editor_for(note_path) else {
-        app.toast(ToastKind::Error, crate::i18n::tr("La nota no está abierta", "Note is not open"));
+        app.toast(
+            ToastKind::Error,
+            crate::i18n::tr("La nota no está abierta", "Note is not open"),
+        );
         return;
     };
     let joined = links.join(" ");
@@ -853,7 +877,10 @@ fn finish_import(
 /// Inserts `![[]]` at the caret (Source mode) and puts the caret between the brackets.
 fn insert_embed(app: &mut RustdianApp, cx: &mut Context<RustdianApp>) {
     let Some(path) = app.active_path().map(str::to_string) else {
-        app.toast(ToastKind::Warn, crate::i18n::tr("No hay nota abierta", "No open note"));
+        app.toast(
+            ToastKind::Warn,
+            crate::i18n::tr("No hay nota abierta", "No open note"),
+        );
         return;
     };
     app.set_view_mode(ViewMode::Source);
@@ -968,10 +995,7 @@ fn trash_all_orphans(app: &mut RustdianApp, cx: &mut Context<RustdianApp>) {
             format!("Moved {moved} orphan attachments to trash"),
         );
     } else {
-        app.toast(
-            ToastKind::Warn,
-            format!("Trashed {moved}, {failed} failed"),
-        );
+        app.toast(ToastKind::Warn, format!("Trashed {moved}, {failed} failed"));
     }
     cx.notify();
 }
@@ -996,7 +1020,10 @@ fn render_orphans_modal(app: &RustdianApp, cx: &mut Context<RustdianApp>) -> Any
                 .py(px(18.0))
                 .text_size(px(13.0))
                 .text_color(t.tx2)
-                .child(crate::i18n::tr("No se encontraron adjuntos huérfanos.", "No orphan attachments found.")),
+                .child(crate::i18n::tr(
+                    "No se encontraron adjuntos huérfanos.",
+                    "No orphan attachments found.",
+                )),
         );
     } else {
         body = body
@@ -1116,7 +1143,10 @@ fn render_orphans_modal(app: &RustdianApp, cx: &mut Context<RustdianApp>) -> Any
 /// `[[笔记#^id]]` to the clipboard.
 pub fn copy_block_link(app: &mut RustdianApp, cx: &mut Context<RustdianApp>) {
     let Some(path) = app.active_path().map(str::to_string) else {
-        app.toast(ToastKind::Warn, crate::i18n::tr("No hay nota abierta", "No open note"));
+        app.toast(
+            ToastKind::Warn,
+            crate::i18n::tr("No hay nota abierta", "No open note"),
+        );
         return;
     };
     app.ensure_editor(&path, cx);
@@ -1129,7 +1159,13 @@ pub fn copy_block_link(app: &mut RustdianApp, cx: &mut Context<RustdianApp>) {
         (ed.text(), r, c)
     };
     let Some((new_text, id)) = import::ensure_block_id(&text, row - 1, import::time_seed()) else {
-        app.toast(ToastKind::Warn, crate::i18n::tr("Línea vacía; no hay bloque que referenciar", "Empty line; no block to reference"));
+        app.toast(
+            ToastKind::Warn,
+            crate::i18n::tr(
+                "Línea vacía; no hay bloque que referenciar",
+                "Empty line; no block to reference",
+            ),
+        );
         return;
     };
     let title = app
@@ -1147,7 +1183,10 @@ pub fn copy_block_link(app: &mut RustdianApp, cx: &mut Context<RustdianApp>) {
         app.save_path(&path, cx);
     }
     cx.write_to_clipboard(ClipboardItem::new_string(format!("[[{title}#^{id}]]")));
-    app.toast(ToastKind::Success, crate::i18n::tr("Enlace de bloque copiado", "Block link copied"));
+    app.toast(
+        ToastKind::Success,
+        crate::i18n::tr("Enlace de bloque copiado", "Block link copied"),
+    );
     cx.notify();
 }
 
@@ -1460,7 +1499,13 @@ pub(crate) fn build_hover_preview(app: &RustdianApp, raw: &str) -> HoverPreview 
         FolderResolution::FolderOnly(folder) => HoverPreview {
             title: folder,
             subtitle: crate::i18n::tr("Carpeta", "Folder").into(),
-            lines: vec![crate::i18n::tr("Clic para expandir en la barra lateral", "Click to expand in sidebar").into()],
+            lines: vec![
+                crate::i18n::tr(
+                    "Clic para expandir en la barra lateral",
+                    "Click to expand in sidebar",
+                )
+                .into(),
+            ],
             icon: "folder",
         },
         FolderResolution::None => {
@@ -1482,7 +1527,9 @@ pub(crate) fn build_hover_preview(app: &RustdianApp, raw: &str) -> HoverPreview 
             HoverPreview {
                 title: target_raw.to_string(),
                 subtitle: crate::i18n::tr("Nota no creada", "Uncreated note").into(),
-                lines: vec![crate::i18n::tr("Clic para crear esta nota", "Click to create note").into()],
+                lines: vec![
+                    crate::i18n::tr("Clic para crear esta nota", "Click to create note").into(),
+                ],
                 icon: "file-plus",
             }
         }
@@ -1633,7 +1680,10 @@ pub fn navigate_link(app: &mut RustdianApp, raw: &str, cx: &mut Context<Rustdian
                 app.open_note_by_index(idx);
                 app.pending_new_note = true;
             }
-            Err(err) => app.toast(ToastKind::Warn, format!("Could not open or create link: {err}")),
+            Err(err) => app.toast(
+                ToastKind::Warn,
+                format!("Could not open or create link: {err}"),
+            ),
         },
     }
     cx.notify();
@@ -1709,7 +1759,10 @@ pub fn navigate_md_link(app: &mut RustdianApp, raw_dest: &str, cx: &mut Context<
                 app.pending_new_note = true;
             }
             Err(_) => {
-                app.toast(ToastKind::Warn, format!("Link target not found: {decoded_path}"));
+                app.toast(
+                    ToastKind::Warn,
+                    format!("Link target not found: {decoded_path}"),
+                );
             }
         },
     }
@@ -1781,9 +1834,15 @@ pub fn save_settings(app: &mut RustdianApp, cx: &mut Context<RustdianApp>) {
         Ok(()) => {
             app.ext.attach.settings = next;
             app.ext.attach.settings_open = false;
-            app.toast(ToastKind::Success, crate::i18n::tr("Ajustes de adjuntos guardados", "Attachment settings saved"));
+            app.toast(
+                ToastKind::Success,
+                crate::i18n::tr("Ajustes de adjuntos guardados", "Attachment settings saved"),
+            );
         }
-        Err(e) => app.toast(ToastKind::Error, format!("Failed to save attachment settings: {e}")),
+        Err(e) => app.toast(
+            ToastKind::Error,
+            format!("Failed to save attachment settings: {e}"),
+        ),
     }
     cx.notify();
 }

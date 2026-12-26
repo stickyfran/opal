@@ -77,14 +77,18 @@ pub fn split_slides(markdown: &str) -> Vec<Slide> {
         let trimmed = raw.trim();
         if trimmed.starts_with("```") || trimmed.starts_with("~~~") {
             in_fence = !in_fence;
-            chunks.last_mut().unwrap().push(raw.to_string());
+            if let Some(cur) = chunks.last_mut() {
+                cur.push(raw.to_string());
+            }
             continue;
         }
         if !in_fence && trimmed == "---" {
             chunks.push(Vec::new());
             continue;
         }
-        chunks.last_mut().unwrap().push(raw.to_string());
+        if let Some(cur) = chunks.last_mut() {
+            cur.push(raw.to_string());
+        }
     }
 
     let mut slides: Vec<Slide> = Vec::new();
@@ -105,7 +109,10 @@ pub fn split_slides(markdown: &str) -> Vec<Slide> {
         let mut note_lines = Vec::new();
         for l in lines {
             let trimmed = l.trim();
-            if let Some(n) = trimmed.strip_prefix("Note:").or_else(|| trimmed.strip_prefix("note:")) {
+            if let Some(n) = trimmed
+                .strip_prefix("Note:")
+                .or_else(|| trimmed.strip_prefix("note:"))
+            {
                 note_lines.push(n.trim().to_string());
             } else if let Some(inner) = trimmed
                 .strip_prefix("<!-- notes:")
@@ -265,10 +272,7 @@ pub fn render_overlay(app: &RustdianApp, cx: &mut Context<RustdianApp>) -> AnyEl
         }),
     );
 
-    let bg = Rgba {
-        a: 0.98,
-        ..t.sheet
-    };
+    let bg = Rgba { a: 0.98, ..t.sheet };
 
     div()
         .id("slide_presentation")
@@ -330,10 +334,12 @@ pub fn render_overlay(app: &RustdianApp, cx: &mut Context<RustdianApp>) -> AnyEl
                 .child(content),
         )
         .when(state.show_notes, |root| {
-            let note_text = slide
-                .notes
-                .clone()
-                .unwrap_or_else(|| crate::i18n::trs("Sin notas del orador para esta diapositiva.", "No speaker notes for this slide."));
+            let note_text = slide.notes.clone().unwrap_or_else(|| {
+                crate::i18n::trs(
+                    "Sin notas del orador para esta diapositiva.",
+                    "No speaker notes for this slide.",
+                )
+            });
             root.child(
                 div()
                     .w_full()
@@ -376,7 +382,11 @@ pub fn render_overlay(app: &RustdianApp, cx: &mut Context<RustdianApp>) -> AnyEl
                                         .text_size(px(13.0))
                                         .text_color(t.tx3)
                                         .mr(px(8.0))
-                                        .child(SharedString::from(format!("{} / {}", idx + 1, total))),
+                                        .child(SharedString::from(format!(
+                                            "{} / {}",
+                                            idx + 1,
+                                            total
+                                        ))),
                                 )
                                 .children((0..total.min(16)).map(|si| {
                                     div()
@@ -401,7 +411,14 @@ pub fn render_overlay(app: &RustdianApp, cx: &mut Context<RustdianApp>) -> AnyEl
                                         )
                                 })),
                         )
-                        .child(div().flex().items_center().gap(px(8.0)).child(prev_btn).child(next_btn)),
+                        .child(
+                            div()
+                                .flex()
+                                .items_center()
+                                .gap(px(8.0))
+                                .child(prev_btn)
+                                .child(next_btn),
+                        ),
                 ),
         )
         .into_any_element()

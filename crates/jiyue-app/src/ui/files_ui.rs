@@ -268,7 +268,10 @@ pub fn run(app: &mut RustdianApp, cmd: Command, cx: &mut Context<RustdianApp>) {
                         app.toast(ToastKind::Error, message);
                     }
                 }
-                None => app.toast(ToastKind::Info, crate::i18n::tr("La papelera está vacía", "Trash is empty")),
+                None => app.toast(
+                    ToastKind::Info,
+                    crate::i18n::tr("La papelera está vacía", "Trash is empty"),
+                ),
             }
         }
         Command::OpenTrash => modals::open_trash(app),
@@ -306,7 +309,10 @@ pub fn palette_commands() -> Vec<PaletteCommand> {
             command: files(Command::OpenTrash),
         },
         PaletteCommand {
-            label: tr("Restaurar elemento eliminado", "Restore recently deleted item"),
+            label: tr(
+                "Restaurar elemento eliminado",
+                "Restore recently deleted item",
+            ),
             icon: "arrow-up",
             shortcut: "",
             command: files(Command::RestoreTrash),
@@ -547,8 +553,14 @@ pub fn start_inline(app: &mut RustdianApp, kind: InlineKind, cx: &mut Context<Ru
     app.ext.files.menu = None;
     let theme = app.theme;
     let (placeholder, initial) = match &kind {
-        InlineKind::NewNote { .. } => (crate::i18n::tr("Nombre de la nota", "Note name"), String::new()),
-        InlineKind::NewFolder { .. } => (crate::i18n::tr("Nombre de la carpeta", "Folder name"), String::new()),
+        InlineKind::NewNote { .. } => (
+            crate::i18n::tr("Nombre de la nota", "Note name"),
+            String::new(),
+        ),
+        InlineKind::NewFolder { .. } => (
+            crate::i18n::tr("Nombre de la carpeta", "Folder name"),
+            String::new(),
+        ),
         InlineKind::Rename { path, is_dir } => {
             let name = pure::name_of(path);
             let initial = if *is_dir {

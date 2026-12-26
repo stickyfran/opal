@@ -68,7 +68,7 @@ pub enum When {
     Sidebar,
 }
 
-/// One registry row.
+// One registry row.
 
 /// Translates a `Spec` or `RESERVED` English label into Spanish when `es-ES` is active.
 pub fn localized_label(en: &'static str) -> &'static str {

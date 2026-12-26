@@ -170,7 +170,10 @@ pub fn todo_template_row(app: &RustdianApp, cx: &mut Context<RustdianApp>) -> Di
     template_picker_row(
         app,
         crate::i18n::tr("Plantilla de tareas", "Todo Template"),
-        crate::i18n::tr("Se aplica al crear una lista de tareas", "Applied when creating a new todo list"),
+        crate::i18n::tr(
+            "Se aplica al crear una lista de tareas",
+            "Applied when creating a new todo list",
+        ),
         current,
         app.settings.todo_template_open,
         |this, _| {
@@ -202,7 +205,10 @@ pub fn inbox_template_row(app: &RustdianApp, cx: &mut Context<RustdianApp>) -> D
     template_picker_row(
         app,
         crate::i18n::tr("Plantilla de capturas", "Capture Template"),
-        crate::i18n::tr("Se aplica al crear una captura rápida", "Applied when creating a new capture"),
+        crate::i18n::tr(
+            "Se aplica al crear una captura rápida",
+            "Applied when creating a new capture",
+        ),
         current,
         app.settings.inbox_template_open,
         |this, _| {

@@ -248,7 +248,7 @@ class UpdateService {
     try {
       final req = await ioClient.getUrl(uri).timeout(_networkTimeout);
       req.headers.set('Accept', 'application/vnd.github.v3+json');
-      req.headers.set('User-Agent', 'Jiyue-Mobile/$resolvedCurrent');
+      req.headers.set('User-Agent', 'Opal-Mobile/$resolvedCurrent');
 
       final resp = await req.close().timeout(_networkTimeout);
       if (resp.statusCode == 403 || resp.statusCode == 429) {
@@ -312,7 +312,7 @@ class UpdateService {
         Uri.parse('https://github.com/$owner/$repo/releases/latest');
     final req = await ioClient.getUrl(latestUri).timeout(_networkTimeout);
     req.followRedirects = false;
-    req.headers.set('User-Agent', 'Jiyue-Mobile/$currentVersion');
+    req.headers.set('User-Agent', 'Opal-Mobile/$currentVersion');
     final resp = await req.close().timeout(_networkTimeout);
 
     String? tag;
@@ -351,7 +351,7 @@ class UpdateService {
         );
         final expReq =
             await ioClient.getUrl(expandedUri).timeout(_networkTimeout);
-        expReq.headers.set('User-Agent', 'Jiyue-Mobile/$currentVersion');
+        expReq.headers.set('User-Agent', 'Opal-Mobile/$currentVersion');
         final expResp = await expReq.close().timeout(_networkTimeout);
         if (expResp.statusCode == 200) {
           final html = await expResp
@@ -372,7 +372,7 @@ class UpdateService {
       hasUpdate: hasUpdate,
       currentVersion: currentVersion,
       latestVersion: cleanLatest,
-      releaseName: 'Jiyue v$cleanLatest',
+      releaseName: 'Opal v$cleanLatest',
       releaseNotes: tr('Hay una nueva versión disponible en GitHub.', 'New version detected on GitHub releases.'),
       apkAsset: apk,
       releaseUrl: releaseUrl,
@@ -400,7 +400,7 @@ class UpdateService {
     final safeVersion =
         result.latestVersion.replaceAll(RegExp(r'[^a-zA-Z0-9._-]'), '_');
     final destFile =
-        File('${dir.path}${Platform.pathSeparator}jiyue-$safeVersion.apk');
+        File('${dir.path}${Platform.pathSeparator}opal-$safeVersion.apk');
 
     // Reuse cached APK when expected size matches
     if (destFile.existsSync() &&
@@ -427,7 +427,7 @@ class UpdateService {
     try {
       final req =
           await ioClient.getUrl(Uri.parse(asset.downloadUrl)).timeout(_networkTimeout);
-      req.headers.set('User-Agent', 'Jiyue-Mobile/${result.currentVersion}');
+      req.headers.set('User-Agent', 'Opal-Mobile/${result.currentVersion}');
       final resp = await req.close().timeout(const Duration(seconds: 30));
 
       if (resp.statusCode != 200) {

@@ -167,18 +167,13 @@ impl LiveContext {
             return None;
         }
         let dir = crate::ui::attach_ui::resolve::dir_of(note_path);
-        for candidate in [
+        [
             crate::ui::attach_ui::resolve::join_rel(dir, &decoded),
             crate::ui::attach_ui::resolve::join_rel("", &decoded),
         ]
         .into_iter()
         .flatten()
-        {
-            if self.root.join(&candidate).is_file() {
-                return Some(candidate);
-            }
-        }
-        None
+        .find(|candidate| self.root.join(candidate).is_file())
     }
 
     /// All snapshotted notes in the vault (used by Dataview queries and note embeds).
@@ -610,8 +605,8 @@ fn decode_svg(bytes: &[u8]) -> Result<(Arc<RenderImage>, (u32, u32)), String> {
     let nat_h = size.height().round().max(1.0) as u32;
     let natural = (nat_w, nat_h);
     let (tw, th) = embed::decode_size(natural, DECODE_MAX_SIDE);
-    let mut pixmap =
-        resvg::tiny_skia::Pixmap::new(tw, th).ok_or_else(|| "svg pixmap allocation failed".to_string())?;
+    let mut pixmap = resvg::tiny_skia::Pixmap::new(tw, th)
+        .ok_or_else(|| "svg pixmap allocation failed".to_string())?;
     let sx = tw as f32 / size.width().max(1.0);
     let sy = th as f32 / size.height().max(1.0);
     resvg::render(

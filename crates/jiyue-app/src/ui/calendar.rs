@@ -325,7 +325,10 @@ pub fn render_journal_panel(app: &RustdianApp, cx: &mut Context<RustdianApp>) ->
             .text_size(px(11.0))
             .font_weight(FontWeight::MEDIUM)
             .text_color(t.tx3)
-            .child(crate::i18n::tr("Notas diarias recientes", "Recent Daily Notes"))
+            .child(crate::i18n::tr(
+                "Notas diarias recientes",
+                "Recent Daily Notes",
+            ))
             .child(SharedString::from(daily_entries.len().to_string())),
     );
 
@@ -334,7 +337,10 @@ pub fn render_journal_panel(app: &RustdianApp, cx: &mut Context<RustdianApp>) ->
             &t,
             "calendar",
             crate::i18n::tr("Sin notas diarias", "No daily notes yet"),
-            crate::i18n::tr("Pulsa el botón superior para abrir la nota de hoy", "Click above to open today's daily note"),
+            crate::i18n::tr(
+                "Pulsa el botón superior para abrir la nota de hoy",
+                "Click above to open today's daily note",
+            ),
         ));
     } else {
         for (_, idx, title, _) in daily_entries.into_iter().take(30) {

@@ -46,7 +46,9 @@ pub fn display_of(stored: Option<&str>) -> SecretDisplay {
 pub fn status_label(display: &SecretDisplay) -> Option<String> {
     match display {
         SecretDisplay::Env(name) => Some(format!("From env var {name}")),
-        SecretDisplay::Command => Some(crate::i18n::tr("Desde comando", "From command").to_string()),
+        SecretDisplay::Command => {
+            Some(crate::i18n::tr("Desde comando", "From command").to_string())
+        }
         SecretDisplay::None | SecretDisplay::Literal => None,
     }
 }
@@ -65,9 +67,12 @@ pub fn note_permissions(ok: bool) -> bool {
 
 /// The hint shown under the credentials help line when the permissions could not be set.
 pub fn permission_hint() -> Option<&'static str> {
-    PERMISSION_WARNING.load(Ordering::Relaxed).then_some(
-        crate::i18n::tr("No se pudieron restringir los permisos del archivo; revísalos manualmente.", "Could not restrict file permissions; please check access manually."),
-    )
+    PERMISSION_WARNING
+        .load(Ordering::Relaxed)
+        .then_some(crate::i18n::tr(
+            "No se pudieron restringir los permisos del archivo; revísalos manualmente.",
+            "Could not restrict file permissions; please check access manually.",
+        ))
 }
 
 /// Tells the user once that `credentials.toml` could not be made owner-only.
@@ -82,9 +87,7 @@ pub fn check_permissions(app: &mut crate::RustdianApp, ok: bool) {
 
 /// The banner text of one broken file: the problem with its position.
 pub fn banner_message(issue: &ConfigIssue) -> String {
-    format!(
-        "Invalid config file, using defaults: {issue}. Fix the file to reload automatically."
-    )
+    format!("Invalid config file, using defaults: {issue}. Fix the file to reload automatically.")
 }
 
 /// The control of a secret: a read-only status row for `env:` and `cmd:` values, a masked row
@@ -95,7 +98,15 @@ pub fn secret_control(
     editable: AnyElement,
     clear: impl Fn(&MouseDownEvent, &mut Window, &mut App) + 'static,
 ) -> AnyElement {
-    let clear_button = || button(t, crate::i18n::tr("Borrar", "Clear"), ButtonKind::Secondary, None, clear);
+    let clear_button = || {
+        button(
+            t,
+            crate::i18n::tr("Borrar", "Clear"),
+            ButtonKind::Secondary,
+            None,
+            clear,
+        )
+    };
     match display {
         SecretDisplay::None => editable,
         SecretDisplay::Literal => div()
@@ -193,7 +204,13 @@ pub fn banner(app: &RustdianApp, cx: &mut Context<RustdianApp>) -> Vec<AnyElemen
                             None,
                             move |_, _, _| ext::open_with_default_app(&open_file),
                         ))
-                        .child(button(&t, crate::i18n::tr("Restablecer valores", "Reset to defaults"), ButtonKind::Danger, None, reset)),
+                        .child(button(
+                            &t,
+                            crate::i18n::tr("Restablecer valores", "Reset to defaults"),
+                            ButtonKind::Danger,
+                            None,
+                            reset,
+                        )),
                 )
                 .into_any_element(),
         );
@@ -251,7 +268,10 @@ impl RustdianApp {
                 ToastKind::Warn,
                 format!("Reset to defaults; corrupt file saved as {}", bad.display()),
             ),
-            Ok(None) => self.toast(ToastKind::Info, crate::i18n::tr("Archivo predeterminado escrito", "Default file written")),
+            Ok(None) => self.toast(
+                ToastKind::Info,
+                crate::i18n::tr("Archivo predeterminado escrito", "Default file written"),
+            ),
             Err(err) => self.toast(ToastKind::Error, format!("Reset failed: {err}")),
         }
         self.configs.poll();
@@ -280,11 +300,11 @@ mod tests {
     fn status_labels_are_read_only_text_for_env_and_cmd_only() {
         assert_eq!(
             status_label(&SecretDisplay::Env("K".into())).as_deref(),
-            Some("来自环境变量 K")
+            Some("From env var K")
         );
         assert_eq!(
             status_label(&SecretDisplay::Command).as_deref(),
-            Some("来自命令")
+            Some("From command")
         );
         assert_eq!(status_label(&SecretDisplay::Literal), None);
         assert_eq!(status_label(&SecretDisplay::None), None);
@@ -317,6 +337,6 @@ mod tests {
         let text = banner_message(&issue);
         assert!(text.contains("config.toml:3:9"), "{text}");
         assert!(text.contains("auto_name_from_heading"), "{text}");
-        assert!(text.contains("未被覆盖"));
+        assert!(text.contains("using defaults"), "{text}");
     }
 }

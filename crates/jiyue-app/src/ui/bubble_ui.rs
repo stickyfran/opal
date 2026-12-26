@@ -228,7 +228,10 @@ pub fn palette_commands() -> Vec<PaletteCommand> {
             command: AppCommand::Ext(ExtCommand::Format(InlineFormat::InlineCode)),
         },
         PaletteCommand {
-            label: tr("Formato: convertir a enlace wiki", "Format: Convert to wikilink"),
+            label: tr(
+                "Formato: convertir a enlace wiki",
+                "Format: Convert to wikilink",
+            ),
             icon: "link",
             shortcut: "",
             command: AppCommand::Ext(ExtCommand::Format(InlineFormat::Wikilink)),

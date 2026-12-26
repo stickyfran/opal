@@ -302,7 +302,9 @@ fn toast_layer(app: &RustdianApp, cx: &mut Context<RustdianApp>) -> AnyElement {
         let id = toast.id;
         let action_button = toast.action.clone().map(|action| {
             let label = match &action {
-                ToastAction::Reveal(_) => crate::i18n::tr("Mostrar en el explorador", "Reveal in file manager"),
+                ToastAction::Reveal(_) => {
+                    crate::i18n::tr("Mostrar en el explorador", "Reveal in file manager")
+                }
             };
             div()
                 .flex_none()
@@ -496,14 +498,21 @@ pub fn run(app: &mut RustdianApp, cmd: ExtCommand, cx: &mut Context<RustdianApp>
 /// Inserts a footnote into the active note's editor (`TextEditor::insert_footnote`, one undo step).
 fn insert_footnote(app: &mut RustdianApp, cx: &mut Context<RustdianApp>) {
     let Some((_, editor)) = ai_ui::active_editor(app) else {
-        app.toast(ToastKind::Warn, crate::i18n::tr("No hay nota abierta", "No open note").to_string());
+        app.toast(
+            ToastKind::Warn,
+            crate::i18n::tr("No hay nota abierta", "No open note").to_string(),
+        );
         return;
     };
     let done = editor.update(cx, |editor, cx| editor.insert_footnote(cx));
     if !done {
         app.toast(
             ToastKind::Warn,
-            crate::i18n::tr("No se puede insertar nota al pie ahora", "Cannot insert footnote here").to_string(),
+            crate::i18n::tr(
+                "No se puede insertar nota al pie ahora",
+                "Cannot insert footnote here",
+            )
+            .to_string(),
         );
     }
     cx.notify();
@@ -518,13 +527,23 @@ enum FoldAction {
 
 fn fold_command(app: &mut RustdianApp, action: FoldAction, cx: &mut Context<RustdianApp>) {
     let Some((_, editor)) = ai_ui::active_editor(app) else {
-        app.toast(ToastKind::Warn, crate::i18n::tr("No hay nota abierta", "No open note").to_string());
+        app.toast(
+            ToastKind::Warn,
+            crate::i18n::tr("No hay nota abierta", "No open note").to_string(),
+        );
         return;
     };
     editor.update(cx, |editor, cx| match action {
         FoldAction::Toggle => {
             if !editor.toggle_fold_at_cursor(cx) {
-                app.toast(ToastKind::Info, crate::i18n::tr("No hay encabezado ni lista plegable en esta línea", "Nothing foldable on this line").to_string());
+                app.toast(
+                    ToastKind::Info,
+                    crate::i18n::tr(
+                        "No hay encabezado ni lista plegable en esta línea",
+                        "Nothing foldable on this line",
+                    )
+                    .to_string(),
+                );
             }
         }
         FoldAction::All => {
@@ -544,14 +563,21 @@ fn toggle_inline_format(
     cx: &mut Context<RustdianApp>,
 ) {
     let Some((_, editor)) = ai_ui::active_editor(app) else {
-        app.toast(ToastKind::Warn, crate::i18n::tr("No hay nota abierta", "No open note").to_string());
+        app.toast(
+            ToastKind::Warn,
+            crate::i18n::tr("No hay nota abierta", "No open note").to_string(),
+        );
         return;
     };
     let done = editor.update(cx, |editor, cx| editor.toggle_inline_format(fmt, cx));
     if !done {
         app.toast(
             ToastKind::Warn,
-            crate::i18n::tr("Formato en línea no disponible en esta posición", "Inline formatting unavailable here").to_string(),
+            crate::i18n::tr(
+                "Formato en línea no disponible en esta posición",
+                "Inline formatting unavailable here",
+            )
+            .to_string(),
         );
     }
     cx.notify();

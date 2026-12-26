@@ -306,7 +306,10 @@ static CURRENT_THEME: std::sync::atomic::AtomicU8 = std::sync::atomic::AtomicU8:
 
 /// Records the active window theme globally so newly created controls stay in sync.
 pub fn set_current_theme(kind: ThemeKind) {
-    let code = ThemeKind::all().iter().position(|&k| k == kind).unwrap_or(1) as u8;
+    let code = ThemeKind::all()
+        .iter()
+        .position(|&k| k == kind)
+        .unwrap_or(1) as u8;
     CURRENT_THEME.store(code, std::sync::atomic::Ordering::Relaxed);
 }
 

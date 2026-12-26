@@ -85,7 +85,7 @@ const TODO_PRESETS: [&str; 2] = ["Todo", "Tareas"];
 /// Attachment fixed/subfolder name presets.
 const ATTACH_PRESETS: [&str; 3] = ["_resources", "Adjuntos", "assets"];
 /// Daily date format presets, cycled by clicking the format button.
-const DATE_FORMAT_PRESETS: [&str; 3] = ["YYYY-MM-DD", "YYYY-MM-DD", "YYYYMMDD"];
+const DATE_FORMAT_PRESETS: [&str; 3] = ["YYYY-MM-DD", "YYYY/MM/DD", "YYYYMMDD"];
 
 /// State of the settings dialog. Add fields freely.
 pub struct SettingsState {
@@ -172,7 +172,13 @@ pub fn install(app: &mut RustdianApp, cx: &mut Context<RustdianApp>) {
         .unwrap_or_else(|| app.vault.daily_settings());
     let initial_daily_folder = daily.folder.clone();
     let daily_input = cx.new(|cx| {
-        let mut input = crate::ui::widgets::LineInput::new(cx, crate::i18n::tr("Carpeta de notas diarias personalizada", "Custom daily notes folder"));
+        let mut input = crate::ui::widgets::LineInput::new(
+            cx,
+            crate::i18n::tr(
+                "Carpeta de notas diarias personalizada",
+                "Custom daily notes folder",
+            ),
+        );
         input.set_theme(t, cx);
         input.set_text(&initial_daily_folder, cx);
         input
@@ -205,7 +211,10 @@ pub fn install(app: &mut RustdianApp, cx: &mut Context<RustdianApp>) {
     let inbox_cfg = jiyue_core::inbox::InboxSettings::load(&app.vault.root_dir);
     let initial_inbox_folder = inbox_cfg.folder.clone();
     let inbox_input = cx.new(|cx| {
-        let mut input = crate::ui::widgets::LineInput::new(cx, crate::i18n::tr("Carpeta de capturas personalizada", "Custom inbox folder"));
+        let mut input = crate::ui::widgets::LineInput::new(
+            cx,
+            crate::i18n::tr("Carpeta de capturas personalizada", "Custom inbox folder"),
+        );
         input.set_theme(t, cx);
         input.set_text(&initial_inbox_folder, cx);
         input
@@ -245,7 +254,10 @@ pub fn install(app: &mut RustdianApp, cx: &mut Context<RustdianApp>) {
 
     let initial_todo_folder = inbox_cfg.todo_folder.clone();
     let todo_input = cx.new(|cx| {
-        let mut input = crate::ui::widgets::LineInput::new(cx, crate::i18n::tr("Carpeta de tareas personalizada", "Custom todo folder"));
+        let mut input = crate::ui::widgets::LineInput::new(
+            cx,
+            crate::i18n::tr("Carpeta de tareas personalizada", "Custom todo folder"),
+        );
         input.set_theme(t, cx);
         input.set_text(&initial_todo_folder, cx);
         input
@@ -285,7 +297,13 @@ pub fn install(app: &mut RustdianApp, cx: &mut Context<RustdianApp>) {
 
     let current_tmpl = jiyue_export::TemplateRules::load(&app.vault.root_dir).templates_folder;
     let template_input = cx.new(|cx| {
-        let mut input = crate::ui::widgets::LineInput::new(cx, crate::i18n::tr("Carpeta de plantillas personalizada", "Custom templates folder"));
+        let mut input = crate::ui::widgets::LineInput::new(
+            cx,
+            crate::i18n::tr(
+                "Carpeta de plantillas personalizada",
+                "Custom templates folder",
+            ),
+        );
         input.set_theme(t, cx);
         input.set_text(&current_tmpl, cx);
         input
@@ -325,7 +343,10 @@ pub fn install(app: &mut RustdianApp, cx: &mut Context<RustdianApp>) {
 
     let attach_name = crate::ui::attach_ui::settings::folder_name(&app.ext.attach.settings.folder);
     let attach_input = cx.new(|cx| {
-        let mut input = crate::ui::widgets::LineInput::new(cx, crate::i18n::tr("Nombre de carpeta de adjuntos", "Attachments folder name"));
+        let mut input = crate::ui::widgets::LineInput::new(
+            cx,
+            crate::i18n::tr("Nombre de carpeta de adjuntos", "Attachments folder name"),
+        );
         input.set_theme(t, cx);
         input.set_text(&attach_name, cx);
         input
@@ -1111,7 +1132,11 @@ fn appearance_section(app: &RustdianApp, cx: &mut Context<RustdianApp>) -> Div {
                 .rounded(px(999.0))
                 .bg(if selected { t.ac_soft } else { t.elevated })
                 .border_1()
-                .border_color(if selected { swatch_color } else { t.border_default })
+                .border_color(if selected {
+                    swatch_color
+                } else {
+                    t.border_default
+                })
                 .flex()
                 .items_center()
                 .gap(px(5.0))
@@ -1138,7 +1163,12 @@ fn appearance_section(app: &RustdianApp, cx: &mut Context<RustdianApp>) -> Div {
         );
     }
 
-    let theme_content = div().flex().flex_col().w_full().child(cards).child(accent_row);
+    let theme_content = div()
+        .flex()
+        .flex_col()
+        .w_full()
+        .child(cards)
+        .child(accent_row);
     let theme_block = form_block(
         &t,
         &crate::t!("settings-theme"),
@@ -2005,7 +2035,7 @@ mod tests {
             current = next_preset(&DATE_FORMAT_PRESETS, &current).to_string();
             seen.push(current.clone());
         }
-        assert_eq!(seen, vec!["YYYY年M月D日", "YYYYMMDD", "YYYY-MM-DD"]);
+        assert_eq!(seen, vec!["YYYY/MM/DD", "YYYYMMDD", "YYYY-MM-DD"]);
     }
 
     #[test]
@@ -2031,18 +2061,18 @@ mod tests {
         assert!(!state.open);
         assert_eq!(state.category, CAT_APPEARANCE);
         assert!(state.daily.is_none());
-        assert_eq!(CATEGORIES[CAT_DAILY].0, "目录与模板");
+        assert_eq!(CATEGORIES[CAT_DAILY].0, "Folders & Templates");
     }
 
     #[test]
     fn sync_and_ai_categories_follow_daily() {
-        assert_eq!(CATEGORIES[CAT_SYNC].0, "同步");
+        assert_eq!(CATEGORIES[CAT_SYNC].0, "Sync");
         assert_eq!(CATEGORIES[CAT_AI].0, "AI");
-        assert_eq!(CATEGORIES[CAT_MEMOS].0, "随手记与待办");
+        assert_eq!(CATEGORIES[CAT_MEMOS].0, "Capture & Todos");
         assert_eq!(CAT_SYNC, CAT_DAILY + 1);
         assert_eq!(CAT_AI, CAT_SYNC + 1);
         assert_eq!(CAT_MEMOS, CAT_AI + 1);
-        assert_eq!(CATEGORIES[CAT_MEMOS + 1].0, "快捷键");
+        assert_eq!(CATEGORIES[CAT_MEMOS + 1].0, "Shortcuts");
         assert_eq!(CATEGORIES.len(), 9);
     }
 }

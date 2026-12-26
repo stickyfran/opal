@@ -176,6 +176,6 @@ pub fn rebuild_index(app: &mut RustdianApp, cx: &mut Context<RustdianApp>) {
 mod tests {
     #[test]
     fn progress_label_is_used_by_the_status_bar() {
-        assert_eq!(super::super::indexer::progress_label(1, 2), "AI 索引 1/2");
+        assert_eq!(super::super::indexer::progress_label(1, 2), "AI index 1/2");
     }
 }

@@ -149,7 +149,10 @@ pub fn restore_all(app: &mut RustdianApp, cx: &mut Context<RustdianApp>) {
 pub fn discard_path(app: &mut RustdianApp, path: &str, cx: &mut Context<RustdianApp>) {
     if take_item(app, path).is_some() {
         app.journals.remove(path);
-        app.toast(ToastKind::Info, format!("Discarded unsaved content: {path}"));
+        app.toast(
+            ToastKind::Info,
+            format!("Discarded unsaved content: {path}"),
+        );
     }
     close_if_empty(app);
     cx.notify();
@@ -231,11 +234,18 @@ pub fn view(
     for item in items {
         let path = item.journal.path.clone();
         let note = match item.verdict {
-            Verdict::DiskMissing => crate::i18n::tr("El archivo ya no existe en disco", "File no longer exists on disk").to_string(),
-            Verdict::Differs { disk_changed: true } => {
-                crate::i18n::tr("El archivo fue modificado externamente; restaurar sobrescribirá esos cambios", "File was modified externally; restoring will overwrite it").to_string()
-            }
-            _ => crate::i18n::tr("Difiere del archivo en disco", "Differs from file on disk").to_string(),
+            Verdict::DiskMissing => crate::i18n::tr(
+                "El archivo ya no existe en disco",
+                "File no longer exists on disk",
+            )
+            .to_string(),
+            Verdict::Differs { disk_changed: true } => crate::i18n::tr(
+                "El archivo fue modificado externamente; restaurar sobrescribirá esos cambios",
+                "File was modified externally; restoring will overwrite it",
+            )
+            .to_string(),
+            _ => crate::i18n::tr("Difiere del archivo en disco", "Differs from file on disk")
+                .to_string(),
         };
         let (diff_me, restore_me, discard_me) = (me.clone(), me.clone(), me.clone());
         let (diff_path, restore_path_key, discard_path_key) =
@@ -293,11 +303,10 @@ pub fn view(
         .flex_col()
         .gap(px(10.0))
         .font_family(crate::ui::fonts::ui_name())
-        .child(
-            div()
-                .text_color(t.tx2)
-                .child(crate::i18n::tr("Las siguientes notas tienen cambios sin guardar.", "The following notes have unsaved changes.")),
-        )
+        .child(div().text_color(t.tx2).child(crate::i18n::tr(
+            "Las siguientes notas tienen cambios sin guardar.",
+            "The following notes have unsaved changes.",
+        )))
         .child(list);
 
     let (all_me, discard_all_me, later_me) = (me.clone(), me.clone(), me.clone());
@@ -335,7 +344,13 @@ pub fn view(
             move |_, _, cx| {
                 later_me.update(cx, |app, cx| {
                     app.ext.files.modal = None;
-                    app.toast(ToastKind::Info, crate::i18n::tr("Los cambios se conservan para el próximo inicio", "Unsaved content kept for next launch"));
+                    app.toast(
+                        ToastKind::Info,
+                        crate::i18n::tr(
+                            "Los cambios se conservan para el próximo inicio",
+                            "Unsaved content kept for next launch",
+                        ),
+                    );
                     cx.notify();
                 });
             },
@@ -343,7 +358,11 @@ pub fn view(
         .into_any_element(),
     ];
     (
-        crate::i18n::tr("Opal no se cerró correctamente la última vez", "Opal did not close cleanly last time").to_string(),
+        crate::i18n::tr(
+            "Opal no se cerró correctamente la última vez",
+            "Opal did not close cleanly last time",
+        )
+        .to_string(),
         body.into_any_element(),
         footer,
     )

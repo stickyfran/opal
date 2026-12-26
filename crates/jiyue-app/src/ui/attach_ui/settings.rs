@@ -19,7 +19,12 @@ pub const SECTION: &str = "attachments";
 /// Folder name used when the field is left empty.
 pub const DEFAULT_FOLDER: &str = "Attachments";
 /// Labels of the four folder modes, in the order of `mode_index`.
-pub const MODE_LABELS: [&str; 4] = ["Vault root", "Fixed folder", "Same folder as note", "Subfolder under note"];
+pub const MODE_LABELS: [&str; 4] = [
+    "Vault root",
+    "Fixed folder",
+    "Same folder as note",
+    "Subfolder under note",
+];
 /// Labels of the two link styles.
 pub const LINK_LABELS: [&str; 2] = ["Wiki embed", "Markdown"];
 
@@ -134,7 +139,10 @@ pub fn render_modal(app: &RustdianApp, cx: &mut Context<RustdianApp>) -> Vec<Any
         .child(form_row_with_extra(
             &t,
             crate::i18n::tr("Ubicación", "Save location"),
-            crate::i18n::tr("Dónde se guardan las imágenes pegadas o arrastradas", "Where pasted or dropped attachments are saved"),
+            crate::i18n::tr(
+                "Dónde se guardan las imágenes pegadas o arrastradas",
+                "Where pasted or dropped attachments are saved",
+            ),
             div(),
             segmented_full(&t, &MODE_LABELS, mode, pick_mode),
             false,
@@ -142,15 +150,26 @@ pub fn render_modal(app: &RustdianApp, cx: &mut Context<RustdianApp>) -> Vec<Any
         .child(form_row(
             &t,
             crate::i18n::tr("Nombre de carpeta", "Folder name"),
-            crate::i18n::tr("Ruta relativa a la bóveda o nombre de subcarpeta", "Vault-relative path or subfolder name"),
+            crate::i18n::tr(
+                "Ruta relativa a la bóveda o nombre de subcarpeta",
+                "Vault-relative path or subfolder name",
+            ),
             name_control,
             false,
         ))
         .child(form_row(
             &t,
             crate::i18n::tr("Formato de enlace", "Link format"),
-            crate::i18n::tr("Sintaxis insertada en la nota", "Markdown syntax inserted into note"),
-            segmented(&t, &[crate::i18n::tr("Enlace Wiki", "Wiki embed"), "Markdown"], link_mode, pick_link),
+            crate::i18n::tr(
+                "Sintaxis insertada en la nota",
+                "Markdown syntax inserted into note",
+            ),
+            segmented(
+                &t,
+                &[crate::i18n::tr("Enlace Wiki", "Wiki embed"), "Markdown"],
+                link_mode,
+                pick_link,
+            ),
             true,
         ));
 
@@ -245,7 +264,10 @@ mod tests {
     fn mode_and_name_mapping() {
         assert_eq!(folder_for(0, "x"), AttachFolder::VaultRoot);
         assert_eq!(folder_for(1, " 图 "), AttachFolder::Fixed("图".to_string()));
-        assert_eq!(folder_for(1, "  "), AttachFolder::Fixed("附件".to_string()));
+        assert_eq!(
+            folder_for(1, "  "),
+            AttachFolder::Fixed("Attachments".to_string())
+        );
         assert_eq!(folder_for(2, "x"), AttachFolder::SameAsNote);
         assert_eq!(
             folder_for(3, "img"),

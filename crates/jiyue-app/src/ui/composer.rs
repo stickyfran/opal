@@ -8,8 +8,7 @@ use std::fs;
 use std::path::Path;
 
 use gpui::{
-    AnyElement, Context, FontWeight, MouseButton, MouseDownEvent, SharedString, div, prelude::*,
-    px,
+    AnyElement, Context, FontWeight, MouseButton, MouseDownEvent, SharedString, div, prelude::*, px,
 };
 use jiyue_md::frontmatter;
 
@@ -126,7 +125,10 @@ pub fn open_composer(app: &mut RustdianApp, cx: &mut Context<RustdianApp>) {
     if app.active_path().is_none() {
         app.toast(
             ToastKind::Info,
-            crate::i18n::tr("Abre una nota para combinar o dividir", "Open a note to merge or split"),
+            crate::i18n::tr(
+                "Abre una nota para combinar o dividir",
+                "Open a note to merge or split",
+            ),
         );
         return;
     }
@@ -148,14 +150,23 @@ pub fn run_split(app: &mut RustdianApp, cx: &mut Context<RustdianApp>) {
     let text = app
         .editor_for(&path)
         .map(|e| e.read(cx).text())
-        .or_else(|| app.vault.notes.iter().find(|n| n.path == path).map(|n| n.content().to_string()))
+        .or_else(|| {
+            app.vault
+                .notes
+                .iter()
+                .find(|n| n.path == path)
+                .map(|n| n.content().to_string())
+        })
         .unwrap_or_default();
 
     let (preamble, sections) = split_by_heading(&text, app.composer.split_level);
     if sections.is_empty() {
         app.toast(
             ToastKind::Warn,
-            crate::i18n::tr("No se encontraron encabezados de ese nivel", "No headings of that level found"),
+            crate::i18n::tr(
+                "No se encontraron encabezados de ese nivel",
+                "No headings of that level found",
+            ),
         );
         return;
     }
@@ -198,7 +209,10 @@ pub fn run_split(app: &mut RustdianApp, cx: &mut Context<RustdianApp>) {
     app.composer.close();
     app.toast(
         ToastKind::Success,
-        format!("{created} {}", crate::i18n::tr("notas creadas", "notes created")),
+        format!(
+            "{created} {}",
+            crate::i18n::tr("notas creadas", "notes created")
+        ),
     );
     cx.notify();
 }
@@ -211,7 +225,10 @@ pub fn run_merge(app: &mut RustdianApp, cx: &mut Context<RustdianApp>) {
     if selected.is_empty() {
         app.toast(
             ToastKind::Info,
-            crate::i18n::tr("Selecciona al menos una nota para combinar", "Select at least one note to merge"),
+            crate::i18n::tr(
+                "Selecciona al menos una nota para combinar",
+                "Select at least one note to merge",
+            ),
         );
         return;
     }
@@ -219,7 +236,13 @@ pub fn run_merge(app: &mut RustdianApp, cx: &mut Context<RustdianApp>) {
     let base_text = app
         .editor_for(&active_path)
         .map(|e| e.read(cx).text())
-        .or_else(|| app.vault.notes.iter().find(|n| n.path == active_path).map(|n| n.content().to_string()))
+        .or_else(|| {
+            app.vault
+                .notes
+                .iter()
+                .find(|n| n.path == active_path)
+                .map(|n| n.content().to_string())
+        })
         .unwrap_or_default();
 
     let mut owned_extras: Vec<(String, String)> = Vec::new();
@@ -251,7 +274,11 @@ pub fn run_merge(app: &mut RustdianApp, cx: &mut Context<RustdianApp>) {
         app.composer.close();
         app.toast(
             ToastKind::Success,
-            format!("{} {}", selected.len(), crate::i18n::tr("notas combinadas", "notes merged")),
+            format!(
+                "{} {}",
+                selected.len(),
+                crate::i18n::tr("notas combinadas", "notes merged")
+            ),
         );
     }
     cx.notify();
@@ -301,15 +328,15 @@ pub fn render_overlay(app: &RustdianApp, cx: &mut Context<RustdianApp>) -> AnyEl
                     })),
                 ))
                 .child(button(
-&t,
-tr("Cerrar", "Close"),
-ButtonKind::Ghost,
-Some("x"),
-cx.listener(|this, _, _, cx| {
+                    &t,
+                    tr("Cerrar", "Close"),
+                    ButtonKind::Ghost,
+                    Some("x"),
+                    cx.listener(|this, _, _, cx| {
                         this.composer.close();
                         cx.notify();
                     }),
-)),
+                )),
         );
 
     let body: AnyElement = if st.tab == 0 {
@@ -319,30 +346,19 @@ cx.listener(|this, _, _, cx| {
             .flex()
             .flex_col()
             .gap(px(16.0))
-            .child(
-                div()
-                    .text_size(px(14.0))
-                    .text_color(t.tx2)
-                    .child(tr(
-                        "Divide la nota activa en varias notas usando encabezados de nivel seleccionado.",
-                        "Split the active note into separate notes using headings of the selected level.",
-                    )),
-            )
-            .child(
-                div()
-                    .flex()
-                    .items_center()
-                    .gap(px(10.0))
-                    .child(segmented(
-                        &t,
-                        &["H1", "H2", "H3"],
-                        st.split_level.saturating_sub(1).min(2),
-                        std::rc::Rc::new(cx.listener(|this, &idx, _, cx| {
-                            this.composer.split_level = idx + 1;
-                            cx.notify();
-                        })),
-                    )),
-            )
+            .child(div().text_size(px(14.0)).text_color(t.tx2).child(tr(
+                "Divide la nota activa en varias notas usando encabezados de nivel seleccionado.",
+                "Split the active note into separate notes using headings of the selected level.",
+            )))
+            .child(div().flex().items_center().gap(px(10.0)).child(segmented(
+                &t,
+                &["H1", "H2", "H3"],
+                st.split_level.saturating_sub(1).min(2),
+                std::rc::Rc::new(cx.listener(|this, &idx, _, cx| {
+                    this.composer.split_level = idx + 1;
+                    cx.notify();
+                })),
+            )))
             .child(
                 div()
                     .id("comp_replace_links")
@@ -351,19 +367,18 @@ cx.listener(|this, _, _, cx| {
                     .items_center()
                     .gap(px(8.0))
                     .child(icon(
-                        if st.replace_with_links { "checkbox" } else { "square" },
+                        if st.replace_with_links {
+                            "checkbox"
+                        } else {
+                            "square"
+                        },
                         16.0,
                         if st.replace_with_links { t.ac } else { t.tx3 },
                     ))
-                    .child(
-                        div()
-                            .text_size(px(13.0))
-                            .text_color(t.tx)
-                            .child(tr(
-                                "Reemplazar secciones con enlaces [[wikilink]]",
-                                "Replace sections with [[wikilink]] references",
-                            )),
-                    )
+                    .child(div().text_size(px(13.0)).text_color(t.tx).child(tr(
+                        "Reemplazar secciones con enlaces [[wikilink]]",
+                        "Replace sections with [[wikilink]] references",
+                    )))
                     .on_mouse_down(
                         MouseButton::Left,
                         cx.listener(|this, _: &MouseDownEvent, _, cx| {
@@ -373,12 +388,12 @@ cx.listener(|this, _, _, cx| {
                     ),
             )
             .child(div().flex().child(button(
-&t,
-tr("Dividir nota ahora", "Split Note Now"),
-ButtonKind::Primary,
-Some("layout-columns"),
-cx.listener(|this, _, _, cx| run_split(this, cx)),
-)))
+                &t,
+                tr("Dividir nota ahora", "Split Note Now"),
+                ButtonKind::Primary,
+                Some("layout-columns"),
+                cx.listener(|this, _, _, cx| run_split(this, cx)),
+            )))
             .into_any_element()
     } else {
         let mut list = div()
@@ -428,7 +443,12 @@ cx.listener(|this, _, _, cx| run_split(this, cx)),
                     .on_mouse_down(
                         MouseButton::Left,
                         cx.listener(move |this, _: &MouseDownEvent, _, cx| {
-                            if let Some(pos) = this.composer.selected_merge_paths.iter().position(|x| x == &p) {
+                            if let Some(pos) = this
+                                .composer
+                                .selected_merge_paths
+                                .iter()
+                                .position(|x| x == &p)
+                            {
                                 this.composer.selected_merge_paths.remove(pos);
                             } else {
                                 this.composer.selected_merge_paths.push(p.clone());
@@ -460,34 +480,34 @@ cx.listener(|this, _, _, cx| run_split(this, cx)),
                             .items_center()
                             .gap(px(8.0))
                             .child(icon(
-                                if st.trash_merged_sources { "checkbox" } else { "square" },
+                                if st.trash_merged_sources {
+                                    "checkbox"
+                                } else {
+                                    "square"
+                                },
                                 15.0,
                                 if st.trash_merged_sources { t.ac } else { t.tx3 },
                             ))
-                            .child(
-                                div()
-                                    .text_size(px(12.0))
-                                    .text_color(t.tx2)
-                                    .child(tr(
-                                        "Mover notas origen a la papelera",
-                                        "Move source notes to Trash",
-                                    )),
-                            )
+                            .child(div().text_size(px(12.0)).text_color(t.tx2).child(tr(
+                                "Mover notas origen a la papelera",
+                                "Move source notes to Trash",
+                            )))
                             .on_mouse_down(
                                 MouseButton::Left,
                                 cx.listener(|this, _: &MouseDownEvent, _, cx| {
-                                    this.composer.trash_merged_sources = !this.composer.trash_merged_sources;
+                                    this.composer.trash_merged_sources =
+                                        !this.composer.trash_merged_sources;
                                     cx.notify();
                                 }),
                             ),
                     )
                     .child(button(
-&t,
-tr("Combinar en nota activa", "Merge into Active Note"),
-ButtonKind::Primary,
-Some("check"),
-cx.listener(|this, _, _, cx| run_merge(this, cx)),
-)),
+                        &t,
+                        tr("Combinar en nota activa", "Merge into Active Note"),
+                        ButtonKind::Primary,
+                        Some("check"),
+                        cx.listener(|this, _, _, cx| run_merge(this, cx)),
+                    )),
             )
             .into_any_element()
     };

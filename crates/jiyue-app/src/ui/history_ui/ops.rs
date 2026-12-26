@@ -185,7 +185,9 @@ pub fn list_rows(store: &Store, path: &str) -> Result<Vec<Row>, String> {
 pub fn load_version(store: &Store, id: EntryId, current: &str) -> Result<Loaded, String> {
     let history = lock(store);
     let bytes = history.read(&id).map_err(|e| e.to_string())?;
-    let text = text_of(bytes).ok_or_else(|| crate::i18n::tr("Esta versión no es texto", "This version is not text").to_owned())?;
+    let text = text_of(bytes).ok_or_else(|| {
+        crate::i18n::tr("Esta versión no es texto", "This version is not text").to_owned()
+    })?;
     let diff = diff_text(current, &text);
     Ok(Loaded { text, diff })
 }
@@ -198,7 +200,9 @@ pub fn restore(store: &Store, id: EntryId, current: &str, now_ms: i64) -> Result
         .restore_bytes(&id, Some(current.as_bytes()), now_ms)
         .map_err(|e| e.to_string())?;
     let _ = history.flush();
-    text_of(bytes).ok_or_else(|| crate::i18n::tr("Esta versión no es texto", "This version is not text").to_owned())
+    text_of(bytes).ok_or_else(|| {
+        crate::i18n::tr("Esta versión no es texto", "This version is not text").to_owned()
+    })
 }
 
 /// The history of a note follows it to its new path (a rename or a move).

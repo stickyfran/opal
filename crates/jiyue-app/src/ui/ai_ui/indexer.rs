@@ -127,10 +127,15 @@ pub fn run(job: IndexJob, tx: &Sender<IndexMsg>) {
 
 fn run_inner(job: &IndexJob, tx: &Sender<IndexMsg>) -> Result<IndexStats, IndexFailure> {
     std::fs::create_dir_all(&job.dir).map_err(|e| IndexFailure::Error(e.kind().to_string()))?;
-    let emb_cfg = job
-        .entry
-        .embedding_config()
-        .ok_or_else(|| IndexFailure::Error(crate::i18n::tr("No hay modelo de embeddings configurado", "No embedding model configured").into()))?;
+    let emb_cfg = job.entry.embedding_config().ok_or_else(|| {
+        IndexFailure::Error(
+            crate::i18n::tr(
+                "No hay modelo de embeddings configurado",
+                "No embedding model configured",
+            )
+            .into(),
+        )
+    })?;
     let provider = Provider::new(emb_cfg.clone(), job.key.clone())
         .map_err(|e| IndexFailure::Error(errors::describe(&e)))?;
     let mut index = VectorIndex::open(&job.dir, &emb_cfg.model)
@@ -256,7 +261,7 @@ mod tests {
 
     #[test]
     fn progress_label_format() {
-        assert_eq!(progress_label(3, 10), "AI 索引 3/10");
+        assert_eq!(progress_label(3, 10), "AI index 3/10");
     }
 
     /// Embedding stub that returns deterministic vectors and counts the calls.

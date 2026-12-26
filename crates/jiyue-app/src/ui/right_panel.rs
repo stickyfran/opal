@@ -307,9 +307,20 @@ fn properties_section(
         return section.into_any_element();
     }
     match block {
-        Block::None => section = section.child(muted(&t, crate::i18n::tr("Sin propiedades", "No properties"))),
+        Block::None => {
+            section = section.child(muted(
+                &t,
+                crate::i18n::tr("Sin propiedades", "No properties"),
+            ))
+        }
         Block::Broken => {
-            section = section.child(muted(&t, crate::i18n::tr("No se pudo analizar el bloque de propiedades", "Could not parse frontmatter")));
+            section = section.child(muted(
+                &t,
+                crate::i18n::tr(
+                    "No se pudo analizar el bloque de propiedades",
+                    "Could not parse frontmatter",
+                ),
+            ));
             return section.into_any_element();
         }
         Block::Props(props) => {
@@ -1254,7 +1265,10 @@ fn convert_unlinked_mention(
         if jiyue_core::fsops::write_atomic(&app.vault.root_dir.join(&src_path), new_text.as_bytes())
             .is_err()
         {
-            app.toast(ToastKind::Error, crate::i18n::tr("No se pudo guardar la nota", "Failed to write note"));
+            app.toast(
+                ToastKind::Error,
+                crate::i18n::tr("No se pudo guardar la nota", "Failed to write note"),
+            );
             cx.notify();
             return;
         }

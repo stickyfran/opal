@@ -23,16 +23,30 @@ pub fn render(app: &RustdianApp, cx: &mut Context<RustdianApp>) -> AnyElement {
     let title = format!("Version History · {}", h.path);
 
     let body: AnyElement = match &h.backend {
-        Backend::Opening => text(&t, t.tx3, crate::i18n::tr("Abriendo historial…", "Opening history…")).into_any_element(),
+        Backend::Opening => text(
+            &t,
+            t.tx3,
+            crate::i18n::tr("Abriendo historial…", "Opening history…"),
+        )
+        .into_any_element(),
         Backend::Unavailable(message) => text(&t, t.st, message).into_any_element(),
-        Backend::Ready(_) if h.loading_list => {
-            text(&t, t.tx3, crate::i18n::tr("Leyendo versiones…", "Loading versions…")).into_any_element()
-        }
+        Backend::Ready(_) if h.loading_list => text(
+            &t,
+            t.tx3,
+            crate::i18n::tr("Leyendo versiones…", "Loading versions…"),
+        )
+        .into_any_element(),
         Backend::Ready(_) => match &h.list_error {
             Some(e) => text(&t, t.st, &format!("Could not load versions: {e}")).into_any_element(),
-            None if h.rows.is_empty() => {
-                text(&t, t.tx3, crate::i18n::tr("Aún no hay versiones. Guarda la nota para crear una.", "No snapshots yet. Save the note to create one.")).into_any_element()
-            }
+            None if h.rows.is_empty() => text(
+                &t,
+                t.tx3,
+                crate::i18n::tr(
+                    "Aún no hay versiones. Guarda la nota para crear una.",
+                    "No snapshots yet. Save the note to create one.",
+                ),
+            )
+            .into_any_element(),
             None => ready_body(&t, app, cx),
         },
     };
@@ -122,9 +136,15 @@ fn ready_body(t: &ActiveTheme, app: &RustdianApp, cx: &mut Context<RustdianApp>)
                 .child(if h.loading_version {
                     crate::i18n::tr("Cargando…", "Loading…")
                 } else if h.loaded.is_some() {
-                    crate::i18n::tr("Respecto a la nota actual: + se añade, − se quita", "Compared to current note: + added, − removed")
+                    crate::i18n::tr(
+                        "Respecto a la nota actual: + se añade, − se quita",
+                        "Compared to current note: + added, − removed",
+                    )
                 } else {
-                    crate::i18n::tr("Selecciona una versión a la izquierda para ver diferencias", "Select a version on the left to view diff")
+                    crate::i18n::tr(
+                        "Selecciona una versión a la izquierda para ver diferencias",
+                        "Select a version on the left to view diff",
+                    )
                 }),
         );
     if !h.note.is_empty() {
@@ -225,7 +245,10 @@ fn diff_view(t: &ActiveTheme, loaded: &Loaded) -> AnyElement {
         .font_family(crate::ui::MONO_FONT)
         .text_size(px(12.0));
     if loaded.diff.iter().all(|l| l.tag == DiffTag::Equal) {
-        lines = lines.child(div().text_color(t.tx3).child(crate::i18n::tr("Esta versión es idéntica a la nota actual.", "This version matches the current note.")));
+        lines = lines.child(div().text_color(t.tx3).child(crate::i18n::tr(
+            "Esta versión es idéntica a la nota actual.",
+            "This version matches the current note.",
+        )));
     }
     for line in loaded.diff.iter().take(DIFF_LIMIT) {
         let (mark, color) = match line.tag {

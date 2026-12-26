@@ -43,7 +43,10 @@ pub fn format_clip_markdown(payload: &ClipPayload) -> (String, String) {
     let mut md = String::from("---\n");
     md.push_str(&format!("title: \"{}\"\n", raw_title.replace('"', "\\\"")));
     if let Some(url) = payload.url.as_deref().filter(|s| !s.trim().is_empty()) {
-        md.push_str(&format!("source: \"{}\"\n", url.trim().replace('"', "\\\"")));
+        md.push_str(&format!(
+            "source: \"{}\"\n",
+            url.trim().replace('"', "\\\"")
+        ));
     }
     if let Some(tags) = &payload.tags
         && !tags.is_empty()
@@ -105,7 +108,10 @@ impl ClipperHandle {
                 }
             }
         });
-        Ok(Self { running, vault_root })
+        Ok(Self {
+            running,
+            vault_root,
+        })
     }
 
     pub fn set_vault(&self, root: PathBuf) {
@@ -195,6 +201,9 @@ mod tests {
         assert!(md.contains("source: \"https://example.com\""));
         assert!(md.contains("tags: [web, read]"));
         assert!(md.contains("Clipped body"));
-        assert_eq!(sanitize_subfolder(p.folder.as_deref()), PathBuf::from("Inbox"));
+        assert_eq!(
+            sanitize_subfolder(p.folder.as_deref()),
+            PathBuf::from("Inbox")
+        );
     }
 }

@@ -64,12 +64,42 @@ impl CanvasDoc {
 
 fn sticky_bg(color: Option<&str>, fallback: Rgba) -> Rgba {
     match color {
-        Some("1") => Rgba { r: 0.90, g: 0.35, b: 0.35, a: 0.22 },
-        Some("2") => Rgba { r: 0.95, g: 0.62, b: 0.22, a: 0.22 },
-        Some("3") => Rgba { r: 0.96, g: 0.84, b: 0.28, a: 0.22 },
-        Some("4") => Rgba { r: 0.34, g: 0.78, b: 0.45, a: 0.22 },
-        Some("5") => Rgba { r: 0.31, g: 0.70, b: 0.92, a: 0.22 },
-        Some("6") => Rgba { r: 0.68, g: 0.48, b: 0.92, a: 0.22 },
+        Some("1") => Rgba {
+            r: 0.90,
+            g: 0.35,
+            b: 0.35,
+            a: 0.22,
+        },
+        Some("2") => Rgba {
+            r: 0.95,
+            g: 0.62,
+            b: 0.22,
+            a: 0.22,
+        },
+        Some("3") => Rgba {
+            r: 0.96,
+            g: 0.84,
+            b: 0.28,
+            a: 0.22,
+        },
+        Some("4") => Rgba {
+            r: 0.34,
+            g: 0.78,
+            b: 0.45,
+            a: 0.22,
+        },
+        Some("5") => Rgba {
+            r: 0.31,
+            g: 0.70,
+            b: 0.92,
+            a: 0.22,
+        },
+        Some("6") => Rgba {
+            r: 0.68,
+            g: 0.48,
+            b: 0.92,
+            a: 0.22,
+        },
         _ => fallback,
     }
 }
@@ -275,11 +305,11 @@ pub fn render_overlay(app: &RustdianApp, cx: &mut Context<RustdianApp>) -> AnyEl
                 .items_center()
                 .gap(px(6.0))
                 .child(button(
-&t,
-tr("+ Tarjeta", "+ Card"),
-ButtonKind::Secondary,
-Some("plus"),
-cx.listener(|this, _, _, cx| {
+                    &t,
+                    tr("+ Tarjeta", "+ Card"),
+                    ButtonKind::Secondary,
+                    Some("plus"),
+                    cx.listener(|this, _, _, cx| {
                         let seq = this.canvas.next_seq;
                         this.canvas.next_seq += 1;
                         let offset = ((seq % 6) as f32) * 32.0;
@@ -297,13 +327,13 @@ cx.listener(|this, _, _, cx| {
                         });
                         cx.notify();
                     }),
-))
+                ))
                 .child(button(
-&t,
-tr("+ Nota adhesiva", "+ Sticky"),
-ButtonKind::Secondary,
-Some("sparkles"),
-cx.listener(|this, _, _, cx| {
+                    &t,
+                    tr("+ Nota adhesiva", "+ Sticky"),
+                    ButtonKind::Secondary,
+                    Some("sparkles"),
+                    cx.listener(|this, _, _, cx| {
                         let seq = this.canvas.next_seq;
                         this.canvas.next_seq += 1;
                         let color = ((seq % 6) + 1).to_string();
@@ -322,27 +352,27 @@ cx.listener(|this, _, _, cx| {
                         });
                         cx.notify();
                     }),
-))
+                ))
                 .child(button(
-&t,
-if st.connect_from.is_some() {
+                    &t,
+                    if st.connect_from.is_some() {
                         tr("Elige destino…", "Pick target…")
                     } else {
                         tr("Conectar", "Connect")
                     },
-ButtonKind::Secondary,
-Some("link"),
-cx.listener(|this, _, _, cx| {
+                    ButtonKind::Secondary,
+                    Some("link"),
+                    cx.listener(|this, _, _, cx| {
                         this.canvas.connect_from = this.canvas.selected_id.clone();
                         cx.notify();
                     }),
-))
+                ))
                 .child(button(
-&t,
-tr("Borrar", "Delete"),
-ButtonKind::Ghost,
-Some("trash"),
-cx.listener(|this, _, _, cx| {
+                    &t,
+                    tr("Borrar", "Delete"),
+                    ButtonKind::Ghost,
+                    Some("trash"),
+                    cx.listener(|this, _, _, cx| {
                         if let Some(sel) = this.canvas.selected_id.take() {
                             this.canvas.doc.nodes.retain(|n| n.id != sel);
                             this.canvas
@@ -352,53 +382,51 @@ cx.listener(|this, _, _, cx| {
                         }
                         cx.notify();
                     }),
-))
+                ))
                 .child(button(
-&t,
-"-",
-ButtonKind::Ghost,
-None,
-cx.listener(|this, _, _, cx| {
+                    &t,
+                    "-",
+                    ButtonKind::Ghost,
+                    None,
+                    cx.listener(|this, _, _, cx| {
                         this.canvas.zoom = (this.canvas.zoom - 0.15).max(0.4);
                         cx.notify();
                     }),
-))
+                ))
                 .child(button(
-&t,
-"+",
-ButtonKind::Ghost,
-None,
-cx.listener(|this, _, _, cx| {
+                    &t,
+                    "+",
+                    ButtonKind::Ghost,
+                    None,
+                    cx.listener(|this, _, _, cx| {
                         this.canvas.zoom = (this.canvas.zoom + 0.15).min(2.5);
                         cx.notify();
                     }),
-))
+                ))
                 .child(button(
-&t,
-tr("Guardar", "Save"),
-ButtonKind::Primary,
-Some("check"),
-cx.listener(|this, _, _, cx| {
+                    &t,
+                    tr("Guardar", "Save"),
+                    ButtonKind::Primary,
+                    Some("check"),
+                    cx.listener(|this, _, _, cx| {
                         match save_canvas(&this.vault.root_dir, &this.canvas) {
-                            Ok(()) => this.toast(
-                                ToastKind::Success,
-                                tr("Lienzo guardado", "Canvas saved"),
-                            ),
+                            Ok(()) => this
+                                .toast(ToastKind::Success, tr("Lienzo guardado", "Canvas saved")),
                             Err(e) => this.toast(ToastKind::Error, format!("{e}")),
                         }
                         cx.notify();
                     }),
-))
+                ))
                 .child(button(
-&t,
-tr("Cerrar", "Close"),
-ButtonKind::Ghost,
-Some("x"),
-cx.listener(|this, _, _, cx| {
+                    &t,
+                    tr("Cerrar", "Close"),
+                    ButtonKind::Ghost,
+                    Some("x"),
+                    cx.listener(|this, _, _, cx| {
                         this.canvas.close();
                         cx.notify();
                     }),
-)),
+                )),
         );
 
     div()

@@ -175,8 +175,17 @@ pub fn run(app: &mut RustdianApp, cmd: Command, cx: &mut Context<RustdianApp>) {
         Command::OpenRecent(path) => begin_candidate(app, PathBuf::from(path), Mode::Open, cx),
         Command::RemoveRecent(path) => {
             match vaults::update_store(|s| s.remove(&path)) {
-                Ok(()) => app.toast(ToastKind::Info, crate::i18n::tr("Quitada de la lista (los archivos no se eliminaron)", "Removed from list; files were not deleted")),
-                Err(err) => app.toast(ToastKind::Error, format!("Could not update recent vaults: {err}")),
+                Ok(()) => app.toast(
+                    ToastKind::Info,
+                    crate::i18n::tr(
+                        "Quitada de la lista (los archivos no se eliminaron)",
+                        "Removed from list; files were not deleted",
+                    ),
+                ),
+                Err(err) => app.toast(
+                    ToastKind::Error,
+                    format!("Could not update recent vaults: {err}"),
+                ),
             }
             cx.notify();
         }
@@ -186,7 +195,10 @@ pub fn run(app: &mut RustdianApp, cmd: Command, cx: &mut Context<RustdianApp>) {
         Command::CopyPath => {
             let text = app.vault.root_dir.display().to_string();
             cx.write_to_clipboard(ClipboardItem::new_string(text));
-            app.toast(ToastKind::Success, crate::i18n::tr("Ruta de la bóveda copiada", "Vault path copied"));
+            app.toast(
+                ToastKind::Success,
+                crate::i18n::tr("Ruta de la bóveda copiada", "Vault path copied"),
+            );
             cx.notify();
         }
         Command::Manage => {
@@ -283,7 +295,10 @@ fn submit_rename(app: &mut RustdianApp, raw: &str, cx: &mut Context<RustdianApp>
             Ok(()) => {
                 app.configs.set_vault_display(raw);
                 app.ext.vaults.rename = None;
-                app.toast(ToastKind::Success, crate::i18n::tr("Nombre de bóveda actualizado", "Vault name updated"));
+                app.toast(
+                    ToastKind::Success,
+                    crate::i18n::tr("Nombre de bóveda actualizado", "Vault name updated"),
+                );
             }
             Err(message) => set_rename_error(app, message),
         }
@@ -308,7 +323,10 @@ pub fn apply_folder_rename(app: &mut RustdianApp, cx: &mut Context<RustdianApp>)
     if !failed.is_empty() {
         app.toast(
             ToastKind::Error,
-            format!("{} notes could not be saved; folder rename cancelled", failed.len()),
+            format!(
+                "{} notes could not be saved; folder rename cancelled",
+                failed.len()
+            ),
         );
         cx.notify();
         return;
@@ -323,10 +341,16 @@ pub fn apply_folder_rename(app: &mut RustdianApp, cx: &mut Context<RustdianApp>)
     }
     let new = pending.target.display().to_string();
     if let Err(err) = vaults::update_store(|s| s.remove(&old.display().to_string())) {
-        app.toast(ToastKind::Warn, format!("Could not update recent vaults: {err}"));
+        app.toast(
+            ToastKind::Warn,
+            format!("Could not update recent vaults: {err}"),
+        );
     }
     if let Err(err) = vaults::record_opened(&new) {
-        app.toast(ToastKind::Warn, format!("Could not record recent vault: {err}"));
+        app.toast(
+            ToastKind::Warn,
+            format!("Could not record recent vault: {err}"),
+        );
     }
     vaults::request_relaunch(&new, app.theme.kind);
     if crate::ui::sync_ui::on_close_requested(app, cx) {
@@ -355,7 +379,10 @@ fn pick<V: 'static>(
         return;
     }
     if create {
-        let rx = cx.prompt_for_new_path(&platform::documents_dir(), Some(crate::i18n::tr("Nueva bóveda", "New Vault")));
+        let rx = cx.prompt_for_new_path(
+            &platform::documents_dir(),
+            Some(crate::i18n::tr("Nueva bóveda", "New Vault")),
+        );
         cx.spawn(async move |this, cx| {
             if let Ok(Ok(Some(path))) = rx.await {
                 let _ = this.update(cx, |v, cx| on_picked(v, path, cx));
@@ -367,7 +394,10 @@ fn pick<V: 'static>(
             files: false,
             directories: true,
             multiple: false,
-            prompt: Some(SharedString::from(crate::i18n::tr("Elegir bóveda", "Choose Vault"))),
+            prompt: Some(SharedString::from(crate::i18n::tr(
+                "Elegir bóveda",
+                "Choose Vault",
+            ))),
         });
         cx.spawn(async move |this, cx| {
             if let Ok(Ok(Some(paths))) = rx.await
@@ -424,7 +454,10 @@ fn begin_candidate(
 ) {
     let current = app.vault.root_dir.display().to_string();
     if vaults::same_path(&current, &path.display().to_string()) {
-        app.toast(ToastKind::Info, crate::i18n::tr("Ya es la bóveda actual", "Already the current vault"));
+        app.toast(
+            ToastKind::Info,
+            crate::i18n::tr("Ya es la bóveda actual", "Already the current vault"),
+        );
         cx.notify();
         return;
     }
@@ -446,7 +479,10 @@ fn finish_candidate(
             let current = app.vault.root_dir.display().to_string();
             match verdict(mode, &target, Some(&current), &facts) {
                 Action::Switch => switch_now(app, target, cx),
-                Action::AlreadyCurrent => app.toast(ToastKind::Info, crate::i18n::tr("Ya es la bóveda actual", "Already the current vault")),
+                Action::AlreadyCurrent => app.toast(
+                    ToastKind::Info,
+                    crate::i18n::tr("Ya es la bóveda actual", "Already the current vault"),
+                ),
                 Action::Error(message) => app.toast(ToastKind::Error, message),
                 Action::Confirm {
                     title,
@@ -476,14 +512,20 @@ pub fn switch_now(app: &mut RustdianApp, target: String, cx: &mut Context<Rustdi
         if !failed.is_empty() {
             app.toast(
                 ToastKind::Error,
-                format!("{} notes could not be saved; vault switch cancelled", failed.len()),
+                format!(
+                    "{} notes could not be saved; vault switch cancelled",
+                    failed.len()
+                ),
             );
             cx.notify();
             return;
         }
     }
     if let Err(err) = vaults::record_opened(&target) {
-        app.toast(ToastKind::Warn, format!("Could not record recent vault: {err}"));
+        app.toast(
+            ToastKind::Warn,
+            format!("Could not record recent vault: {err}"),
+        );
     }
     vaults::request_relaunch(&target, app.theme.kind);
     if crate::ui::sync_ui::on_close_requested(app, cx) {
@@ -615,7 +657,10 @@ pub fn render_library_section(app: &RustdianApp, cx: &mut Context<RustdianApp>) 
         .child(app_button_small(
             &me,
             &t,
-            crate::i18n::tr("Conectar / Importar (Git / WebDAV)…", "Connect / Import (Git / WebDAV)…"),
+            crate::i18n::tr(
+                "Conectar / Importar (Git / WebDAV)…",
+                "Connect / Import (Git / WebDAV)…",
+            ),
             ButtonKind::Primary,
             "cloud",
             |app, cx| {
@@ -843,15 +888,26 @@ pub fn open_menu(app: &mut RustdianApp, pos: (f32, f32), window: &Window) {
     }
     items.push(MenuItem::new(crate::i18n::tr("Renombrar bóveda…", "Rename Vault…")).icon("pencil"));
     acts.push(Some(Command::RenameName));
-    items.push(MenuItem::new(crate::i18n::tr("Abrir otra bóveda…", "Open Another Vault…")).icon("folder-open"));
+    items.push(
+        MenuItem::new(crate::i18n::tr("Abrir otra bóveda…", "Open Another Vault…"))
+            .icon("folder-open"),
+    );
     acts.push(Some(Command::OpenPicker));
     items.push(MenuItem::new(crate::i18n::tr("Nueva bóveda…", "New Vault…")).icon("folder-plus"));
     acts.push(Some(Command::NewPicker));
-    items.push(MenuItem::new(crate::i18n::tr("Administrar bóvedas…", "Manage Vaults…")).icon("folder"));
+    items.push(
+        MenuItem::new(crate::i18n::tr("Administrar bóvedas…", "Manage Vaults…")).icon("folder"),
+    );
     acts.push(Some(Command::Manage));
     items.push(MenuItem::separator());
     acts.push(None);
-    items.push(MenuItem::new(crate::i18n::tr("Conectar / Importar (Git / WebDAV)…", "Connect / Import (Git / WebDAV)…")).icon("cloud"));
+    items.push(
+        MenuItem::new(crate::i18n::tr(
+            "Conectar / Importar (Git / WebDAV)…",
+            "Connect / Import (Git / WebDAV)…",
+        ))
+        .icon("cloud"),
+    );
     acts.push(Some(Command::RemoteWizard));
     app.ext.vaults.menu = Some(VaultMenu {
         pos,
@@ -869,11 +925,20 @@ fn rename_modal(
 ) -> AnyElement {
     let t = app.theme;
     let (title, hint) = if dialog.folder {
-        (crate::i18n::tr("Renombrar carpeta", "Rename Folder"), crate::i18n::tr("La carpeta se renombrará y Opal la volverá a abrir.", "The folder will be renamed and reopened by Opal."))
+        (
+            crate::i18n::tr("Renombrar carpeta", "Rename Folder"),
+            crate::i18n::tr(
+                "La carpeta se renombrará y Opal la volverá a abrir.",
+                "The folder will be renamed and reopened by Opal.",
+            ),
+        )
     } else {
         (
             crate::i18n::tr("Renombrar bóveda", "Rename Vault"),
-            crate::i18n::tr("Se muestra en la barra lateral y título; no cambia el nombre de la carpeta.", "Shown in sidebar, title bar and recent list; does not rename the folder."),
+            crate::i18n::tr(
+                "Se muestra en la barra lateral y título; no cambia el nombre de la carpeta.",
+                "Shown in sidebar, title bar and recent list; does not rename the folder.",
+            ),
         )
     };
     let mut body = div()
@@ -1062,7 +1127,10 @@ pub fn missing_banner(app: &RustdianApp, cx: &mut Context<RustdianApp>) -> Optio
                     .min_w_0()
                     .text_size(px(12.5))
                     .text_color(t.tx)
-                    .child(crate::i18n::tr("Carpeta de bóveda no disponible", "Vault folder unavailable")),
+                    .child(crate::i18n::tr(
+                        "Carpeta de bóveda no disponible",
+                        "Vault folder unavailable",
+                    )),
             )
             .child(app_button(
                 &me,

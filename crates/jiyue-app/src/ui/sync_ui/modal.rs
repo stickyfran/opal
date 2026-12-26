@@ -98,7 +98,10 @@ fn status_block(t: &ActiveTheme, app: &RustdianApp) -> AnyElement {
             .child(text(
                 t,
                 t.tx2,
-                crate::i18n::tr("Sincronización desactivada. Actívala en Ajustes → Sincronización.", "Sync is disabled. Enable it in Settings → Sync."),
+                crate::i18n::tr(
+                    "Sincronización desactivada. Actívala en Ajustes → Sincronización.",
+                    "Sync is disabled. Enable it in Settings → Sync.",
+                ),
             ))
             .into_any_element();
     }
@@ -212,9 +215,12 @@ fn report_block(t: &ActiveTheme, app: &RustdianApp, cx: &mut Context<RustdianApp
                 );
             }
             if count > LIST_LIMIT {
-                list = list.child(div().text_size(px(12.0)).text_color(t.tx3).child(
-                    SharedString::from(format!("… {} more", count - LIST_LIMIT)),
-                ));
+                list = list.child(
+                    div()
+                        .text_size(px(12.0))
+                        .text_color(t.tx3)
+                        .child(SharedString::from(format!("… {} more", count - LIST_LIMIT))),
+                );
             }
             row = row.child(list);
         }
@@ -257,7 +263,11 @@ fn conflicts_block(
     );
     if items.is_empty() {
         return block
-            .child(text(t, t.tx3, crate::i18n::tr("No hay conflictos pendientes.", "No unresolved conflicts.")))
+            .child(text(
+                t,
+                t.tx3,
+                crate::i18n::tr("No hay conflictos pendientes.", "No unresolved conflicts."),
+            ))
             .into_any_element();
     }
     for (i, item) in items.iter().enumerate() {
@@ -273,8 +283,14 @@ fn conflict_row(
     cx: &mut Context<RustdianApp>,
 ) -> AnyElement {
     let kind_text = match item.kind {
-        Kind::Markers => crate::i18n::tr("Conflicto de texto: hay marcadores <<<<<<<", "Text conflict: note contains <<<<<<< markers"),
-        Kind::BothKept => crate::i18n::tr("Archivo binario: ambas versiones conservadas", "Binary file: both versions preserved"),
+        Kind::Markers => crate::i18n::tr(
+            "Conflicto de texto: hay marcadores <<<<<<<",
+            "Text conflict: note contains <<<<<<< markers",
+        ),
+        Kind::BothKept => crate::i18n::tr(
+            "Archivo binario: ambas versiones conservadas",
+            "Binary file: both versions preserved",
+        ),
     };
     let mut actions = div().flex().flex_wrap().items_center().gap(px(6.0));
     actions = actions.child(button(
@@ -355,8 +371,12 @@ fn resolve(app: &mut RustdianApp, index: usize, keep: Side, cx: &mut Context<Rus
             app.toast(
                 ToastKind::Success,
                 match keep {
-                    Side::Local => crate::i18n::tr("Versión local conservada", "Kept local version"),
-                    Side::Remote => crate::i18n::tr("Versión remota conservada", "Kept remote version"),
+                    Side::Local => {
+                        crate::i18n::tr("Versión local conservada", "Kept local version")
+                    }
+                    Side::Remote => {
+                        crate::i18n::tr("Versión remota conservada", "Kept remote version")
+                    }
                 },
             );
             crate::ui::ext::on_event(app, &ExtEvent::VaultFilesChanged(vec![item.path]), cx);
@@ -375,7 +395,13 @@ pub fn mark_resolved(app: &mut RustdianApp, index: usize, cx: &mut Context<Rustd
     match conflicts::mark_resolved(&root, &item) {
         Ok(()) => {
             remove_item(app, index);
-            app.toast(ToastKind::Success, crate::i18n::tr("Conflicto marcado como resuelto", "Conflict marked resolved"));
+            app.toast(
+                ToastKind::Success,
+                crate::i18n::tr(
+                    "Conflicto marcado como resuelto",
+                    "Conflict marked resolved",
+                ),
+            );
         }
         Err(e) => app.toast(ToastKind::Error, format!("Failed to mark resolved: {e}")),
     }
@@ -388,7 +414,10 @@ fn remove_item(app: &mut RustdianApp, index: usize) {
     }
     let root = app.vault.root_dir.clone();
     if let Err(e) = conflicts::save(&root, &app.ext.sync.conflicts) {
-        app.toast(ToastKind::Error, format!("Could not save conflicts list: {e}"));
+        app.toast(
+            ToastKind::Error,
+            format!("Could not save conflicts list: {e}"),
+        );
     }
 }
 
@@ -402,7 +431,13 @@ fn open_for_merge(app: &mut RustdianApp, index: usize, cx: &mut Context<Rustdian
             close_modal(app);
             app.open_note_by_index(idx);
         }
-        None => app.toast(ToastKind::Info, crate::i18n::tr("La nota no está en la bóveda actual", "Note not in current vault")),
+        None => app.toast(
+            ToastKind::Info,
+            crate::i18n::tr(
+                "La nota no está en la bóveda actual",
+                "Note not in current vault",
+            ),
+        ),
     }
     cx.notify();
 }
@@ -418,7 +453,10 @@ pub fn render_confirm(
         Confirm::Reset => confirm_dialog(
             &t,
             crate::i18n::tr("Restablecer estado de sincronización", "Reset sync state"),
-            crate::i18n::tr("Elimina los metadatos de .jiyue/sync/. Tus notas no se modifican.", "Deletes .jiyue/sync/ metadata. Your notes are untouched."),
+            crate::i18n::tr(
+                "Elimina los metadatos de .jiyue/sync/. Tus notas no se modifican.",
+                "Deletes .jiyue/sync/ metadata. Your notes are untouched.",
+            ),
             crate::i18n::tr("Restablecer", "Reset"),
             true,
             cx.listener(|this, _, _, cx| {
@@ -433,7 +471,10 @@ pub fn render_confirm(
         Confirm::Resolve(index) => confirm_dialog(
             &t,
             crate::i18n::tr("Marcar como resuelto", "Mark as resolved"),
-            crate::i18n::tr("La copia en conflicto se moverá a .trash/sync/.", "Conflict copy will be moved to .trash/sync/."),
+            crate::i18n::tr(
+                "La copia en conflicto se moverá a .trash/sync/.",
+                "Conflict copy will be moved to .trash/sync/.",
+            ),
             crate::i18n::tr("Marcar resuelto", "Mark resolved"),
             false,
             cx.listener(move |this, _, _, cx| {

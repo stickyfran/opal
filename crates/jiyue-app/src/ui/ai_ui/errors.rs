@@ -10,10 +10,18 @@ const MAX_DETAIL_CHARS: usize = 120;
 /// One-line Chinese description of a provider error, shown inline and in toasts.
 pub fn describe(err: &AiError) -> String {
     match err {
-        AiError::Unauthorized => crate::i18n::tr("No autorizado: revisa la clave API en Ajustes", "Unauthorized: check your API key in Settings").to_string(),
+        AiError::Unauthorized => crate::i18n::tr(
+            "No autorizado: revisa la clave API en Ajustes",
+            "Unauthorized: check your API key in Settings",
+        )
+        .to_string(),
         AiError::RateLimited { retry_after } => match retry_after {
             Some(d) => format!("Rate limited: retry in ~{}s", d.as_secs().max(1)),
-            None => crate::i18n::tr("Límite de peticiones alcanzado; reintenta luego", "Rate limited; retry later").to_string(),
+            None => crate::i18n::tr(
+                "Límite de peticiones alcanzado; reintenta luego",
+                "Rate limited; retry later",
+            )
+            .to_string(),
         },
         AiError::Network(m) => format!("Network error: could not connect ({})", detail(m)),
         AiError::Server(code, m) => format!("Server error ({code}): {}", detail(m)),
@@ -57,14 +65,22 @@ pub struct ProviderForm {
 pub fn validate_provider(id: &str, form: &ProviderForm) -> Result<ProviderEntry, String> {
     let name = form.name.trim();
     if name.is_empty() {
-        return Err(crate::i18n::tr("Introduce un nombre para el proveedor", "Enter a provider name").into());
+        return Err(crate::i18n::tr(
+            "Introduce un nombre para el proveedor",
+            "Enter a provider name",
+        )
+        .into());
     }
     if name.chars().count() > 40 {
         return Err(crate::i18n::tr("Máximo 40 caracteres", "Provider name max 40 chars").into());
     }
     let raw = form.base_url.trim();
     if !(raw.starts_with("https://") || raw.starts_with("http://")) {
-        return Err(crate::i18n::tr("La URL debe empezar con https:// o http://", "URL must start with https:// or http://").into());
+        return Err(crate::i18n::tr(
+            "La URL debe empezar con https:// o http://",
+            "URL must start with https:// or http://",
+        )
+        .into());
     }
     let base = raw.trim_end_matches('/');
     if base.len() <= "https://".len() {
@@ -72,7 +88,9 @@ pub fn validate_provider(id: &str, form: &ProviderForm) -> Result<ProviderEntry,
     }
     let chat = form.chat_model.trim();
     if chat.is_empty() {
-        return Err(crate::i18n::tr("Introduce el modelo de chat", "Enter a chat model name").into());
+        return Err(
+            crate::i18n::tr("Introduce el modelo de chat", "Enter a chat model name").into(),
+        );
     }
     let embedding = form.embedding_model.trim();
     let entry = ProviderEntry {
@@ -146,15 +164,15 @@ mod tests {
 
     #[test]
     fn errors_map_to_chinese_categories() {
-        assert!(describe(&AiError::Unauthorized).starts_with("未授权"));
-        assert!(describe(&AiError::RateLimited { retry_after: None }).starts_with("被限流"),);
+        assert!(describe(&AiError::Unauthorized).starts_with("Unauthorized"));
+        assert!(describe(&AiError::RateLimited { retry_after: None }).starts_with("Rate limited"),);
         let with_delay = describe(&AiError::RateLimited {
             retry_after: Some(Duration::from_secs(7)),
         });
-        assert!(with_delay.contains("7 秒"), "{with_delay}");
-        assert!(describe(&AiError::Network("timeout".into())).starts_with("网络错误"));
-        assert!(describe(&AiError::Server(500, "boom".into())).starts_with("服务器错误（500）"));
-        assert_eq!(describe(&AiError::Cancelled), "已停止");
+        assert!(with_delay.contains("7s"), "{with_delay}");
+        assert!(describe(&AiError::Network("timeout".into())).starts_with("Network error"));
+        assert!(describe(&AiError::Server(500, "boom".into())).starts_with("Server error (500)"));
+        assert_eq!(describe(&AiError::Cancelled), "Stopped");
     }
 
     #[test]
@@ -163,7 +181,7 @@ mod tests {
         let msg = describe(&AiError::BadRequest(long));
         assert!(msg.chars().count() < 200);
         assert!(msg.ends_with('…'));
-        assert_eq!(describe(&AiError::Other("  ".into())), "未知原因");
+        assert_eq!(describe(&AiError::Other("  ".into())), "Unknown error");
     }
 
     #[test]
@@ -186,18 +204,21 @@ mod tests {
     fn invalid_forms_name_the_problem() {
         let mut f = form();
         f.name = "  ".into();
-        assert_eq!(validate_provider("p1", &f), Err("请填写服务名称".into()));
+        assert_eq!(
+            validate_provider("p1", &f),
+            Err("Enter a provider name".into())
+        );
         let mut f = form();
         f.base_url = "ftp://x".into();
         assert!(validate_provider("p1", &f).is_err());
         let mut f = form();
         f.base_url = "https://".into();
-        assert_eq!(validate_provider("p1", &f), Err("服务地址不完整".into()));
+        assert_eq!(validate_provider("p1", &f), Err("Incomplete URL".into()));
         let mut f = form();
         f.chat_model = "".into();
         assert_eq!(
             validate_provider("p1", &f),
-            Err("请填写对话模型名称".into())
+            Err("Enter a chat model name".into())
         );
         let mut f = form();
         f.name = "名".repeat(41);

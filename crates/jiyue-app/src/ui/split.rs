@@ -150,7 +150,10 @@ pub fn step_focus(app: &mut RustdianApp, forward: bool) {
 /// already split nothing changes and a toast says so (close the split first).
 pub fn split(app: &mut RustdianApp, dir: SplitDir) {
     if app.layout.split.is_some() {
-        app.toast(crate::ui::ext::ToastKind::Info, crate::i18n::tr("Ya está en vista dividida", "Already split"));
+        app.toast(
+            crate::ui::ext::ToastKind::Info,
+            crate::i18n::tr("Ya está en vista dividida", "Already split"),
+        );
         return;
     }
     if app.vault.open_tabs.is_empty() {

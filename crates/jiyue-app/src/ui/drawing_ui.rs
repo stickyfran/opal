@@ -79,8 +79,12 @@ pub fn to_svg(doc: &DrawingDoc) -> String {
                 s.push('\n');
             }
             DrawTool::Line => {
-                let (x1, y1) = stroke.points[0];
-                let (x2, y2) = *stroke.points.last().unwrap();
+                let Some(&(x1, y1)) = stroke.points.first() else {
+                    continue;
+                };
+                let Some(&(x2, y2)) = stroke.points.last() else {
+                    continue;
+                };
                 s.push_str(&format!(
                     r#"  <line x1="{x1:.1}" y1="{y1:.1}" x2="{x2:.1}" y2="{y2:.1}" stroke="{}" stroke-width="{:.1}" stroke-linecap="round"/>"#,
                     stroke.color, stroke.width
@@ -88,8 +92,12 @@ pub fn to_svg(doc: &DrawingDoc) -> String {
                 s.push('\n');
             }
             DrawTool::Rect => {
-                let (x1, y1) = stroke.points[0];
-                let (x2, y2) = *stroke.points.last().unwrap();
+                let Some(&(x1, y1)) = stroke.points.first() else {
+                    continue;
+                };
+                let Some(&(x2, y2)) = stroke.points.last() else {
+                    continue;
+                };
                 let x = x1.min(x2);
                 let y = y1.min(y2);
                 let w = (x2 - x1).abs();
@@ -119,7 +127,12 @@ fn hex_to_rgba(hex: &str) -> Rgba {
             a: 1.0,
         };
     }
-    Rgba { r: 0.9, g: 0.9, b: 0.9, a: 1.0 }
+    Rgba {
+        r: 0.9,
+        g: 0.9,
+        b: 0.9,
+        a: 1.0,
+    }
 }
 
 const PALETTE: [&str; 6] = [
@@ -213,8 +226,12 @@ pub fn render_overlay(app: &RustdianApp, cx: &mut Context<RustdianApp>) -> AnyEl
                         }
                     }
                     DrawTool::Line => {
-                        let (x1, y1) = s.points[0];
-                        let (x2, y2) = *s.points.last().unwrap();
+                        let Some(&(x1, y1)) = s.points.first() else {
+                            continue;
+                        };
+                        let Some(&(x2, y2)) = s.points.last() else {
+                            continue;
+                        };
                         let mut b = PathBuilder::stroke(px(s.width));
                         b.move_to(point(px(ox + x1), px(oy + y1)));
                         b.line_to(point(px(ox + x2), px(oy + y2)));
@@ -223,8 +240,12 @@ pub fn render_overlay(app: &RustdianApp, cx: &mut Context<RustdianApp>) -> AnyEl
                         }
                     }
                     DrawTool::Rect => {
-                        let (x1, y1) = s.points[0];
-                        let (x2, y2) = *s.points.last().unwrap();
+                        let Some(&(x1, y1)) = s.points.first() else {
+                            continue;
+                        };
+                        let Some(&(x2, y2)) = s.points.last() else {
+                            continue;
+                        };
                         let mut b = PathBuilder::stroke(px(s.width));
                         b.move_to(point(px(ox + x1), px(oy + y1)));
                         b.line_to(point(px(ox + x2), px(oy + y1)));
@@ -299,7 +320,12 @@ pub fn render_overlay(app: &RustdianApp, cx: &mut Context<RustdianApp>) -> AnyEl
                         .child(icon("pencil", 17.0, t.ac))
                         .child(segmented(
                             &t,
-                            &[tr("Lápiz", "Pen"), tr("Línea", "Line"), tr("Rect", "Rect"), tr("Borrador", "Eraser")],
+                            &[
+                                tr("Lápiz", "Pen"),
+                                tr("Línea", "Line"),
+                                tr("Rect", "Rect"),
+                                tr("Borrador", "Eraser"),
+                            ],
                             tool_idx,
                             std::rc::Rc::new(cx.listener(|this, &idx, _, cx| {
                                 this.drawing.tool = match idx {
@@ -319,36 +345,39 @@ pub fn render_overlay(app: &RustdianApp, cx: &mut Context<RustdianApp>) -> AnyEl
                         .items_center()
                         .gap(px(6.0))
                         .child(button(
-&t,
-tr("Deshacer", "Undo"),
-ButtonKind::Secondary,
-None,
-cx.listener(|this, _, _, cx| {
+                            &t,
+                            tr("Deshacer", "Undo"),
+                            ButtonKind::Secondary,
+                            None,
+                            cx.listener(|this, _, _, cx| {
                                 this.drawing.doc.strokes.pop();
                                 cx.notify();
                             }),
-))
+                        ))
                         .child(button(
-&t,
-tr("Limpiar", "Clear"),
-ButtonKind::Ghost,
-Some("trash"),
-cx.listener(|this, _, _, cx| {
+                            &t,
+                            tr("Limpiar", "Clear"),
+                            ButtonKind::Ghost,
+                            Some("trash"),
+                            cx.listener(|this, _, _, cx| {
                                 this.drawing.doc.strokes.clear();
                                 cx.notify();
                             }),
-))
+                        ))
                         .child(button(
-&t,
-tr("Guardar SVG", "Save SVG"),
-ButtonKind::Primary,
-Some("check"),
-cx.listener(|this, _, _, cx| {
+                            &t,
+                            tr("Guardar SVG", "Save SVG"),
+                            ButtonKind::Primary,
+                            Some("check"),
+                            cx.listener(|this, _, _, cx| {
                                 match save_drawing(&this.vault.root_dir, &this.drawing.doc) {
                                     Ok(svg_name) => {
                                         this.toast(
                                             ToastKind::Success,
-                                            format!("{}: Attachments/{svg_name}", tr("Dibujo guardado", "Drawing saved")),
+                                            format!(
+                                                "{}: Attachments/{svg_name}",
+                                                tr("Dibujo guardado", "Drawing saved")
+                                            ),
                                         );
                                         this.drawing.close();
                                     }
@@ -356,17 +385,17 @@ cx.listener(|this, _, _, cx| {
                                 }
                                 cx.notify();
                             }),
-))
+                        ))
                         .child(button(
-&t,
-tr("Cerrar", "Close"),
-ButtonKind::Ghost,
-Some("x"),
-cx.listener(|this, _, _, cx| {
+                            &t,
+                            tr("Cerrar", "Close"),
+                            ButtonKind::Ghost,
+                            Some("x"),
+                            cx.listener(|this, _, _, cx| {
                                 this.drawing.close();
                                 cx.notify();
                             }),
-)),
+                        )),
                 ),
         )
         .child(
@@ -385,7 +414,9 @@ cx.listener(|this, _, _, cx| {
                         let y = f32::from(ev.position.y) - 52.0;
                         if this.drawing.tool == DrawTool::Eraser {
                             this.drawing.doc.strokes.retain(|s| {
-                                !s.points.iter().any(|(px_, py_)| (px_ - x).hypot(py_ - y) < 20.0)
+                                !s.points
+                                    .iter()
+                                    .any(|(px_, py_)| (px_ - x).hypot(py_ - y) < 20.0)
                             });
                         } else {
                             this.drawing.active_stroke = Some(DrawStroke {

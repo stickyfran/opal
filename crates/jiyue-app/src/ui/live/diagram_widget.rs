@@ -105,7 +105,12 @@ pub(super) fn mermaid_widget(window: &Window, ctx: &LineCtx, block: &str) -> (f3
     let dark = matches!(t.mode, ThemeMode::Dark);
     let source = diagram::source_of(block);
     if source.trim().is_empty() {
-        return notice(window, ctx, crate::i18n::tr("Diagrama vacío", "Empty diagram"), &[]);
+        return notice(
+            window,
+            ctx,
+            crate::i18n::tr("Diagrama vacío", "Empty diagram"),
+            &[],
+        );
     }
     if let diagram::Support::Unsupported(label) = diagram::support(&source, dark) {
         let title = format!("{label}: preview not yet supported; click to edit source");
@@ -115,7 +120,10 @@ pub(super) fn mermaid_widget(window: &Window, ctx: &LineCtx, block: &str) -> (f3
         return notice(
             window,
             ctx,
-            crate::i18n::tr("No se pudo mostrar el diagrama", "Could not display diagram"),
+            crate::i18n::tr(
+                "No se pudo mostrar el diagrama",
+                "Could not display diagram",
+            ),
             &diagram::first_lines(&source, 3, 80),
         );
     };

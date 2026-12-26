@@ -96,7 +96,12 @@ pub fn commands() -> Vec<PaletteCommand> {
             "Ctrl N",
             AppCommand::NewNote,
         ),
-        cmd(tr("Guardar nota", "Save Note"), "check", "", AppCommand::SaveNote),
+        cmd(
+            tr("Guardar nota", "Save Note"),
+            "check",
+            "",
+            AppCommand::SaveNote,
+        ),
         cmd(
             tr("Nota diaria de hoy", "Today's Daily Note"),
             "calendar-event",
@@ -127,10 +132,25 @@ pub fn commands() -> Vec<PaletteCommand> {
             "Ctrl \\",
             AppCommand::SplitRight,
         ),
-        cmd(tr("Dividir abajo", "Split Down"), "arrow-down", "", AppCommand::SplitDown),
-        cmd(tr("Cerrar división", "Close Split"), "x", "", AppCommand::CloseSplit),
+        cmd(
+            tr("Dividir abajo", "Split Down"),
+            "arrow-down",
+            "",
+            AppCommand::SplitDown,
+        ),
+        cmd(
+            tr("Cerrar división", "Close Split"),
+            "x",
+            "",
+            AppCommand::CloseSplit,
+        ),
         cmd(tr("Atrás", "Back"), "chevron-left", "", AppCommand::NavBack),
-        cmd(tr("Adelante", "Forward"), "chevron-right", "", AppCommand::NavForward),
+        cmd(
+            tr("Adelante", "Forward"),
+            "chevron-right",
+            "",
+            AppCommand::NavForward,
+        ),
         cmd(
             tr("Alternar barra lateral", "Toggle Sidebar"),
             "folder",
@@ -167,7 +187,12 @@ pub fn commands() -> Vec<PaletteCommand> {
             "Ctrl Alt ]",
             AppCommand::Ext(crate::ui::ext::ExtCommand::UnfoldAll),
         ),
-        cmd(tr("Abrir ajustes", "Open Settings"), "settings", "Ctrl ,", AppCommand::OpenSettings),
+        cmd(
+            tr("Abrir ajustes", "Open Settings"),
+            "settings",
+            "Ctrl ,",
+            AppCommand::OpenSettings,
+        ),
         cmd(
             tr("Cambiar modo de vista", "Cycle View Mode"),
             "eye",
@@ -199,7 +224,10 @@ pub fn commands() -> Vec<PaletteCommand> {
             AppCommand::RandomNote,
         ),
         cmd(
-            tr("Iniciar presentación de diapositivas", "Start Slide Presentation"),
+            tr(
+                "Iniciar presentación de diapositivas",
+                "Start Slide Presentation",
+            ),
             "eye",
             "",
             AppCommand::StartPresentation,
@@ -228,10 +256,30 @@ pub fn commands() -> Vec<PaletteCommand> {
             "",
             AppCommand::OpenStyleOnboarding,
         ),
-        cmd(tr("Cambiar tema", "Cycle Theme"), "palette", "Ctrl T", AppCommand::CycleTheme),
-        cmd(tr("Aumentar tamaño de fuente", "Zoom In"), "text-size", "Ctrl =", AppCommand::ZoomIn),
-        cmd(tr("Reducir tamaño de fuente", "Zoom Out"), "text-size", "Ctrl -", AppCommand::ZoomOut),
-        cmd(tr("Restablecer tamaño de fuente", "Reset Zoom"), "text-size", "Ctrl 0", AppCommand::ZoomReset),
+        cmd(
+            tr("Cambiar tema", "Cycle Theme"),
+            "palette",
+            "Ctrl T",
+            AppCommand::CycleTheme,
+        ),
+        cmd(
+            tr("Aumentar tamaño de fuente", "Zoom In"),
+            "text-size",
+            "Ctrl =",
+            AppCommand::ZoomIn,
+        ),
+        cmd(
+            tr("Reducir tamaño de fuente", "Zoom Out"),
+            "text-size",
+            "Ctrl -",
+            AppCommand::ZoomOut,
+        ),
+        cmd(
+            tr("Restablecer tamaño de fuente", "Reset Zoom"),
+            "text-size",
+            "Ctrl 0",
+            AppCommand::ZoomReset,
+        ),
         cmd(
             tr("Tema: Papel", "Theme: Paper"),
             "palette",
@@ -262,32 +310,171 @@ pub fn commands() -> Vec<PaletteCommand> {
             "",
             AppCommand::SetTheme(ThemeKind::Fog),
         ),
-        cmd(tr("Vista Kanban", "Kanban Board View"), "layout-columns", "", AppCommand::OpenKanban),
-        cmd(tr("Repasar tarjetas (SM-2)", "Flashcard Review (SM-2)"), "sparkles", "", AppCommand::OpenFlashcards),
-        cmd(tr("Estadísticas de la bóveda", "Vault Insights"), "affiliate", "", AppCommand::OpenVaultInsights),
-        cmd(tr("Linter Markdown", "Markdown Linter"), "check", "", AppCommand::OpenLinter),
-        cmd(tr("Compositor de notas (dividir/combinar)", "Note Composer (Split/Merge)"), "file-plus", "", AppCommand::OpenComposer),
-        cmd(tr("Papelera de reciclaje", "Open Trash"), "trash", "", AppCommand::OpenTrash),
-        cmd(tr("Mover nota a la papelera", "Move Active Note to Trash"), "trash", "", AppCommand::MoveActiveToTrash),
-        cmd(tr("Espacios de trabajo", "Workspaces"), "layout-columns", "", AppCommand::OpenWorkspaces),
-        cmd(tr("Reabrir pestaña cerrada", "Reopen Closed Tab"), "refresh", "Ctrl Shift T", AppCommand::ReopenClosedTab),
-        cmd(tr("Lienzo infinito (.canvas)", "Infinite Canvas (.canvas)"), "layout-columns", "", AppCommand::OpenCanvas),
-        cmd(tr("Editor de dibujo (.drawing / SVG)", "Drawing Editor (.drawing / SVG)"), "pencil", "", AppCommand::OpenDrawing),
-        cmd(tr("Importadores y exportar ZIP", "Importers & ZIP Export"), "download", "", AppCommand::OpenImporters),
-        cmd(tr("Alternar Web Clipper (127.0.0.1:27123)", "Toggle Web Clipper (127.0.0.1:27123)"), "globe", "", AppCommand::ToggleWebClipper),
-        cmd(tr("Alternar Modo Vim", "Toggle Vim Mode"), "keyboard", "", AppCommand::ToggleVimMode),
-        cmd(tr("Cambiar color de acento", "Cycle Accent Color"), "palette", "", AppCommand::CycleAccentColor),
-        cmd("Tema: Catppuccin Mocha", "palette", "", AppCommand::SetTheme(ThemeKind::CatppuccinMocha)),
-        cmd("Tema: Nord", "palette", "", AppCommand::SetTheme(ThemeKind::Nord)),
-        cmd("Tema: Dracula", "palette", "", AppCommand::SetTheme(ThemeKind::Dracula)),
-        cmd("Tema: Gruvbox Dark", "palette", "", AppCommand::SetTheme(ThemeKind::GruvboxDark)),
-        cmd("Tema: Tokyo Night", "palette", "", AppCommand::SetTheme(ThemeKind::TokyoNight)),
-        cmd("Tema: Solarized Dark", "palette", "", AppCommand::SetTheme(ThemeKind::SolarizedDark)),
-        cmd("Tema: One Dark", "palette", "", AppCommand::SetTheme(ThemeKind::OneDark)),
-        cmd("Tema: GitHub Dark", "palette", "", AppCommand::SetTheme(ThemeKind::GitHubDark)),
-        cmd("Tema: Catppuccin Latte", "palette", "", AppCommand::SetTheme(ThemeKind::CatppuccinLatte)),
-        cmd("Tema: Solarized Light", "palette", "", AppCommand::SetTheme(ThemeKind::SolarizedLight)),
-        cmd("Tema: GitHub Light", "palette", "", AppCommand::SetTheme(ThemeKind::GitHubLight)),
+        cmd(
+            tr("Vista Kanban", "Kanban Board View"),
+            "layout-columns",
+            "",
+            AppCommand::OpenKanban,
+        ),
+        cmd(
+            tr("Repasar tarjetas (SM-2)", "Flashcard Review (SM-2)"),
+            "sparkles",
+            "",
+            AppCommand::OpenFlashcards,
+        ),
+        cmd(
+            tr("Estadísticas de la bóveda", "Vault Insights"),
+            "affiliate",
+            "",
+            AppCommand::OpenVaultInsights,
+        ),
+        cmd(
+            tr("Linter Markdown", "Markdown Linter"),
+            "check",
+            "",
+            AppCommand::OpenLinter,
+        ),
+        cmd(
+            tr(
+                "Compositor de notas (dividir/combinar)",
+                "Note Composer (Split/Merge)",
+            ),
+            "file-plus",
+            "",
+            AppCommand::OpenComposer,
+        ),
+        cmd(
+            tr("Papelera de reciclaje", "Open Trash"),
+            "trash",
+            "",
+            AppCommand::OpenTrash,
+        ),
+        cmd(
+            tr("Mover nota a la papelera", "Move Active Note to Trash"),
+            "trash",
+            "",
+            AppCommand::MoveActiveToTrash,
+        ),
+        cmd(
+            tr("Espacios de trabajo", "Workspaces"),
+            "layout-columns",
+            "",
+            AppCommand::OpenWorkspaces,
+        ),
+        cmd(
+            tr("Reabrir pestaña cerrada", "Reopen Closed Tab"),
+            "refresh",
+            "Ctrl Shift T",
+            AppCommand::ReopenClosedTab,
+        ),
+        cmd(
+            tr("Lienzo infinito (.canvas)", "Infinite Canvas (.canvas)"),
+            "layout-columns",
+            "",
+            AppCommand::OpenCanvas,
+        ),
+        cmd(
+            tr(
+                "Editor de dibujo (.drawing / SVG)",
+                "Drawing Editor (.drawing / SVG)",
+            ),
+            "pencil",
+            "",
+            AppCommand::OpenDrawing,
+        ),
+        cmd(
+            tr("Importadores y exportar ZIP", "Importers & ZIP Export"),
+            "download",
+            "",
+            AppCommand::OpenImporters,
+        ),
+        cmd(
+            tr(
+                "Alternar Web Clipper (127.0.0.1:27123)",
+                "Toggle Web Clipper (127.0.0.1:27123)",
+            ),
+            "globe",
+            "",
+            AppCommand::ToggleWebClipper,
+        ),
+        cmd(
+            tr("Alternar Modo Vim", "Toggle Vim Mode"),
+            "keyboard",
+            "",
+            AppCommand::ToggleVimMode,
+        ),
+        cmd(
+            tr("Cambiar color de acento", "Cycle Accent Color"),
+            "palette",
+            "",
+            AppCommand::CycleAccentColor,
+        ),
+        cmd(
+            "Tema: Catppuccin Mocha",
+            "palette",
+            "",
+            AppCommand::SetTheme(ThemeKind::CatppuccinMocha),
+        ),
+        cmd(
+            "Tema: Nord",
+            "palette",
+            "",
+            AppCommand::SetTheme(ThemeKind::Nord),
+        ),
+        cmd(
+            "Tema: Dracula",
+            "palette",
+            "",
+            AppCommand::SetTheme(ThemeKind::Dracula),
+        ),
+        cmd(
+            "Tema: Gruvbox Dark",
+            "palette",
+            "",
+            AppCommand::SetTheme(ThemeKind::GruvboxDark),
+        ),
+        cmd(
+            "Tema: Tokyo Night",
+            "palette",
+            "",
+            AppCommand::SetTheme(ThemeKind::TokyoNight),
+        ),
+        cmd(
+            "Tema: Solarized Dark",
+            "palette",
+            "",
+            AppCommand::SetTheme(ThemeKind::SolarizedDark),
+        ),
+        cmd(
+            "Tema: One Dark",
+            "palette",
+            "",
+            AppCommand::SetTheme(ThemeKind::OneDark),
+        ),
+        cmd(
+            "Tema: GitHub Dark",
+            "palette",
+            "",
+            AppCommand::SetTheme(ThemeKind::GitHubDark),
+        ),
+        cmd(
+            "Tema: Catppuccin Latte",
+            "palette",
+            "",
+            AppCommand::SetTheme(ThemeKind::CatppuccinLatte),
+        ),
+        cmd(
+            "Tema: Solarized Light",
+            "palette",
+            "",
+            AppCommand::SetTheme(ThemeKind::SolarizedLight),
+        ),
+        cmd(
+            "Tema: GitHub Light",
+            "palette",
+            "",
+            AppCommand::SetTheme(ThemeKind::GitHubLight),
+        ),
     ];
     // Rows contributed by feature modules come after the built-in ones. `删除当前笔记` lives only
     // in the files module (confirm dialog + trash); it is the single danger row.
@@ -1016,14 +1203,14 @@ mod tests {
         let cmds = commands();
         let labels = labels_of(&cmds);
         // Other modules add rows (files, sync), so keep only the danger row of this label.
-        let danger: Vec<usize> = command_rows_for(&labels, "删除当前笔记", false)
+        let danger: Vec<usize> = command_rows_for(&labels, "Delete active note", false)
             .into_iter()
             .filter(|&i| cmds[i].danger)
             .collect();
         assert_eq!(danger.len(), 1);
         assert!(cmds[danger[0]].danger);
-        assert_eq!(command_rows_for(&labels, "主题", false).len(), 6);
-        assert_eq!(command_rows_for(&labels, "主题", true).len(), 6);
+        assert_eq!(command_rows_for(&labels, "Theme", false).len(), 6);
+        assert_eq!(command_rows_for(&labels, "Theme", true).len(), 6);
     }
 
     #[test]
@@ -1042,10 +1229,10 @@ mod tests {
     fn split_commands_are_listed_by_direction() {
         let cmds = commands();
         let labels = labels_of(&cmds);
-        assert!(labels.contains(&"向右拆分"));
-        assert!(labels.contains(&"向下拆分"));
-        assert!(labels.contains(&"关闭分屏"));
-        assert!(!labels.contains(&"切换分屏"));
+        assert!(labels.contains(&"Split Right"));
+        assert!(labels.contains(&"Split Down"));
+        assert!(labels.contains(&"Close Split"));
+        assert!(!labels.contains(&"Toggle Split"));
     }
 
     #[test]
@@ -1069,8 +1256,10 @@ mod tests {
     #[test]
     fn delete_note_appears_once_as_the_danger_row() {
         let list = commands();
-        let rows: Vec<&PaletteCommand> =
-            list.iter().filter(|c| c.label == "删除当前笔记").collect();
+        let rows: Vec<&PaletteCommand> = list
+            .iter()
+            .filter(|c| c.label == "Delete active note")
+            .collect();
         assert_eq!(rows.len(), 1);
         assert!(rows[0].danger);
     }
@@ -1084,9 +1273,7 @@ mod tests {
 
         let cmds = commands();
         let labels = labels_of(&cmds);
-        let tb = command_rows(&labels, "tb");
-        assert!(tb.iter().any(|&i| labels[i].contains("同步")));
-        let tongbu = command_rows(&labels, "tongbu");
-        assert!(tongbu.iter().any(|&i| labels[i].contains("同步")));
+        let sync_hits = command_rows(&labels, "sync");
+        assert!(sync_hits.iter().any(|&i| labels[i].contains("Sync")));
     }
 }

@@ -144,19 +144,19 @@ mod tests {
 
     #[test]
     fn progress_text_is_chinese() {
-        assert_eq!(progress_text(12, 40), "同步中 12/40");
-        assert_eq!(progress_text(0, 0), "同步中…");
+        assert_eq!(progress_text(12, 40), "Syncing 12/40");
+        assert_eq!(progress_text(0, 0), "Syncing…");
     }
 
     #[test]
     fn relative_time_in_chinese() {
         let now = 10_000_000_000;
-        assert_eq!(relative_zh(now, now - 5_000), "刚刚");
-        assert_eq!(relative_zh(now, now - 3 * 60_000), "3 分钟前");
-        assert_eq!(relative_zh(now, now - 2 * 3_600_000), "2 小时前");
-        assert_eq!(relative_zh(now, now - 5 * 86_400_000), "5 天前");
-        assert_eq!(relative_zh(now, now - 90 * 86_400_000), "一个月以上前");
-        assert_eq!(relative_zh(now, now + 1000), "刚刚");
+        assert_eq!(relative_zh(now, now - 5_000), "Just now");
+        assert_eq!(relative_zh(now, now - 3 * 60_000), "3 min ago");
+        assert_eq!(relative_zh(now, now - 2 * 3_600_000), "2 h ago");
+        assert_eq!(relative_zh(now, now - 5 * 86_400_000), "5 d ago");
+        assert_eq!(relative_zh(now, now - 90 * 86_400_000), "Over a month ago");
+        assert_eq!(relative_zh(now, now + 1000), "Just now");
     }
 
     #[test]
@@ -181,7 +181,7 @@ mod tests {
         };
         assert_eq!(
             report_summary(&report),
-            "上传 1，下载 2，合并 0，冲突 1，删除 1，错误 0"
+            "Up 1, Down 2, Merge 0, Conflict 1, Del 1, Err 0"
         );
         let changed = changed_paths(&report);
         assert!(changed.contains(&"b.md".to_owned()));

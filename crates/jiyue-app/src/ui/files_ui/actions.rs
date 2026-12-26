@@ -388,7 +388,10 @@ pub fn restore_entry(
 pub fn copy_path(app: &mut RustdianApp, rel: &str, cx: &mut Context<RustdianApp>) {
     let abs = abs_path(&app.vault.root_dir, rel);
     cx.write_to_clipboard(ClipboardItem::new_string(abs.display().to_string()));
-    app.toast(ToastKind::Success, crate::i18n::tr("Ruta copiada", "Path copied"));
+    app.toast(
+        ToastKind::Success,
+        crate::i18n::tr("Ruta copiada", "Path copied"),
+    );
     cx.notify();
 }
 
@@ -488,7 +491,10 @@ pub fn run_undo(app: &mut RustdianApp, window: &mut Window, cx: &mut Context<Rus
             }
         }
         UndoOp::Rename(step) => match undo_rename(app, window, step, cx) {
-            Ok(()) => app.toast(ToastKind::Success, crate::i18n::tr("Renombrado deshecho", "Rename undone")),
+            Ok(()) => app.toast(
+                ToastKind::Success,
+                crate::i18n::tr("Renombrado deshecho", "Rename undone"),
+            ),
             Err(message) => app.toast(ToastKind::Error, message),
         },
         UndoOp::RenameMany(steps) => {
@@ -502,7 +508,10 @@ pub fn run_undo(app: &mut RustdianApp, window: &mut Window, cx: &mut Context<Rus
             }
             let restored = total - failed;
             if failed == 0 {
-                app.toast(ToastKind::Success, format!("Undid move of {restored} items"));
+                app.toast(
+                    ToastKind::Success,
+                    format!("Undid move of {restored} items"),
+                );
             } else {
                 app.toast(
                     ToastKind::Error,
@@ -818,29 +827,29 @@ mod tests {
 
     #[test]
     fn rename_in_the_same_folder_keeps_the_rename_wording() {
-        assert_eq!(rename_toast_text("a/x.md", "a/y.md", 0), "已重命名为 y.md");
+        assert_eq!(rename_toast_text("a/x.md", "a/y.md", 0), "Renamed to y.md");
         assert_eq!(
             rename_toast_text("x.md", "y.md", 2),
-            "已重命名，并更新了 2 个笔记中的链接"
+            "Renamed and updated links in 2 notes"
         );
     }
 
     #[test]
     fn move_names_the_destination_folder() {
-        assert_eq!(rename_toast_text("x.md", "a/b/x.md", 0), "已移动到 b");
-        assert_eq!(rename_toast_text("a/b/x.md", "x.md", 0), "已移动到 根目录");
-        assert_eq!(rename_toast_text("a/x.md", "a/b/x.md", 0), "已移动到 b");
+        assert_eq!(rename_toast_text("x.md", "a/b/x.md", 0), "Moved to b");
+        assert_eq!(rename_toast_text("a/b/x.md", "x.md", 0), "Moved to Root");
+        assert_eq!(rename_toast_text("a/x.md", "a/b/x.md", 0), "Moved to b");
     }
 
     #[test]
     fn move_with_updated_links_reports_both() {
         assert_eq!(
             rename_toast_text("a/x.md", "b/x.md", 3),
-            "已移动，并更新了 3 个笔记中的链接"
+            "Moved and updated links in 3 notes"
         );
         assert_eq!(
             rename_toast_text("a/x.md", "x.md", 1),
-            "已移动，并更新了 1 个笔记中的链接"
+            "Moved and updated links in 1 notes"
         );
     }
 }

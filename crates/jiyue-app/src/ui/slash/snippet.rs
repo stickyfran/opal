@@ -320,31 +320,31 @@ mod tests {
     #[test]
     fn heading_on_an_empty_line_replaces_the_query_and_selects_the_title() {
         let (doc, sel) = run("/biao", 0, 5, Kind::Heading1);
-        assert_eq!(doc, "# 标题");
-        assert_eq!(sel, "标题");
+        assert_eq!(doc, "# Heading");
+        assert_eq!(sel, "Heading");
         let (doc, _) = run("/h2", 0, 3, Kind::Heading2);
-        assert_eq!(doc, "## 标题");
+        assert_eq!(doc, "## Heading");
         let (doc, _) = run("/h3", 0, 3, Kind::Heading3);
-        assert_eq!(doc, "### 标题");
+        assert_eq!(doc, "### Heading");
     }
 
     #[test]
     fn block_after_text_starts_a_new_line() {
         let (doc, sel) = run("hello /h1", 6, 9, Kind::Heading1);
-        assert_eq!(doc, "hello \n# 标题");
-        assert_eq!(sel, "标题");
+        assert_eq!(doc, "hello \n# Heading");
+        assert_eq!(sel, "Heading");
     }
 
     #[test]
     fn text_after_the_caret_on_the_line_follows_the_block() {
         let (doc, _) = run("/h1 tail", 0, 3, Kind::Heading1);
-        assert_eq!(doc, "# 标题\n tail");
+        assert_eq!(doc, "# Heading\n tail");
     }
 
     #[test]
     fn next_line_with_text_gets_a_blank_line_after_a_block() {
         let (doc, _) = run("/h1\nNEXT", 0, 3, Kind::Heading1);
-        assert_eq!(doc, "# 标题\n\nNEXT");
+        assert_eq!(doc, "# Heading\n\nNEXT");
     }
 
     #[test]
@@ -352,9 +352,9 @@ mod tests {
         let (doc, sel) = run("text\n/bg", 5, 8, Kind::Table);
         assert_eq!(
             doc,
-            "text\n\n| 列 1 | 列 2 | 列 3 |\n| --- | --- | --- |\n|  |  |  |\n|  |  |  |"
+            "text\n\n| Col 1 | Col 2 | Col 3 |\n| --- | --- | --- |\n|  |  |  |\n|  |  |  |"
         );
-        assert_eq!(sel, "列 1");
+        assert_eq!(sel, "Col 1");
     }
 
     #[test]
@@ -399,10 +399,10 @@ mod tests {
         let (doc, _) = run("/yy", 0, 3, Kind::Quote);
         assert_eq!(doc, "> ");
         let (doc, sel) = run("/ti", 0, 3, Kind::CalloutTip);
-        assert_eq!(doc, "> [!tip] 标题\n> ");
-        assert_eq!(sel, "标题");
+        assert_eq!(doc, "> [!tip] Heading\n> ");
+        assert_eq!(sel, "Heading");
         let (doc, _) = run("/wx", 0, 3, Kind::CalloutWarning);
-        assert_eq!(doc, "> [!warning] 标题\n> ");
+        assert_eq!(doc, "> [!warning] Heading\n> ");
     }
 
     #[test]
@@ -451,11 +451,11 @@ mod tests {
     fn mermaid_skeletons_select_the_first_node_label() {
         let (doc, sel) = run("/lct", 0, 4, Kind::Flowchart);
         assert!(doc.starts_with("```mermaid\nflowchart TD\n    A["));
-        assert!(doc.ends_with("] --> B[结束]\n```"));
-        assert_eq!(sel, "开始");
+        assert!(doc.ends_with("] --> B[End]\n```"));
+        assert_eq!(sel, "Start");
         let (doc, sel) = run("/sxt", 0, 4, Kind::Sequence);
         assert!(doc.starts_with("```mermaid\nsequenceDiagram\n    A->>B: "));
-        assert_eq!(sel, "消息");
+        assert_eq!(sel, "Message");
     }
 
     #[test]
@@ -479,8 +479,8 @@ mod tests {
     #[test]
     fn frontmatter_block_at_the_document_start_selects_the_title() {
         let (doc, sel) = run("/sx", 0, 3, Kind::Frontmatter);
-        assert_eq!(doc, "---\ntitle: 标题\ndate: 2026-11-05\ntags: []\n---");
-        assert_eq!(sel, "标题");
+        assert_eq!(doc, "---\ntitle: Heading\ndate: 2026-11-05\ntags: []\n---");
+        assert_eq!(sel, "Heading");
     }
 
     #[test]
@@ -525,7 +525,7 @@ mod tests {
                 head: e.select.end,
             },
         );
-        assert_eq!(state.text(), "# 标题");
+        assert_eq!(state.text(), "# Heading");
         assert!(state.undo());
         assert_eq!(state.text(), "/biao");
     }

@@ -290,9 +290,15 @@ pub fn render_modal(app: &RustdianApp, cx: &mut Context<RustdianApp>) -> AnyElem
         .gap(px(16.0))
         .w_full()
         .font_family(crate::ui::fonts::ui_name())
-        .child(div().text_size(px(13.0)).text_color(t.tx2).child(
-            crate::i18n::tr("Escanea este QR desde la app móvil de Opal para importar S3, IA y Memos.", "Scan this QR with Opal mobile to import S3, AI, and Memos settings."),
-        ))
+        .child(
+            div()
+                .text_size(px(13.0))
+                .text_color(t.tx2)
+                .child(crate::i18n::tr(
+                    "Escanea este QR desde la app móvil de Opal para importar S3, IA y Memos.",
+                    "Scan this QR with Opal mobile to import S3, AI, and Memos settings.",
+                )),
+        )
         // Checkboxes row for toggling sync and ai
         .child(
             div()
@@ -305,8 +311,7 @@ pub fn render_modal(app: &RustdianApp, cx: &mut Context<RustdianApp>) -> AnyElem
                     crate::i18n::tr("Sincronización S3", "S3 Cloud Sync"),
                     include_sync,
                     cx.listener(|this, _, _, cx| {
-                        this.settings.export_include_sync =
-                            !this.settings.export_include_sync;
+                        this.settings.export_include_sync = !this.settings.export_include_sync;
                         cx.notify();
                     }),
                 ))
@@ -324,8 +329,7 @@ pub fn render_modal(app: &RustdianApp, cx: &mut Context<RustdianApp>) -> AnyElem
                     crate::i18n::tr("Memos", "Memos"),
                     include_memos,
                     cx.listener(|this, _, _, cx| {
-                        this.settings.export_include_memos =
-                            !this.settings.export_include_memos;
+                        this.settings.export_include_memos = !this.settings.export_include_memos;
                         cx.notify();
                     }),
                 )),
@@ -346,7 +350,10 @@ pub fn render_modal(app: &RustdianApp, cx: &mut Context<RustdianApp>) -> AnyElem
             div()
                 .text_size(px(11.0))
                 .text_color(t.tx2)
-                .child(crate::i18n::tr("Aviso: el QR contiene claves sensibles; úsalo solo en privado.", "Warning: this QR contains sensitive credentials.")),
+                .child(crate::i18n::tr(
+                    "Aviso: el QR contiene claves sensibles; úsalo solo en privado.",
+                    "Warning: this QR contains sensitive credentials.",
+                )),
         );
 
     let footer: Vec<AnyElement> = vec![
@@ -359,7 +366,11 @@ pub fn render_modal(app: &RustdianApp, cx: &mut Context<RustdianApp>) -> AnyElem
                 cx.write_to_clipboard(gpui::ClipboardItem::new_string(copy_json.clone()));
                 this.ext.toasts.push(
                     crate::ui::ext::ToastKind::Success,
-                    crate::i18n::tr("JSON copiado al portapapeles", "Config JSON copied to clipboard").to_string(),
+                    crate::i18n::tr(
+                        "JSON copiado al portapapeles",
+                        "Config JSON copied to clipboard",
+                    )
+                    .to_string(),
                 );
                 cx.notify();
             }),

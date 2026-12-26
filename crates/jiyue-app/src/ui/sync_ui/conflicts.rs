@@ -161,7 +161,8 @@ pub fn keep_local(root: &Path, item: &Item) -> Result<(), String> {
     if item.kind == Kind::Markers {
         let text = fs::read_to_string(&path).map_err(|e| format!("Could not read note: {e}"))?;
         let resolved = resolve_markers(&text, Side::Local);
-        write_atomic(&path, resolved.as_bytes()).map_err(|e| format!("Could not write note: {e}"))?;
+        write_atomic(&path, resolved.as_bytes())
+            .map_err(|e| format!("Could not write note: {e}"))?;
     }
     move_to_trash(root, &item.copy_path)
         .map(|_| ())
@@ -170,9 +171,10 @@ pub fn keep_local(root: &Path, item: &Item) -> Result<(), String> {
 
 /// Keeps the remote version: the copy's content replaces the file, then the copy moves to the trash.
 pub fn keep_remote(root: &Path, item: &Item) -> Result<(), String> {
-    let copy =
-        fs::read(root.join(&item.copy_path)).map_err(|e| format!("Could not read conflict copy: {e}"))?;
-    write_atomic(&root.join(&item.path), &copy).map_err(|e| format!("Could not write note: {e}"))?;
+    let copy = fs::read(root.join(&item.copy_path))
+        .map_err(|e| format!("Could not read conflict copy: {e}"))?;
+    write_atomic(&root.join(&item.path), &copy)
+        .map_err(|e| format!("Could not write note: {e}"))?;
     move_to_trash(root, &item.copy_path)
         .map(|_| ())
         .map_err(|e| format!("Could not move conflict copy: {e}"))

@@ -19,12 +19,24 @@ pub const MAX_NOTE_CHARS: usize = 12_000;
 /// The active note, when AI may use it. Shows a message and returns `None` otherwise.
 fn ready_note(app: &mut RustdianApp, cx: &App) -> Option<(String, String)> {
     if !app.ext.ai.config.enabled {
-        app.toast(ToastKind::Warn, crate::i18n::tr("IA desactivada; actívala en Ajustes → IA", "AI is disabled; enable it in Settings → AI"));
+        app.toast(
+            ToastKind::Warn,
+            crate::i18n::tr(
+                "IA desactivada; actívala en Ajustes → IA",
+                "AI is disabled; enable it in Settings → AI",
+            ),
+        );
         return None;
     }
     let cfg = effective_config(&app.ext.ai);
     if cfg.chat_provider().is_none() {
-        app.toast(ToastKind::Warn, crate::i18n::tr("Elige un proveedor de chat en Ajustes → IA", "Select a chat provider in Settings → AI"));
+        app.toast(
+            ToastKind::Warn,
+            crate::i18n::tr(
+                "Elige un proveedor de chat en Ajustes → IA",
+                "Select a chat provider in Settings → AI",
+            ),
+        );
         return None;
     }
     let (path, tags, fallback) = {
@@ -33,7 +45,13 @@ fn ready_note(app: &mut RustdianApp, cx: &App) -> Option<(String, String)> {
         (note.path.clone(), tags, note.content().to_string())
     };
     if cfg.is_note_excluded(&path, &tags) {
-        app.toast(ToastKind::Warn, crate::i18n::tr("Esta nota está excluida de IA", "This note is excluded from AI"));
+        app.toast(
+            ToastKind::Warn,
+            crate::i18n::tr(
+                "Esta nota está excluida de IA",
+                "This note is excluded from AI",
+            ),
+        );
         return None;
     }
     let text = editing::editor_text(app, &path, cx).unwrap_or(fallback);
@@ -134,7 +152,10 @@ pub fn replace_note_content(
     cx: &mut Context<RustdianApp>,
 ) {
     let Some(current) = editing::editor_text(app, path, cx) else {
-        app.toast(ToastKind::Warn, crate::i18n::tr("La nota no está abierta", "Note is not open"));
+        app.toast(
+            ToastKind::Warn,
+            crate::i18n::tr("La nota no está abierta", "Note is not open"),
+        );
         return;
     };
     match editing::replace_checked(
@@ -146,7 +167,10 @@ pub fn replace_note_content(
         polished_text,
         cx,
     ) {
-        Ok(()) => app.toast(ToastKind::Success, crate::i18n::tr("Pulido de IA aplicado", "AI polish applied")),
+        Ok(()) => app.toast(
+            ToastKind::Success,
+            crate::i18n::tr("Pulido de IA aplicado", "AI polish applied"),
+        ),
         Err(m) => app.toast(ToastKind::Error, m),
     }
     cx.notify();
@@ -168,7 +192,10 @@ pub fn suggest_title(app: &mut RustdianApp, cx: &mut Context<RustdianApp>) {
             Ok(answer) => {
                 let title = prompts::parse_title(&prompts::clean_output(&answer));
                 if title.is_empty() {
-                    app.toast(ToastKind::Warn, crate::i18n::tr("No se obtuvo un título útil", "No usable title returned"));
+                    app.toast(
+                        ToastKind::Warn,
+                        crate::i18n::tr("No se obtuvo un título útil", "No usable title returned"),
+                    );
                     return;
                 }
                 let id = chat::push(app, Role::Assistant, Kind::Title, title);
@@ -203,7 +230,10 @@ pub fn suggest_tags(app: &mut RustdianApp, cx: &mut Context<RustdianApp>) {
                         m.path = Some(path);
                     }
                 }
-                Ok(_) => app.toast(ToastKind::Info, crate::i18n::tr("Sin etiquetas sugeridas", "No suggested tags")),
+                Ok(_) => app.toast(
+                    ToastKind::Info,
+                    crate::i18n::tr("Sin etiquetas sugeridas", "No suggested tags"),
+                ),
                 Err(e) => app.toast(ToastKind::Error, super::errors::describe(&e)),
             },
             Err(e) => app.toast(ToastKind::Error, super::errors::describe(&e)),
@@ -215,7 +245,10 @@ pub fn suggest_tags(app: &mut RustdianApp, cx: &mut Context<RustdianApp>) {
 /// Adds `tag` to the frontmatter `tags` list of the note at `path`, as one undo step.
 pub fn add_tag(app: &mut RustdianApp, path: &str, tag: &str, cx: &mut Context<RustdianApp>) {
     let Some(text) = editing::editor_text(app, path, cx) else {
-        app.toast(ToastKind::Warn, crate::i18n::tr("La nota no está abierta", "Note is not open"));
+        app.toast(
+            ToastKind::Warn,
+            crate::i18n::tr("La nota no está abierta", "Note is not open"),
+        );
         return;
     };
     match tags_after_add(&text, tag) {
@@ -269,7 +302,10 @@ pub fn tags_after_add(text: &str, tag: &str) -> Option<String> {
 /// 插入为标题: a level-one heading after the frontmatter.
 pub fn insert_title(app: &mut RustdianApp, path: &str, title: &str, cx: &mut Context<RustdianApp>) {
     match editing::insert_at_body_start(app, path, &heading_line(title), cx) {
-        Ok(()) => app.toast(ToastKind::Success, crate::i18n::tr("Título insertado", "Title inserted")),
+        Ok(()) => app.toast(
+            ToastKind::Success,
+            crate::i18n::tr("Título insertado", "Title inserted"),
+        ),
         Err(m) => app.toast(ToastKind::Error, m),
     }
     cx.notify();
@@ -283,7 +319,10 @@ pub fn insert_summary(
     cx: &mut Context<RustdianApp>,
 ) {
     match editing::insert_at_body_start(app, path, &callout(summary), cx) {
-        Ok(()) => app.toast(ToastKind::Success, crate::i18n::tr("Resumen insertado", "Summary inserted")),
+        Ok(()) => app.toast(
+            ToastKind::Success,
+            crate::i18n::tr("Resumen insertado", "Summary inserted"),
+        ),
         Err(m) => app.toast(ToastKind::Error, m),
     }
     cx.notify();
@@ -318,7 +357,7 @@ mod tests {
     #[test]
     fn callout_quotes_every_line() {
         let text = callout("第一点\n\n第二点");
-        assert_eq!(text, "> [!note] 摘要\n> 第一点\n>\n> 第二点\n\n");
+        assert_eq!(text, "> [!note] Summary\n> 第一点\n>\n> 第二点\n\n");
     }
 
     #[test]

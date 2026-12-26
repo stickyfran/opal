@@ -708,7 +708,9 @@ fn collect_groups(
             if Some(b.id.as_str()) == exclude {
                 continue;
             }
-            let name = b.title.clone().unwrap_or_else(|| crate::i18n::tr("Grupo sin nombre", "Untitled Group").to_string());
+            let name = b.title.clone().unwrap_or_else(|| {
+                crate::i18n::tr("Grupo sin nombre", "Untitled Group").to_string()
+            });
             let path = if prefix.is_empty() {
                 name
             } else {
@@ -754,7 +756,9 @@ fn collect_picker(
 ) {
     for b in items {
         if let Kind::Group { items: kids } = &b.kind {
-            let name = b.title.clone().unwrap_or_else(|| crate::i18n::tr("Grupo sin nombre", "Untitled Group").to_string());
+            let name = b.title.clone().unwrap_or_else(|| {
+                crate::i18n::tr("Grupo sin nombre", "Untitled Group").to_string()
+            });
             let path = if prefix.is_empty() {
                 name
             } else {

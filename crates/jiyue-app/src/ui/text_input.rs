@@ -583,6 +583,9 @@ impl LineLayout {
     }
 }
 
+/// Clickable image hit target in document space: `(x, y, w, h, image, label, source_range)`.
+type ImageHit = (f32, f32, f32, f32, Arc<RenderImage>, String, Range<usize>);
+
 /// Shaped lines from the last prepaint, in document space, plus the window origin.
 #[derive(Default)]
 struct Layout {
@@ -606,7 +609,7 @@ struct Layout {
     /// Link rectangles of the widgets, in document space: `(x, y, w, h, link body)`.
     links: Vec<(f32, f32, f32, f32, String)>,
     /// Clickable image rectangles for the selection/lightbox overlay, in document space.
-    image_hits: Vec<(f32, f32, f32, f32, Arc<RenderImage>, String, Range<usize>)>,
+    image_hits: Vec<ImageHit>,
     /// Clickable jump targets (e.g. `[TOC]` rows), in document space.
     jumps: Vec<(f32, f32, f32, f32, usize)>,
     /// Back arrows of the footnote definitions, in document space: `(x, y, w, h, ordinal)`.
@@ -627,10 +630,18 @@ impl Layout {
 
     /// Clickable image under document-space `(x, y)` returning `(image, label, src_range, rect)`.
     fn image_at(&self, x: f32, y: f32) -> Option<(Arc<RenderImage>, String, Range<usize>, Rect4)> {
-        self.image_hits.iter().find_map(|(ix, iy, iw, ih, img, label, src_range)| {
-            (x >= *ix && x <= ix + iw && y >= *iy && y <= iy + ih)
-                .then(|| (img.clone(), label.clone(), src_range.clone(), (*ix, *iy, *iw, *ih)))
-        })
+        self.image_hits
+            .iter()
+            .find_map(|(ix, iy, iw, ih, img, label, src_range)| {
+                (x >= *ix && x <= ix + iw && y >= *iy && y <= iy + ih).then(|| {
+                    (
+                        img.clone(),
+                        label.clone(),
+                        src_range.clone(),
+                        (*ix, *iy, *iw, *ih),
+                    )
+                })
+            })
     }
 
     /// Jump offset (e.g. a `[TOC]` row) under document-space `(x, y)`.
@@ -1765,7 +1776,11 @@ fn code_widget(window: &Window, ctx: &LineCtx, start: usize, block: &str) -> (f3
     let (bw, bh) = CODE_BUTTON;
     let bx = ctx.wrap_w - bw - 10.0;
     let by = (CODE_HEADER_H - bh) / 2.0;
-    let copy = label_runs(crate::i18n::tr("Copiar", "Copy"), ctx.theme.tx2, &fonts::ui_name());
+    let copy = label_runs(
+        crate::i18n::tr("Copiar", "Copy"),
+        ctx.theme.tx2,
+        &fonts::ui_name(),
+    );
     if let Some(wl) = shape_one(window, crate::i18n::tr("Copiar", "Copy"), &copy, 12.0, None) {
         texts.push(plain_text(bx + 12.0, by + 4.0, wl, 16.0));
     }
@@ -1848,7 +1863,10 @@ fn resolve_embed_image(ctx: &LineCtx, e: &embed::EmbedLine) -> ResolvedEmbedImag
             ready: None,
             loading: false,
             failed: true,
-            missing_label: Some(crate::t!("live-image-not-found", name = basename(&e.target))),
+            missing_label: Some(crate::t!(
+                "live-image-not-found",
+                name = basename(&e.target)
+            )),
         };
     };
     let mtime = context::modified(&vault.borrow().abs(&rel));
@@ -1911,7 +1929,10 @@ fn table_widget(window: &Window, ctx: &LineCtx, start: usize, len: usize) -> (f3
         for cell in row {
             let raw = ctx.text.get(cell.clone()).unwrap_or("").trim();
             if let Some(e) = embed::line_embed(raw)
-                && matches!(e.class, embed::EmbedClass::Image | embed::EmbedClass::Remote)
+                && matches!(
+                    e.class,
+                    embed::EmbedClass::Image | embed::EmbedClass::Remote
+                )
             {
                 let res = resolve_embed_image(ctx, &e);
                 any_vault = any_vault || res.built_gen.is_some();
@@ -1973,7 +1994,7 @@ fn table_widget(window: &Window, ctx: &LineCtx, start: usize, len: usize) -> (f3
     let total_w: f32 = widths.iter().sum();
 
     enum WrappedCell {
-        Text(Option<WrappedLine>, Vec<map::Piece>, f32),
+        Text(Box<(Option<WrappedLine>, Vec<map::Piece>, f32)>),
         Image {
             bw: f32,
             bh: f32,
@@ -1996,12 +2017,18 @@ fn table_widget(window: &Window, ctx: &LineCtx, start: usize, len: usize) -> (f3
                     let line = if disp.is_empty() {
                         None
                     } else {
-                        shape_one(window, disp, &runs_for_pieces(t, pieces), TABLE_FONT_SIZE * k, Some(inner))
+                        shape_one(
+                            window,
+                            disp,
+                            &runs_for_pieces(t, pieces),
+                            TABLE_FONT_SIZE * k,
+                            Some(inner),
+                        )
                     };
                     let rows = line.as_ref().map_or(1, |w| w.wrap_boundaries.len() + 1);
                     let h = rows as f32 * TABLE_LINE_H * k;
                     max_content_h = max_content_h.max(h);
-                    wrapped.push(WrappedCell::Text(line, pieces.clone(), h));
+                    wrapped.push(WrappedCell::Text(Box::new((line, pieces.clone(), h))));
                 }
                 CellContent::Image { embed, state, .. } => {
                     let max_w = inner.max(40.0);
@@ -2065,7 +2092,8 @@ fn table_widget(window: &Window, ctx: &LineCtx, start: usize, len: usize) -> (f3
             let inner = (cw - 2.0 * TABLE_PAD_X).max(1.0);
             let align_kind = table::align_of(&grid, c);
             match cell {
-                WrappedCell::Text(line, pieces, _) => {
+                WrappedCell::Text(boxed) => {
+                    let (line, pieces, _) = *boxed;
                     let (align, align_w) = match align_kind {
                         table::Align::Left => (TextAlign::Left, None),
                         table::Align::Center => (TextAlign::Center, Some(inner)),
@@ -2100,13 +2128,14 @@ fn table_widget(window: &Window, ctx: &LineCtx, start: usize, len: usize) -> (f3
                     };
                     if let Some(mrel) = marker_rel {
                         let bracket_off = grid.rows[r][c].start + mrel;
-                        let checked = matches!(
-                            ctx.text.as_bytes().get(bracket_off + 1),
-                            Some(b'x' | b'X')
-                        );
+                        let checked =
+                            matches!(ctx.text.as_bytes().get(bracket_off + 1), Some(b'x' | b'X'));
                         let cb_x = tx;
                         let cb_y = ty + (TABLE_LINE_H * k - 14.0) * 0.5;
-                        fills.push(((cb_x, cb_y, 14.0, 14.0), if checked { t.ac } else { t.line }));
+                        fills.push((
+                            (cb_x, cb_y, 14.0, 14.0),
+                            if checked { t.ac } else { t.line },
+                        ));
                         if !checked {
                             fills.push(((cb_x + 1.5, cb_y + 1.5, 11.0, 11.0), t.sheet));
                         }
@@ -2162,7 +2191,12 @@ fn table_widget(window: &Window, ctx: &LineCtx, start: usize, len: usize) -> (f3
                                 11.5,
                                 Some(bw),
                             ) {
-                                texts.push(plain_text(ix + 6.0, iy + (bh - 16.0).max(0.0) * 0.5, wl, 16.0));
+                                texts.push(plain_text(
+                                    ix + 6.0,
+                                    iy + (bh - 16.0).max(0.0) * 0.5,
+                                    wl,
+                                    16.0,
+                                ));
                             }
                         }
                     }
@@ -2394,7 +2428,13 @@ fn image_widget(
 ) -> (f32, Widget) {
     let src_range = start..start + len;
     let Some(items) = embed::line_images(block) else {
-        return card(window, ctx, "file-text", &crate::t!("live-image-error"), block);
+        return card(
+            window,
+            ctx,
+            "file-text",
+            &crate::t!("live-image-error"),
+            block,
+        );
     };
     if items.len() == 1 {
         let e = &items[0];
@@ -2411,11 +2451,20 @@ fn image_widget(
             w.1.vault_gen = res.built_gen;
             return w;
         }
-        let (bw, bh) = match res.natural.and_then(|n| embed::image_box(n, e.size, ctx.wrap_w)) {
+        let (bw, bh) = match res
+            .natural
+            .and_then(|n| embed::image_box(n, e.size, ctx.wrap_w))
+        {
             Some(sz) => sz,
-            None if res.loading => (ctx.wrap_w.min(360.0).max(160.0), 140.0),
+            None if res.loading => (ctx.wrap_w.clamp(160.0, 360.0), 140.0),
             None => {
-                let mut w = card(window, ctx, "file-text", &crate::t!("live-image-error"), &e.target);
+                let mut w = card(
+                    window,
+                    ctx,
+                    "file-text",
+                    &crate::t!("live-image-error"),
+                    &e.target,
+                );
                 w.1.vault_gen = res.built_gen;
                 return w;
             }
@@ -2443,7 +2492,12 @@ fn image_widget(
         match res.ready {
             Some(img) => {
                 let label = e.alias.clone().unwrap_or_else(|| e.target.clone());
-                w.image_hits.push(((0.0, IMG_TOP, bw, bh), img.clone(), label, src_range.clone()));
+                w.image_hits.push((
+                    (0.0, IMG_TOP, bw, bh),
+                    img.clone(),
+                    label,
+                    src_range.clone(),
+                ));
                 w.images.push(((0.0, IMG_TOP, bw, bh), img));
             }
             None => {
@@ -2482,8 +2536,9 @@ fn image_widget(
     let mut max_h = 120.0f32;
     let mut any_cap = false;
 
-    let resolved: Vec<ResolvedEmbedImage> = items.iter().map(|e| resolve_embed_image(ctx, e)).collect();
-    for (i, (e, res)) in items.iter().zip(resolved.into_iter()).enumerate() {
+    let resolved: Vec<ResolvedEmbedImage> =
+        items.iter().map(|e| resolve_embed_image(ctx, e)).collect();
+    for (i, (e, res)) in items.iter().zip(resolved).enumerate() {
         any_loading = any_loading || res.loading;
         if let Some(g) = res.built_gen {
             latest_gen = Some(g);
@@ -2500,7 +2555,12 @@ fn image_widget(
             Some(img) => {
                 let ix = x + (col_w - draw_w) * 0.5;
                 let label = e.alias.clone().unwrap_or_else(|| e.target.clone());
-                image_hits.push(((ix, IMG_TOP, draw_w, draw_h), img.clone(), label, src_range.clone()));
+                image_hits.push((
+                    (ix, IMG_TOP, draw_w, draw_h),
+                    img.clone(),
+                    label,
+                    src_range.clone(),
+                ));
                 images.push(((ix, IMG_TOP, draw_w, draw_h), img));
             }
             None => {
@@ -2566,7 +2626,11 @@ fn toc_widget(window: &Window, ctx: &LineCtx) -> (f32, Widget) {
         if !in_fence && tr.starts_with('#') {
             let level = tr.bytes().take_while(|&b| b == b'#').count();
             if (1..=6).contains(&level) && tr.as_bytes().get(level) == Some(&b' ') {
-                let title = tr[level + 1..].trim().trim_end_matches('#').trim().to_string();
+                let title = tr[level + 1..]
+                    .trim()
+                    .trim_end_matches('#')
+                    .trim()
+                    .to_string();
                 if !title.is_empty() {
                     headings.push((level as u8, title, off));
                 }
@@ -2592,7 +2656,13 @@ fn toc_widget(window: &Window, ctx: &LineCtx) -> (f32, Widget) {
 
     if headings.is_empty() {
         let empty = crate::i18n::tr("(sin encabezados)", "(no headings)");
-        if let Some(wl) = shape_one(window, empty, &label_runs(empty, t.tx3, &fonts::ui_name()), 12.5, None) {
+        if let Some(wl) = shape_one(
+            window,
+            empty,
+            &label_runs(empty, t.tx3, &fonts::ui_name()),
+            12.5,
+            None,
+        ) {
             texts.push(plain_text(14.0, y, wl, 18.0));
         }
         y += 22.0;
@@ -2608,7 +2678,10 @@ fn toc_widget(window: &Window, ctx: &LineCtx) -> (f32, Widget) {
             ) {
                 texts.push(plain_text(indent, y, wl, 20.0));
             }
-            jumps.push(((indent, y, (ctx.wrap_w - indent - 14.0).max(60.0), 20.0), h_off));
+            jumps.push((
+                (indent, y, (ctx.wrap_w - indent - 14.0).max(60.0), 20.0),
+                h_off,
+            ));
             y += 22.0;
         }
     }
@@ -2644,11 +2717,27 @@ fn dataview_widget(window: &Window, ctx: &LineCtx, block: &str) -> (f32, Widget)
     y += 22.0;
 
     let Some(vault) = ctx.vault else {
-        let msg = crate::i18n::tr("Abre una bóveda para ejecutar Dataview", "Open a vault to run Dataview");
-        if let Some(wl) = shape_one(window, msg, &label_runs(msg, t.tx3, &fonts::ui_name()), 13.0, None) {
+        let msg = crate::i18n::tr(
+            "Abre una bóveda para ejecutar Dataview",
+            "Open a vault to run Dataview",
+        );
+        if let Some(wl) = shape_one(
+            window,
+            msg,
+            &label_runs(msg, t.tx3, &fonts::ui_name()),
+            13.0,
+            None,
+        ) {
             texts.push(plain_text(14.0, y, wl, 18.0));
         }
-        return (y + 28.0 + CODE_GAP, Widget { panel: Some((0.0, 0.0, ctx.wrap_w, y + 28.0)), texts, ..Widget::default() });
+        return (
+            y + 28.0 + CODE_GAP,
+            Widget {
+                panel: Some((0.0, 0.0, ctx.wrap_w, y + 28.0)),
+                texts,
+                ..Widget::default()
+            },
+        );
     };
 
     let v = vault.borrow();
@@ -2667,11 +2756,25 @@ fn dataview_widget(window: &Window, ctx: &LineCtx, block: &str) -> (f32, Widget)
         Ok(q) => q,
         Err(err) => {
             let msg = format!("Dataview error: {err}");
-            if let Some(wl) = shape_one(window, &msg, &label_runs(&msg, t.danger, &fonts::ui_name()), 12.5, Some(ctx.wrap_w - 28.0)) {
+            if let Some(wl) = shape_one(
+                window,
+                &msg,
+                &label_runs(&msg, t.danger, &fonts::ui_name()),
+                12.5,
+                Some(ctx.wrap_w - 28.0),
+            ) {
                 texts.push(plain_text(14.0, y, wl, 18.0));
             }
             let ph = y + 28.0;
-            return (ph + CODE_GAP, Widget { panel: Some((0.0, 0.0, ctx.wrap_w, ph)), texts, vault_gen: Some(built_gen), ..Widget::default() });
+            return (
+                ph + CODE_GAP,
+                Widget {
+                    panel: Some((0.0, 0.0, ctx.wrap_w, ph)),
+                    texts,
+                    vault_gen: Some(built_gen),
+                    ..Widget::default()
+                },
+            );
         }
     };
 
@@ -2679,14 +2782,26 @@ fn dataview_widget(window: &Window, ctx: &LineCtx, block: &str) -> (f32, Widget)
         dataview::QueryResult::List(items) => {
             if items.is_empty() {
                 let empty = crate::i18n::tr("(sin resultados)", "(no results)");
-                if let Some(wl) = shape_one(window, empty, &label_runs(empty, t.tx3, &fonts::ui_name()), 13.0, None) {
+                if let Some(wl) = shape_one(
+                    window,
+                    empty,
+                    &label_runs(empty, t.tx3, &fonts::ui_name()),
+                    13.0,
+                    None,
+                ) {
                     texts.push(plain_text(14.0, y, wl, 18.0));
                 }
                 y += 22.0;
             } else {
                 for title in items {
                     let row_text = format!("• {title}");
-                    if let Some(wl) = shape_one(window, &row_text, &label_runs(&row_text, t.ac, &fonts::ui_name()), 13.5, Some(ctx.wrap_w - 28.0)) {
+                    if let Some(wl) = shape_one(
+                        window,
+                        &row_text,
+                        &label_runs(&row_text, t.ac, &fonts::ui_name()),
+                        13.5,
+                        Some(ctx.wrap_w - 28.0),
+                    ) {
                         texts.push(plain_text(14.0, y, wl, 20.0));
                     }
                     links.push(((14.0, y, ctx.wrap_w - 28.0, 20.0), title));
@@ -2697,18 +2812,36 @@ fn dataview_widget(window: &Window, ctx: &LineCtx, block: &str) -> (f32, Widget)
         dataview::QueryResult::Table { headers, rows } => {
             let col_w = ((ctx.wrap_w - 28.0) / headers.len().max(1) as f32).max(60.0);
             for (ci, h) in headers.iter().enumerate() {
-                if let Some(wl) = shape_one(window, h, &styled_runs(h, t.tx2, &fonts::ui_name(), FontWeight::SEMIBOLD), 12.5, Some(col_w - 6.0)) {
+                if let Some(wl) = shape_one(
+                    window,
+                    h,
+                    &styled_runs(h, t.tx2, &fonts::ui_name(), FontWeight::SEMIBOLD),
+                    12.5,
+                    Some(col_w - 6.0),
+                ) {
                     texts.push(plain_text(14.0 + ci as f32 * col_w, y, wl, 18.0));
                 }
             }
             y += 22.0;
             for (title, vals) in rows {
-                if let Some(wl) = shape_one(window, &title, &label_runs(&title, t.ac, &fonts::ui_name()), 13.0, Some(col_w - 6.0)) {
+                if let Some(wl) = shape_one(
+                    window,
+                    &title,
+                    &label_runs(&title, t.ac, &fonts::ui_name()),
+                    13.0,
+                    Some(col_w - 6.0),
+                ) {
                     texts.push(plain_text(14.0, y, wl, 18.0));
                 }
                 links.push(((14.0, y, col_w - 6.0, 18.0), title));
                 for (ci, v) in vals.iter().enumerate() {
-                    if let Some(wl) = shape_one(window, v, &label_runs(v, t.tx, &fonts::ui_name()), 13.0, Some(col_w - 6.0)) {
+                    if let Some(wl) = shape_one(
+                        window,
+                        v,
+                        &label_runs(v, t.tx, &fonts::ui_name()),
+                        13.0,
+                        Some(col_w - 6.0),
+                    ) {
                         texts.push(plain_text(14.0 + (ci + 1) as f32 * col_w, y, wl, 18.0));
                     }
                 }
@@ -2718,7 +2851,13 @@ fn dataview_widget(window: &Window, ctx: &LineCtx, block: &str) -> (f32, Widget)
         dataview::QueryResult::Tasks(tasks) => {
             if tasks.is_empty() {
                 let empty = crate::i18n::tr("(sin tareas)", "(no tasks)");
-                if let Some(wl) = shape_one(window, empty, &label_runs(empty, t.tx3, &fonts::ui_name()), 13.0, None) {
+                if let Some(wl) = shape_one(
+                    window,
+                    empty,
+                    &label_runs(empty, t.tx3, &fonts::ui_name()),
+                    13.0,
+                    None,
+                ) {
                     texts.push(plain_text(14.0, y, wl, 18.0));
                 }
                 y += 22.0;
@@ -2726,7 +2865,17 @@ fn dataview_widget(window: &Window, ctx: &LineCtx, block: &str) -> (f32, Widget)
                 for task in tasks {
                     let mark = if task.completed { "☑" } else { "☐" };
                     let row_text = format!("{mark} {} ({})", task.text, task.note_title);
-                    if let Some(wl) = shape_one(window, &row_text, &label_runs(&row_text, if task.completed { t.tx3 } else { t.tx }, &fonts::ui_name()), 13.0, Some(ctx.wrap_w - 28.0)) {
+                    if let Some(wl) = shape_one(
+                        window,
+                        &row_text,
+                        &label_runs(
+                            &row_text,
+                            if task.completed { t.tx3 } else { t.tx },
+                            &fonts::ui_name(),
+                        ),
+                        13.0,
+                        Some(ctx.wrap_w - 28.0),
+                    ) {
                         texts.push(plain_text(14.0, y, wl, 20.0));
                     }
                     links.push(((14.0, y, ctx.wrap_w - 28.0, 20.0), task.note_title));
@@ -2753,16 +2902,31 @@ fn dataview_widget(window: &Window, ctx: &LineCtx, block: &str) -> (f32, Widget)
 /// lines of the excerpt with their inline markers hidden. A missing note or anchor is a card.
 fn embed_widget(window: &Window, ctx: &LineCtx, block: &str) -> (f32, Widget) {
     let Some(e) = embed::line_embed(block) else {
-        return card(window, ctx, "file-text", &crate::t!("live-image-error"), block);
+        return card(
+            window,
+            ctx,
+            "file-text",
+            &crate::t!("live-image-error"),
+            block,
+        );
     };
     let Some(vault) = ctx.vault else {
-        return card(window, ctx, "file-text", &crate::t!("live-embed-missing-note", name = e.target.as_str()), &e.target);
+        return card(
+            window,
+            ctx,
+            "file-text",
+            &crate::t!("live-embed-missing-note", name = e.target.as_str()),
+            &e.target,
+        );
     };
     let label = embed::note_link_body(&e.target, e.anchor.as_ref());
     let (built_gen, found) = {
         let v = vault.borrow();
         let found = match v.note_by_title(&e.target) {
-            None => Err(crate::t!("live-embed-missing-note", name = e.target.as_str())),
+            None => Err(crate::t!(
+                "live-embed-missing-note",
+                name = e.target.as_str()
+            )),
             Some(note) => embed::excerpt(&note.body, e.anchor.as_ref()).map_err(|err| match err {
                 embed::ExcerptError::NoHeading => crate::t!("live-embed-no-heading"),
                 embed::ExcerptError::NoBlock => crate::t!("live-embed-no-block"),
@@ -2870,10 +3034,25 @@ fn embed_widget(window: &Window, ctx: &LineCtx, block: &str) -> (f32, Widget) {
 fn math_widget(window: &Window, ctx: &LineCtx, block: &str) -> (f32, Widget) {
     let t = ctx.theme;
     let Some(latex) = embed::math_latex(block) else {
-        return card(window, ctx, "file-text", crate::i18n::tr("Fórmula vacía", "Empty formula"), block);
+        return card(
+            window,
+            ctx,
+            "file-text",
+            crate::i18n::tr("Fórmula vacía", "Empty formula"),
+            block,
+        );
     };
     let Some(vault) = ctx.vault else {
-        return card(window, ctx, "file-text", crate::i18n::tr("No se pudo renderizar la fórmula", "Could not render formula"), &latex);
+        return card(
+            window,
+            ctx,
+            "file-text",
+            crate::i18n::tr(
+                "No se pudo renderizar la fórmula",
+                "Could not render formula",
+            ),
+            &latex,
+        );
     };
     let colour = embed::hex_colour(t.tx.r, t.tx.g, t.tx.b);
     let key: context::MathKey = (
@@ -2907,7 +3086,10 @@ fn math_widget(window: &Window, ctx: &LineCtx, block: &str) -> (f32, Widget) {
                 window,
                 ctx,
                 "file-text",
-                &format!("{}: {msg}", crate::i18n::tr("Error en fórmula", "Formula error")),
+                &format!(
+                    "{}: {msg}",
+                    crate::i18n::tr("Error en fórmula", "Formula error")
+                ),
                 &latex,
             );
             w.1.vault_gen = Some(built_gen);
@@ -2923,7 +3105,11 @@ fn math_widget(window: &Window, ctx: &LineCtx, block: &str) -> (f32, Widget) {
             if let Some(wl) = shape_one(
                 window,
                 crate::i18n::tr("Renderizando fórmula…", "Rendering formula…"),
-                &label_runs(crate::i18n::tr("Renderizando fórmula…", "Rendering formula…"), t.tx3, &fonts::ui_name()),
+                &label_runs(
+                    crate::i18n::tr("Renderizando fórmula…", "Rendering formula…"),
+                    t.tx3,
+                    &fonts::ui_name(),
+                ),
                 12.5,
                 None,
             ) {
@@ -3188,7 +3374,9 @@ pub fn rewrite_image_width(src_line: &str, width: Option<u32>) -> String {
         let mut parts: Vec<&str> = inner.split('|').map(str::trim).collect();
         let target = parts.remove(0);
         if let Some(last) = parts.last() {
-            let is_dim = last.split('x').all(|s| !s.is_empty() && s.bytes().all(|b| b.is_ascii_digit()))
+            let is_dim = last
+                .split('x')
+                .all(|s| !s.is_empty() && s.bytes().all(|b| b.is_ascii_digit()))
                 && last.split('x').count() <= 2;
             if is_dim {
                 parts.pop();
@@ -3199,7 +3387,11 @@ pub fn rewrite_image_width(src_line: &str, width: Option<u32>) -> String {
             if parts.is_empty() {
                 return format!("![[{target}|{w_str}]]{}", &rest[end + 2..]);
             }
-            return format!("![[{target}|{}|{w_str}]]{}", parts.join("|"), &rest[end + 2..]);
+            return format!(
+                "![[{target}|{}|{w_str}]]{}",
+                parts.join("|"),
+                &rest[end + 2..]
+            );
         }
         return if parts.is_empty() {
             format!("![[{target}]]{}", &rest[end + 2..])
@@ -3434,6 +3626,8 @@ impl TextEditor {
     pub fn set_text(&mut self, text: &str, cx: &mut Context<Self>) {
         self.composition = None;
         self.marked_range = None;
+        self.selected_image = None;
+        self.selected_link = None;
         self.state.set_text(text);
         self.section_folds.clear();
         self.last_fold_text = self.state.text_arc();
@@ -3525,6 +3719,8 @@ impl TextEditor {
         if self.live != on {
             self.live = on;
             self.hover_memo = None;
+            self.selected_image = None;
+            self.selected_link = None;
             cx.notify();
         }
     }
@@ -3534,6 +3730,8 @@ impl TextEditor {
         if self.read_only != on {
             self.read_only = on;
             self.hover_memo = None;
+            self.selected_image = None;
+            self.selected_link = None;
             self.commit_composition();
             if on {
                 // Read mode opens at the top of the note, not at the caret of the source view.
@@ -3613,7 +3811,9 @@ impl TextEditor {
         _window: &mut Window,
         cx: &mut Context<Self>,
     ) {
-        if ev.keystroke.key.as_str() == "escape" && (self.selected_image.is_some() || self.selected_link.is_some()) {
+        if ev.keystroke.key.as_str() == "escape"
+            && (self.selected_image.is_some() || self.selected_link.is_some())
+        {
             self.selected_image = None;
             self.selected_link = None;
             cx.stop_propagation();
@@ -3788,7 +3988,10 @@ impl TextEditor {
 
     fn vim_yank_or_delete_line(&mut self, delete: bool, cx: &mut Context<Self>) {
         let text = self.state.text().to_string();
-        let cur = self.state.cursor().min(text.len());
+        let mut cur = self.state.cursor().min(text.len());
+        while cur > 0 && !text.is_char_boundary(cur) {
+            cur -= 1;
+        }
         let line_start = text[..cur].rfind('\n').map_or(0, |i| i + 1);
         let line_end = text[cur..].find('\n').map_or(text.len(), |i| cur + i);
         self.vim_yank = text[line_start..line_end].to_string();
@@ -4318,6 +4521,8 @@ impl TextEditor {
             return;
         }
         let (range, insert) = minimal_edit(&old, text);
+        self.selected_image = None;
+        self.selected_link = None;
         self.state.replace_range(
             range.start,
             range.end,
@@ -4522,7 +4727,8 @@ impl TextEditor {
                 } else if let Some(url) = self.url_under(link_idx) {
                     Some(SelectedLinkTarget::Url(url))
                 } else {
-                    self.md_link_under(link_idx).map(SelectedLinkTarget::Markdown)
+                    self.md_link_under(link_idx)
+                        .map(SelectedLinkTarget::Markdown)
                 };
                 if let Some(tgt) = target {
                     self.open_or_popup_link(tgt, ev.modifiers.shift, bx, by, cx);
@@ -5398,7 +5604,13 @@ impl Element for TextElement {
                         point(px(ox - 24.0), px(row_top)),
                         size(px(wrap_w + 48.0), px(line.height())),
                     );
-                    decos.push(fill(dim_bounds, Rgba { a: 0.62, ..theme.sheet }));
+                    decos.push(fill(
+                        dim_bounds,
+                        Rgba {
+                            a: 0.62,
+                            ..theme.sheet
+                        },
+                    ));
                 }
             }
             if let Some(w) = &line.widget {
@@ -5698,7 +5910,7 @@ impl Element for TextElement {
                 })
                 .collect();
             let mut links: Vec<(f32, f32, f32, f32, String)> = Vec::new();
-            let mut image_hits: Vec<(f32, f32, f32, f32, Arc<RenderImage>, String, Range<usize>)> = Vec::new();
+            let mut image_hits: Vec<ImageHit> = Vec::new();
             let mut jumps: Vec<(f32, f32, f32, f32, usize)> = Vec::new();
             for l in &layout.lines {
                 if let Some(w) = &l.widget {
@@ -5706,7 +5918,15 @@ impl Element for TextElement {
                         links.push((*x, l.top + *y, *lw, *lh, raw.clone()));
                     }
                     for ((x, y, iw, ih), img, label, src_range) in &w.image_hits {
-                        image_hits.push((*x, l.top + *y, *iw, *ih, img.clone(), label.clone(), src_range.clone()));
+                        image_hits.push((
+                            *x,
+                            l.top + *y,
+                            *iw,
+                            *ih,
+                            img.clone(),
+                            label.clone(),
+                            src_range.clone(),
+                        ));
                     }
                     for ((x, y, jw, jh), off) in &w.jumps {
                         jumps.push((*x, l.top + *y, *jw, *jh, *off));
@@ -6349,9 +6569,15 @@ impl TextEditor {
                         .text_size(px(11.0))
                         .text_color(t.tx3)
                         .child(if is_external {
-                            tr("Consejo: Shift + clic abre directo en el navegador", "Tip: Shift + click opens directly in browser")
+                            tr(
+                                "Consejo: Shift + clic abre directo en el navegador",
+                                "Tip: Shift + click opens directly in browser",
+                            )
                         } else {
-                            tr("Consejo: Shift + clic abre la nota directo", "Tip: Shift + click opens the note directly")
+                            tr(
+                                "Consejo: Shift + clic abre la nota directo",
+                                "Tip: Shift + click opens the note directly",
+                            )
                         }),
                 )
                 .child(
@@ -6380,7 +6606,9 @@ impl TextEditor {
                                     MouseButton::Left,
                                     cx.listener(move |this, _: &MouseDownEvent, _, cx| {
                                         cx.stop_propagation();
-                                        cx.write_to_clipboard(ClipboardItem::new_string(target_copy.clone()));
+                                        cx.write_to_clipboard(ClipboardItem::new_string(
+                                            target_copy.clone(),
+                                        ));
                                         this.selected_link = None;
                                         cx.notify();
                                     }),
@@ -6399,7 +6627,11 @@ impl TextEditor {
                                 .gap(px(4.0))
                                 .text_size(px(11.5))
                                 .text_color(t.ac_on)
-                                .child(icon(if is_external { "globe" } else { "eye" }, 12.0, t.ac_on))
+                                .child(icon(
+                                    if is_external { "globe" } else { "eye" },
+                                    12.0,
+                                    t.ac_on,
+                                ))
                                 .child(if is_external {
                                     tr("Abrir enlace", "Open Link")
                                 } else {
@@ -6425,7 +6657,10 @@ impl TextEditor {
 impl TextEditor {
     /// Renders the accent border frame, floating action toolbar, and optional dropdown code editor
     /// for the currently selected image box in Live mode.
-    fn render_selected_image_overlay(&mut self, cx: &mut Context<Self>) -> Option<gpui::AnyElement> {
+    fn render_selected_image_overlay(
+        &mut self,
+        cx: &mut Context<Self>,
+    ) -> Option<gpui::AnyElement> {
         use crate::i18n::tr;
         use crate::ui::icons::icon;
         let sel = self.selected_image.as_ref()?;
@@ -6438,7 +6673,10 @@ impl TextEditor {
         let editing_code = sel.editing_code;
         let code_input = sel.code_input.clone();
 
-        let chip = |id_s: &'static str, lbl: &'static str, width_opt: Option<u32>, cx: &mut Context<Self>| {
+        let chip = |id_s: &'static str,
+                    lbl: &'static str,
+                    width_opt: Option<u32>,
+                    cx: &mut Context<Self>| {
             div()
                 .id(id_s)
                 .cursor_pointer()
@@ -6677,6 +6915,16 @@ impl TextEditor {
         }) else {
             return;
         };
+        let text = self.state.text();
+        if range.start > range.end
+            || range.end > text.len()
+            || !text.is_char_boundary(range.start)
+            || !text.is_char_boundary(range.end)
+        {
+            self.selected_image = None;
+            cx.notify();
+            return;
+        }
         let end = range.start + new_code.len();
         let cur = self.state.cursor();
         self.state.replace_range(
@@ -6696,7 +6944,19 @@ impl TextEditor {
         let Some(range) = self.selected_image.as_ref().map(|s| s.src_range.clone()) else {
             return;
         };
-        let Some(old) = self.state.text().get(range.clone()).map(str::to_string) else {
+        let text = self.state.text();
+        if range.start > range.end
+            || range.end > text.len()
+            || !text.is_char_boundary(range.start)
+            || !text.is_char_boundary(range.end)
+        {
+            self.selected_image = None;
+            cx.notify();
+            return;
+        }
+        let Some(old) = text.get(range.clone()).map(str::to_string) else {
+            self.selected_image = None;
+            cx.notify();
             return;
         };
         let updated = rewrite_image_width(&old, width);
@@ -6725,6 +6985,14 @@ impl TextEditor {
             return;
         };
         let text = self.state.text();
+        if range.start > range.end
+            || range.end > text.len()
+            || !text.is_char_boundary(range.start)
+            || !text.is_char_boundary(range.end)
+        {
+            cx.notify();
+            return;
+        }
         let del_end = if text.as_bytes().get(range.end) == Some(&b'\n') {
             range.end + 1
         } else {
@@ -6752,11 +7020,26 @@ mod tests {
 
     #[test]
     fn rewrite_image_width_updates_wiki_md_and_html() {
-        assert_eq!(rewrite_image_width("![[pic.png]]", Some(450)), "![[pic.png|450]]");
-        assert_eq!(rewrite_image_width("![[pic.png|300]]", Some(650)), "![[pic.png|650]]");
-        assert_eq!(rewrite_image_width("![[pic.png|300x200]]", None), "![[pic.png]]");
-        assert_eq!(rewrite_image_width("![alt](a.png)", Some(250)), "![alt|250](a.png)");
-        assert_eq!(rewrite_image_width("![alt|300](a.png)", None), "![alt](a.png)");
+        assert_eq!(
+            rewrite_image_width("![[pic.png]]", Some(450)),
+            "![[pic.png|450]]"
+        );
+        assert_eq!(
+            rewrite_image_width("![[pic.png|300]]", Some(650)),
+            "![[pic.png|650]]"
+        );
+        assert_eq!(
+            rewrite_image_width("![[pic.png|300x200]]", None),
+            "![[pic.png]]"
+        );
+        assert_eq!(
+            rewrite_image_width("![alt](a.png)", Some(250)),
+            "![alt|250](a.png)"
+        );
+        assert_eq!(
+            rewrite_image_width("![alt|300](a.png)", None),
+            "![alt](a.png)"
+        );
         assert_eq!(
             rewrite_image_width(r#"<img src="a.png" width="200" />"#, Some(450)),
             r#"<img src="a.png" width="450" />"#

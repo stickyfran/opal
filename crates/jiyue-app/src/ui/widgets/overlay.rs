@@ -301,9 +301,13 @@ pub fn confirm_dialog(
         .text_color(t.tx2)
         .child(SharedString::from(message.to_string()));
     let footer = vec![
-        button(t, crate::i18n::tr("Cancelar", "Cancel"), ButtonKind::Secondary, None, move |e, w, cx| {
-            cancel_btn(e, w, cx)
-        })
+        button(
+            t,
+            crate::i18n::tr("Cancelar", "Cancel"),
+            ButtonKind::Secondary,
+            None,
+            move |e, w, cx| cancel_btn(e, w, cx),
+        )
         .into_any_element(),
         button(
             t,

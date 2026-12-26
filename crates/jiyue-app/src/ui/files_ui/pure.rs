@@ -47,10 +47,9 @@ pub fn invalid_reason_zh(reason: &str) -> &'static str {
             "El nombre no puede empezar por /",
             "Name cannot start with /",
         ),
-        "relative segment" => crate::i18n::tr(
-            "El nombre no puede ser . ni ..",
-            "Name cannot be . or ..",
-        ),
+        "relative segment" => {
+            crate::i18n::tr("El nombre no puede ser . ni ..", "Name cannot be . or ..")
+        }
         "name longer than 200 bytes" => crate::i18n::tr(
             "El nombre es demasiado largo (máx. 200 bytes)",
             "Name is too long (max 200 bytes)",
@@ -264,9 +263,24 @@ pub enum Act {
 pub fn batch_menu_rows() -> Vec<(MenuItem, Option<Act>)> {
     let mut rows = vec![
         row(&crate::t!("menu-move-to"), "folder", None, Act::BatchMove),
-        row(&crate::t!("menu-bookmark-toggle"), "bookmark", None, Act::BatchBookmark),
-        row(&crate::t!("menu-copy-path"), "copy", None, Act::BatchCopyPath),
-        row(&crate::t!("menu-reveal-file"), "folder-open", None, Act::BatchReveal),
+        row(
+            &crate::t!("menu-bookmark-toggle"),
+            "bookmark",
+            None,
+            Act::BatchBookmark,
+        ),
+        row(
+            &crate::t!("menu-copy-path"),
+            "copy",
+            None,
+            Act::BatchCopyPath,
+        ),
+        row(
+            &crate::t!("menu-reveal-file"),
+            "folder-open",
+            None,
+            Act::BatchReveal,
+        ),
         sep(),
     ];
     let (delete, act) = row(
@@ -288,8 +302,18 @@ pub fn menu_rows(target: &Target) -> Vec<(MenuItem, Option<Act>)> {
                 parent_of(path).to_string()
             };
             let mut rows = vec![
-                row(&crate::t!("menu-new-note"), "file-plus", None, Act::NewNote(dir.clone())),
-                row(&crate::t!("menu-new-folder"), "folder-plus", None, Act::NewFolder(dir)),
+                row(
+                    &crate::t!("menu-new-note"),
+                    "file-plus",
+                    None,
+                    Act::NewNote(dir.clone()),
+                ),
+                row(
+                    &crate::t!("menu-new-folder"),
+                    "folder-plus",
+                    None,
+                    Act::NewFolder(dir),
+                ),
                 sep(),
                 row(
                     &crate::t!("menu-rename"),
@@ -541,7 +565,10 @@ mod tests {
 
     #[test]
     fn invalid_names_get_chinese_hints() {
-        assert_eq!(validate_item_name("  ").unwrap_err(), "Name cannot be empty");
+        assert_eq!(
+            validate_item_name("  ").unwrap_err(),
+            "Name cannot be empty"
+        );
         assert_eq!(
             validate_item_name("a/b").unwrap_err(),
             "Name cannot contain \\ / : * ? \" < > |"
@@ -633,11 +660,11 @@ mod tests {
         );
         assert_eq!(
             move_target("a", true, "a/sub"),
-            MoveCheck::Invalid("不能移动到它自己的子文件夹中".into())
+            MoveCheck::Invalid("Cannot move a folder into itself".into())
         );
         assert_eq!(
             move_target("a", true, "a"),
-            MoveCheck::Invalid("不能移动到它自己的子文件夹中".into())
+            MoveCheck::Invalid("Cannot move a folder into itself".into())
         );
         assert_eq!(move_target("a", true, "b"), MoveCheck::Move("b/a".into()));
         // A file whose name starts like a folder is not inside it.
@@ -656,8 +683,8 @@ mod tests {
         assert_eq!(
             labels(&file),
             vec![
-                "新建笔记",
-                "新建文件夹",
+                "New Note",
+                "New Folder",
                 "-",
                 "Rename",
                 "Move To…",
@@ -700,7 +727,7 @@ mod tests {
             trash_row_texts(&entry, 0),
             (
                 "想法/a.md".to_string(),
-                "删除于 2026-11-04 12:30".to_string()
+                "Deleted 2026-11-04 12:30".to_string()
             )
         );
     }

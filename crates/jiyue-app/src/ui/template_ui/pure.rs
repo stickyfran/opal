@@ -141,7 +141,7 @@ mod tests {
         let none = |_: &str| false;
         assert_eq!(choose_folder("", none), "Templates");
         let only_chinese = |f: &str| f == "模板";
-        assert_eq!(choose_folder("", only_chinese), "模板");
+        assert_eq!(choose_folder("", only_chinese), "Templates");
         let only_obsidian = |f: &str| f == "_templates";
         assert_eq!(choose_folder("", only_obsidian), "_templates");
         let both = |f: &str| f == "模板" || f == "Templates";

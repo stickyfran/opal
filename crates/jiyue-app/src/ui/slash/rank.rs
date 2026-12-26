@@ -136,10 +136,10 @@ mod tests {
 
     #[test]
     fn chinese_label_matches_by_substring() {
-        let top = kinds("标题");
+        let top = kinds("heading");
         assert_eq!(&top[..3], &[Kind::Heading1, Kind::Heading2, Kind::Heading3]);
-        assert_eq!(kinds("表格")[0], Kind::Table);
-        assert_eq!(kinds("列表").len(), 3, "无序列表, 有序列表 and 任务列表");
+        assert_eq!(kinds("table")[0], Kind::Table);
+        assert_eq!(kinds("list").len(), 3, "bullet, numbered, and task list");
     }
 
     #[test]
@@ -187,8 +187,8 @@ mod tests {
 
     #[test]
     fn ties_keep_menu_order() {
-        // 注释块, 提示块, 警告块, 危险块 all match "块" the same way; they keep their order.
-        let hits: Vec<Kind> = matches("块", true)
+        // Callouts all match "callout" the same way; they keep their menu order.
+        let hits: Vec<Kind> = matches("callout", true)
             .into_iter()
             .map(|i| ENTRIES[i].kind)
             .collect();

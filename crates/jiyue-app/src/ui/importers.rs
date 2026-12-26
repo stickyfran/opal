@@ -12,8 +12,8 @@ use std::io::Write;
 use std::path::Path;
 
 use gpui::{
-    AnyElement, Context, FontWeight, MouseButton, PathPromptOptions, SharedString, div,
-    prelude::*, px,
+    AnyElement, Context, FontWeight, MouseButton, PathPromptOptions, SharedString, div, prelude::*,
+    px,
 };
 use serde_json::Value;
 
@@ -219,12 +219,21 @@ pub fn csv_to_markdown_table(csv: &str) -> String {
         return String::new();
     }
     let parse_row = |line: &str| -> Vec<String> {
-        line.split(',').map(|c| c.trim().trim_matches('"').to_string()).collect()
+        line.split(',')
+            .map(|c| c.trim().trim_matches('"').to_string())
+            .collect()
     };
     let headers = parse_row(lines[0]);
     let mut out = vec![
         format!("| {} |", headers.join(" | ")),
-        format!("| {} |", headers.iter().map(|_| "---").collect::<Vec<_>>().join(" | ")),
+        format!(
+            "| {} |",
+            headers
+                .iter()
+                .map(|_| "---")
+                .collect::<Vec<_>>()
+                .join(" | ")
+        ),
     ];
     for line in lines.iter().skip(1) {
         let cells = parse_row(line);
@@ -235,7 +244,11 @@ pub fn csv_to_markdown_table(csv: &str) -> String {
 
 pub fn convert_keep_json(json_str: &str) -> Option<(String, String)> {
     let v: Value = serde_json::from_str(json_str).ok()?;
-    let title = v.get("title").and_then(Value::as_str).unwrap_or("Keep Note").trim();
+    let title = v
+        .get("title")
+        .and_then(Value::as_str)
+        .unwrap_or("Keep Note")
+        .trim();
     let title = if title.is_empty() { "Keep Note" } else { title };
     let tags: Vec<&str> = v
         .get("labels")
@@ -261,8 +274,15 @@ pub fn convert_keep_json(json_str: &str) -> Option<(String, String)> {
     }
     if let Some(items) = v.get("listContent").and_then(Value::as_array) {
         for item in items {
-            let checked = item.get("isChecked").and_then(Value::as_bool).unwrap_or(false);
-            let txt = item.get("text").and_then(Value::as_str).unwrap_or("").trim();
+            let checked = item
+                .get("isChecked")
+                .and_then(Value::as_bool)
+                .unwrap_or(false);
+            let txt = item
+                .get("text")
+                .and_then(Value::as_str)
+                .unwrap_or("")
+                .trim();
             md.push_str(&format!("- [{}] {txt}\n", if checked { "x" } else { " " }));
         }
     }
@@ -341,7 +361,11 @@ fn safe_filename(title: &str) -> String {
         })
         .collect();
     let t = cleaned.trim();
-    if t.is_empty() { "Imported".into() } else { t.to_string() }
+    if t.is_empty() {
+        "Imported".into()
+    } else {
+        t.to_string()
+    }
 }
 
 #[derive(Clone, Debug, Default)]
@@ -361,7 +385,12 @@ pub fn open_importers(app: &mut RustdianApp, cx: &mut Context<RustdianApp>) {
     cx.notify();
 }
 
-fn import_picked_file(app: &mut RustdianApp, src: &Path, kind: &str, cx: &mut Context<RustdianApp>) {
+fn import_picked_file(
+    app: &mut RustdianApp,
+    src: &Path,
+    kind: &str,
+    cx: &mut Context<RustdianApp>,
+) {
     let dest_dir = app.vault.root_dir.join("Imported");
     let _ = fs::create_dir_all(&dest_dir);
     let mut written = 0usize;
@@ -370,7 +399,8 @@ fn import_picked_file(app: &mut RustdianApp, src: &Path, kind: &str, cx: &mut Co
         "enex" => {
             if let Ok(xml) = fs::read_to_string(src) {
                 for (title, md) in convert_enex(&xml) {
-                    if fs::write(dest_dir.join(format!("{}.md", safe_filename(&title))), md).is_ok() {
+                    if fs::write(dest_dir.join(format!("{}.md", safe_filename(&title))), md).is_ok()
+                    {
                         written += 1;
                     }
                 }
@@ -387,7 +417,8 @@ fn import_picked_file(app: &mut RustdianApp, src: &Path, kind: &str, cx: &mut Co
         "roam" => {
             if let Ok(raw) = fs::read_to_string(src) {
                 for (title, md) in convert_roam_json(&raw) {
-                    if fs::write(dest_dir.join(format!("{}.md", safe_filename(&title))), md).is_ok() {
+                    if fs::write(dest_dir.join(format!("{}.md", safe_filename(&title))), md).is_ok()
+                    {
                         written += 1;
                     }
                 }
@@ -395,7 +426,10 @@ fn import_picked_file(app: &mut RustdianApp, src: &Path, kind: &str, cx: &mut Co
         }
         "csv" => {
             if let Ok(raw) = fs::read_to_string(src) {
-                let stem = src.file_stem().map(|s| s.to_string_lossy().to_string()).unwrap_or_else(|| "table".into());
+                let stem = src
+                    .file_stem()
+                    .map(|s| s.to_string_lossy().to_string())
+                    .unwrap_or_else(|| "table".into());
                 let md = format!("# {stem}\n\n{}", csv_to_markdown_table(&raw));
                 if fs::write(dest_dir.join(format!("{}.md", safe_filename(&stem))), md).is_ok() {
                     written = 1;
@@ -404,7 +438,10 @@ fn import_picked_file(app: &mut RustdianApp, src: &Path, kind: &str, cx: &mut Co
         }
         "html" => {
             if let Ok(raw) = fs::read_to_string(src) {
-                let stem = src.file_stem().map(|s| s.to_string_lossy().to_string()).unwrap_or_else(|| "page".into());
+                let stem = src
+                    .file_stem()
+                    .map(|s| s.to_string_lossy().to_string())
+                    .unwrap_or_else(|| "page".into());
                 let md = html_to_markdown(&raw);
                 if fs::write(dest_dir.join(format!("{}.md", safe_filename(&stem))), md).is_ok() {
                     written = 1;
@@ -432,7 +469,13 @@ fn import_picked_file(app: &mut RustdianApp, src: &Path, kind: &str, cx: &mut Co
 
     if written > 0 {
         app.vault.reload_from_disk(&[], &[]);
-        let msg = format!("{written} {}", crate::i18n::tr("notas importadas en Imported/", "notes imported into Imported/"));
+        let msg = format!(
+            "{written} {}",
+            crate::i18n::tr(
+                "notas importadas en Imported/",
+                "notes imported into Imported/"
+            )
+        );
         app.importers.last_status = Some(msg.clone());
         app.toast(ToastKind::Success, msg);
     } else {
@@ -450,15 +493,31 @@ pub fn render_overlay(app: &RustdianApp, cx: &mut Context<RustdianApp>) -> AnyEl
 
     let formats = [
         ("enex", tr("Evernote (.enex)", "Evernote (.enex)"), false),
-        ("keep", tr("Google Keep (.json)", "Google Keep (.json)"), false),
-        ("roam", tr("Roam Research (.json)", "Roam Research (.json)"), false),
-        ("notion", tr("Carpeta Notion (.md)", "Notion Folder (.md)"), true),
+        (
+            "keep",
+            tr("Google Keep (.json)", "Google Keep (.json)"),
+            false,
+        ),
+        (
+            "roam",
+            tr("Roam Research (.json)", "Roam Research (.json)"),
+            false,
+        ),
+        (
+            "notion",
+            tr("Carpeta Notion (.md)", "Notion Folder (.md)"),
+            true,
+        ),
         ("csv", tr("Tabla CSV (.csv)", "CSV Table (.csv)"), false),
-        ("html", tr("Página HTML (.html)", "HTML Page (.html)"), false),
+        (
+            "html",
+            tr("Página HTML (.html)", "HTML Page (.html)"),
+            false,
+        ),
     ];
 
     let mut grid = div().flex().flex_col().gap(px(10.0)).p(px(20.0));
-    for (_i, (kind, label, is_dir)) in formats.iter().enumerate() {
+    for (kind, label, is_dir) in &formats {
         let kind_owned = kind.to_string();
         let pick_dirs = *is_dir;
         grid = grid.child(
@@ -478,15 +537,15 @@ pub fn render_overlay(app: &RustdianApp, cx: &mut Context<RustdianApp>) -> AnyEl
                         .child(SharedString::from(label.to_string())),
                 )
                 .child(button(
-&t,
-if pick_dirs {
+                    &t,
+                    if pick_dirs {
                         tr("Elegir carpeta", "Choose Folder")
                     } else {
                         tr("Elegir archivo", "Choose File")
                     },
-ButtonKind::Secondary,
-Some("folder-open"),
-cx.listener(move |_, _, _, cx| {
+                    ButtonKind::Secondary,
+                    Some("folder-open"),
+                    cx.listener(move |_, _, _, cx| {
                         let rx = cx.prompt_for_paths(PathPromptOptions {
                             files: !pick_dirs,
                             directories: pick_dirs,
@@ -505,7 +564,7 @@ cx.listener(move |_, _, _, cx| {
                         })
                         .detach();
                     }),
-)),
+                )),
         );
     }
 
@@ -526,25 +585,31 @@ cx.listener(move |_, _, _, cx| {
                     .text_size(px(13.0))
                     .font_weight(FontWeight::SEMIBOLD)
                     .text_color(t.tx)
-                    .child(tr("Exportar bóveda completa como ZIP", "Export Whole Vault as ZIP")),
+                    .child(tr(
+                        "Exportar bóveda completa como ZIP",
+                        "Export Whole Vault as ZIP",
+                    )),
             )
             .child(button(
-&t,
-tr("Exportar .zip", "Export .zip"),
-ButtonKind::Primary,
-Some("download"),
-cx.listener(|this, _, _, cx| {
+                &t,
+                tr("Exportar .zip", "Export .zip"),
+                ButtonKind::Primary,
+                Some("download"),
+                cx.listener(|this, _, _, cx| {
                     let dest = this.vault.root_dir.join("opal-vault-export.zip");
                     match export_vault_zip(&this.vault.root_dir, &dest) {
                         Ok(n) => this.toast(
                             ToastKind::Success,
-                            format!("{n} {} -> opal-vault-export.zip", tr("archivos guardados", "files saved")),
+                            format!(
+                                "{n} {} -> opal-vault-export.zip",
+                                tr("archivos guardados", "files saved")
+                            ),
                         ),
                         Err(e) => this.toast(ToastKind::Error, format!("{e}")),
                     }
                     cx.notify();
                 }),
-)),
+            )),
     );
 
     if let Some(status) = &app.importers.last_status {
@@ -589,15 +654,15 @@ cx.listener(|this, _, _, cx| {
                         ),
                 )
                 .child(button(
-&t,
-tr("Cerrar", "Close"),
-ButtonKind::Ghost,
-Some("x"),
-cx.listener(|this, _, _, cx| {
+                    &t,
+                    tr("Cerrar", "Close"),
+                    ButtonKind::Ghost,
+                    Some("x"),
+                    cx.listener(|this, _, _, cx| {
                         this.importers.close();
                         cx.notify();
                     }),
-)),
+                )),
         )
         .child(grid)
         .into_any_element()
@@ -623,7 +688,8 @@ mod tests {
         assert_eq!(kt, "Shop");
         assert!(km.contains("- [x] Milk"));
 
-        let roam = r#"[{"title":"Daily","children":[{"string":"Top","children":[{"string":"Sub"}]}]}]"#;
+        let roam =
+            r#"[{"title":"Daily","children":[{"string":"Top","children":[{"string":"Sub"}]}]}]"#;
         let r_pages = convert_roam_json(roam);
         assert_eq!(r_pages.len(), 1);
         assert!(r_pages[0].1.contains("  - Sub"));

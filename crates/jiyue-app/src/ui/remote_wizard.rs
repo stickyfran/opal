@@ -314,16 +314,16 @@ fn git_cmd(token: &str) -> Command {
     let mut cmd = Command::new("git");
     cmd.env("GIT_TERMINAL_PROMPT", "0");
     if !token.trim().is_empty() {
-        cmd.arg("-c")
-            .arg(format!("http.extraheader={}", encode_basic_auth_header(token.trim())));
+        cmd.arg("-c").arg(format!(
+            "http.extraheader={}",
+            encode_basic_auth_header(token.trim())
+        ));
     }
     cmd
 }
 
 fn run_git(cmd: &mut Command, context: &str) -> Result<String, String> {
-    let out = cmd
-        .output()
-        .map_err(|e| format!("{context}: {e}"))?;
+    let out = cmd.output().map_err(|e| format!("{context}: {e}"))?;
     if out.status.success() {
         Ok(String::from_utf8_lossy(&out.stdout).trim().to_string())
     } else {
@@ -418,9 +418,13 @@ fn git_link_and_sync(
     };
 
     let mut pull = git_cmd(token);
-    pull.arg("-C")
-        .arg(vault_root)
-        .args(["pull", "--rebase", "--autostash", "origin", &target_branch]);
+    pull.arg("-C").arg(vault_root).args([
+        "pull",
+        "--rebase",
+        "--autostash",
+        "origin",
+        &target_branch,
+    ]);
     let _ = run_git(&mut pull, "git pull");
 
     if pull_only {
@@ -567,7 +571,11 @@ fn webdav_import(
     let mut count = 0usize;
     for entry in entries {
         let rel = entry.path.trim_start_matches('/');
-        if rel.is_empty() || rel.ends_with('/') || rel.starts_with(".jiyue/") || rel.starts_with(".git/") {
+        if rel.is_empty()
+            || rel.ends_with('/')
+            || rel.starts_with(".jiyue/")
+            || rel.starts_with(".git/")
+        {
             continue;
         }
         let data = store.get(&entry.path, None).map_err(|e| e.to_string())?;
@@ -585,7 +593,19 @@ fn webdav_import(
 // Actions invoked from modal buttons
 // ---------------------------------------------------------------------------
 
-fn read_inputs(app: &RustdianApp, cx: &Context<RustdianApp>) -> Option<(String, String, String, String, String, String, String, String, String)> {
+type WizardInputValues = (
+    String,
+    String,
+    String,
+    String,
+    String,
+    String,
+    String,
+    String,
+    String,
+);
+
+fn read_inputs(app: &RustdianApp, cx: &Context<RustdianApp>) -> Option<WizardInputValues> {
     let i = app.remote_wizard.inputs.as_ref()?;
     Some((
         i.git_url.read(cx).text(),
@@ -604,8 +624,17 @@ fn run_primary(app: &mut RustdianApp, pull_only: bool, cx: &mut Context<Rustdian
     if app.remote_wizard.busy {
         return;
     }
-    let Some((git_url, git_branch, git_token, dav_url, dav_user, dav_pass, dav_root, local_dest, import_folder)) =
-        read_inputs(app, cx)
+    let Some((
+        git_url,
+        git_branch,
+        git_token,
+        dav_url,
+        dav_user,
+        dav_pass,
+        dav_root,
+        local_dest,
+        import_folder,
+    )) = read_inputs(app, cx)
     else {
         return;
     };
@@ -670,7 +699,13 @@ fn run_primary(app: &mut RustdianApp, pull_only: bool, cx: &mut Context<Rustdian
         }
         (WizardProtocol::Git, WizardAction::Import) => {
             let task = cx.background_executor().spawn(async move {
-                git_import(&git_url, &git_branch, &git_token, &vault_root, &import_folder)
+                git_import(
+                    &git_url,
+                    &git_branch,
+                    &git_token,
+                    &vault_root,
+                    &import_folder,
+                )
             });
             cx.spawn(async move |this, cx| {
                 let res = task.await;
@@ -718,7 +753,8 @@ fn run_primary(app: &mut RustdianApp, pull_only: bool, cx: &mut Context<Rustdian
             cx.notify();
         }
         (WizardProtocol::WebDav, WizardAction::LinkAndSync) => {
-            let res = webdav_configure_vault(&vault_root, &dav_url, &dav_user, &dav_pass, &dav_root);
+            let res =
+                webdav_configure_vault(&vault_root, &dav_url, &dav_user, &dav_pass, &dav_root);
             app.remote_wizard.busy = false;
             match res {
                 Ok(cfg) => {
@@ -738,7 +774,14 @@ fn run_primary(app: &mut RustdianApp, pull_only: bool, cx: &mut Context<Rustdian
         }
         (WizardProtocol::WebDav, WizardAction::Import) => {
             let task = cx.background_executor().spawn(async move {
-                webdav_import(&dav_url, &dav_user, &dav_pass, &dav_root, &vault_root, &import_folder)
+                webdav_import(
+                    &dav_url,
+                    &dav_user,
+                    &dav_pass,
+                    &dav_root,
+                    &vault_root,
+                    &import_folder,
+                )
             });
             cx.spawn(async move |this, cx| {
                 let res = task.await;
@@ -776,7 +819,10 @@ fn run_webdav_test(app: &mut RustdianApp, cx: &mut Context<RustdianApp>) {
     };
     app.remote_wizard.busy = true;
     app.remote_wizard.error = None;
-    app.remote_wizard.status = Some(crate::i18n::trs("Probando conexión…", "Testing connection…"));
+    app.remote_wizard.status = Some(crate::i18n::trs(
+        "Probando conexión…",
+        "Testing connection…",
+    ));
     cx.notify();
     let task = cx
         .background_executor()
@@ -949,16 +995,50 @@ pub fn render_overlay(app: &RustdianApp, cx: &mut Context<RustdianApp>) -> AnyEl
         match protocol {
             WizardProtocol::Git => {
                 body = body
-                    .child(field_row(&t, crate::i18n::tr("URL del repositorio Git", "Git repository URL"), inputs.git_url.clone()))
-                    .child(field_row(&t, crate::i18n::tr("Rama (opcional, ej. main)", "Branch (optional, e.g. main)"), inputs.git_branch.clone()))
-                    .child(field_row(&t, crate::i18n::tr("Token de acceso / PAT (opcional, no se guarda en .git)", "Access Token / PAT (optional, never stored in .git)"), inputs.git_token.clone()));
+                    .child(field_row(
+                        &t,
+                        crate::i18n::tr("URL del repositorio Git", "Git repository URL"),
+                        inputs.git_url.clone(),
+                    ))
+                    .child(field_row(
+                        &t,
+                        crate::i18n::tr(
+                            "Rama (opcional, ej. main)",
+                            "Branch (optional, e.g. main)",
+                        ),
+                        inputs.git_branch.clone(),
+                    ))
+                    .child(field_row(
+                        &t,
+                        crate::i18n::tr(
+                            "Token de acceso / PAT (opcional, no se guarda en .git)",
+                            "Access Token / PAT (optional, never stored in .git)",
+                        ),
+                        inputs.git_token.clone(),
+                    ));
             }
             WizardProtocol::WebDav => {
                 body = body
-                    .child(field_row(&t, crate::i18n::tr("URL del servidor WebDAV", "WebDAV server URL"), inputs.dav_url.clone()))
-                    .child(field_row(&t, crate::i18n::tr("Usuario", "Username"), inputs.dav_user.clone()))
-                    .child(field_row(&t, crate::i18n::tr("Contraseña", "Password"), inputs.dav_pass.clone()))
-                    .child(field_row(&t, crate::i18n::tr("Carpeta remota", "Remote directory"), inputs.dav_root.clone()));
+                    .child(field_row(
+                        &t,
+                        crate::i18n::tr("URL del servidor WebDAV", "WebDAV server URL"),
+                        inputs.dav_url.clone(),
+                    ))
+                    .child(field_row(
+                        &t,
+                        crate::i18n::tr("Usuario", "Username"),
+                        inputs.dav_user.clone(),
+                    ))
+                    .child(field_row(
+                        &t,
+                        crate::i18n::tr("Contraseña", "Password"),
+                        inputs.dav_pass.clone(),
+                    ))
+                    .child(field_row(
+                        &t,
+                        crate::i18n::tr("Carpeta remota", "Remote directory"),
+                        inputs.dav_root.clone(),
+                    ));
             }
         }
         match action {
@@ -970,14 +1050,18 @@ pub fn render_overlay(app: &RustdianApp, cx: &mut Context<RustdianApp>) -> AnyEl
                         .items_end()
                         .gap(px(8.0))
                         .w_full()
-                        .child(div().flex_1().child(field_row(&t, crate::i18n::tr("Carpeta local destino", "Local destination folder"), inputs.local_dest.clone())))
+                        .child(div().flex_1().child(field_row(
+                            &t,
+                            crate::i18n::tr("Carpeta local destino", "Local destination folder"),
+                            inputs.local_dest.clone(),
+                        )))
                         .child(button(
                             &t,
                             crate::i18n::tr("Explorar…", "Browse…"),
                             ButtonKind::Secondary,
                             Some("folder-open"),
                             move |_, _, cx| {
-                                me_browse.update(cx, |app, cx| pick_dest_folder(app, cx));
+                                me_browse.update(cx, pick_dest_folder);
                             },
                         )),
                 );
@@ -985,7 +1069,10 @@ pub fn render_overlay(app: &RustdianApp, cx: &mut Context<RustdianApp>) -> AnyEl
             WizardAction::Import => {
                 body = body.child(field_row(
                     &t,
-                    crate::i18n::tr("Subcarpeta destino en esta bóveda", "Destination subfolder in this vault"),
+                    crate::i18n::tr(
+                        "Subcarpeta destino en esta bóveda",
+                        "Destination subfolder in this vault",
+                    ),
                     inputs.import_folder.clone(),
                 ));
             }
@@ -1009,7 +1096,10 @@ pub fn render_overlay(app: &RustdianApp, cx: &mut Context<RustdianApp>) -> AnyEl
             div()
                 .p(px(8.0))
                 .rounded(px(6.0))
-                .bg(gpui::Rgba { a: 0.14, ..t.danger })
+                .bg(gpui::Rgba {
+                    a: 0.14,
+                    ..t.danger
+                })
                 .text_size(px(12.5))
                 .text_color(t.danger)
                 .child(SharedString::from(err.clone())),
@@ -1020,10 +1110,18 @@ pub fn render_overlay(app: &RustdianApp, cx: &mut Context<RustdianApp>) -> AnyEl
         crate::i18n::tr("Procesando…", "Working…")
     } else {
         match (action, protocol) {
-            (WizardAction::NewVault, WizardProtocol::Git) => crate::i18n::tr("Clonar y abrir", "Clone & Open"),
-            (WizardAction::NewVault, WizardProtocol::WebDav) => crate::i18n::tr("Conectar y abrir", "Connect & Open"),
-            (WizardAction::LinkAndSync, WizardProtocol::Git) => crate::i18n::tr("Vincular y sincronizar", "Link & Sync"),
-            (WizardAction::LinkAndSync, WizardProtocol::WebDav) => crate::i18n::tr("Guardar y sincronizar", "Save & Sync"),
+            (WizardAction::NewVault, WizardProtocol::Git) => {
+                crate::i18n::tr("Clonar y abrir", "Clone & Open")
+            }
+            (WizardAction::NewVault, WizardProtocol::WebDav) => {
+                crate::i18n::tr("Conectar y abrir", "Connect & Open")
+            }
+            (WizardAction::LinkAndSync, WizardProtocol::Git) => {
+                crate::i18n::tr("Vincular y sincronizar", "Link & Sync")
+            }
+            (WizardAction::LinkAndSync, WizardProtocol::WebDav) => {
+                crate::i18n::tr("Guardar y sincronizar", "Save & Sync")
+            }
             (WizardAction::Import, _) => crate::i18n::tr("Importar archivos", "Import Files"),
         }
     };
@@ -1054,7 +1152,7 @@ pub fn render_overlay(app: &RustdianApp, cx: &mut Context<RustdianApp>) -> AnyEl
                 ButtonKind::Secondary,
                 Some("refresh"),
                 move |_, _, cx| {
-                    me_test.update(cx, |app, cx| run_webdav_test(app, cx));
+                    me_test.update(cx, run_webdav_test);
                 },
             )
             .into_any_element(),

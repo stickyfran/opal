@@ -95,11 +95,17 @@ pub struct History {
 /// Opens the dialog for the active note and lists its versions in the background.
 pub fn open(app: &mut RustdianApp, cx: &mut Context<RustdianApp>) {
     let Some(path) = app.active_path().map(str::to_owned) else {
-        app.toast(ToastKind::Info, crate::i18n::tr("No hay nota abierta", "No open note"));
+        app.toast(
+            ToastKind::Info,
+            crate::i18n::tr("No hay nota abierta", "No open note"),
+        );
         return;
     };
     if !app.ext.sync.saved.enabled {
-        app.toast(ToastKind::Info, crate::i18n::tr("Sincronización desactivada", "Sync disabled"));
+        app.toast(
+            ToastKind::Info,
+            crate::i18n::tr("Sincronización desactivada", "Sync disabled"),
+        );
         return;
     }
     app.ext.sync.history = History {
@@ -176,7 +182,11 @@ pub fn select(app: &mut RustdianApp, index: usize, cx: &mut Context<RustdianApp>
     h.diff.clear();
     h.note.clear();
     if row.is_delete_marker {
-        h.note = crate::i18n::tr("Es un marcador de borrado; no hay contenido.", "This is a delete marker with no content to restore.").into();
+        h.note = crate::i18n::tr(
+            "Es un marcador de borrado; no hay contenido.",
+            "This is a delete marker with no content to restore.",
+        )
+        .into();
         cx.notify();
         return;
     }
@@ -218,7 +228,13 @@ pub fn restore(app: &mut RustdianApp, window: &mut Window, cx: &mut Context<Rust
     };
     let path = app.ext.sync.history.path.clone();
     let Some(editor) = app.editor_for(&path) else {
-        app.toast(ToastKind::Info, crate::i18n::tr("Abre la nota para restaurar", "Note not open; cannot restore"));
+        app.toast(
+            ToastKind::Info,
+            crate::i18n::tr(
+                "Abre la nota para restaurar",
+                "Note not open; cannot restore",
+            ),
+        );
         return;
     };
     editor.update(cx, |ed, cx| {
@@ -227,7 +243,13 @@ pub fn restore(app: &mut RustdianApp, window: &mut Window, cx: &mut Context<Rust
         ed.replace_text_in_range(None, &text, window, cx);
     });
     close_modal(app);
-    app.toast(ToastKind::Success, crate::i18n::tr("Versión restaurada; se sincronizará al guardar", "Version restored; will sync on save"));
+    app.toast(
+        ToastKind::Success,
+        crate::i18n::tr(
+            "Versión restaurada; se sincronizará al guardar",
+            "Version restored; will sync on save",
+        ),
+    );
     cx.notify();
 }
 
@@ -254,17 +276,30 @@ pub fn render(app: &RustdianApp, cx: &mut Context<RustdianApp>) -> AnyElement {
     let title = format!("Remote History · {}", h.path);
 
     let body = match &h.status {
-        Status::Idle | Status::Loading => text(&t, t.tx3, crate::i18n::tr("Cargando versiones remotas…", "Loading remote versions…")).into_any_element(),
+        Status::Idle | Status::Loading => text(
+            &t,
+            t.tx3,
+            crate::i18n::tr("Cargando versiones remotas…", "Loading remote versions…"),
+        )
+        .into_any_element(),
         Status::Unsupported => text(
             &t,
             t.tx2,
-            crate::i18n::tr("El bucket no tiene versionado activo.", "Versioning is not enabled on this bucket."),
+            crate::i18n::tr(
+                "El bucket no tiene versionado activo.",
+                "Versioning is not enabled on this bucket.",
+            ),
         )
         .into_any_element(),
-        Status::Failed(e) => text(&t, t.st, &format!("Could not load remote versions: {e}")).into_any_element(),
-        Status::Ready if h.rows.is_empty() => {
-            text(&t, t.tx3, crate::i18n::tr("Aún no hay versiones remotas.", "No remote versions yet.")).into_any_element()
+        Status::Failed(e) => {
+            text(&t, t.st, &format!("Could not load remote versions: {e}")).into_any_element()
         }
+        Status::Ready if h.rows.is_empty() => text(
+            &t,
+            t.tx3,
+            crate::i18n::tr("Aún no hay versiones remotas.", "No remote versions yet."),
+        )
+        .into_any_element(),
         Status::Ready => ready_body(&t, h, cx),
     };
 
@@ -336,10 +371,18 @@ fn ready_body(t: &ActiveTheme, h: &History, cx: &mut Context<RustdianApp>) -> An
             .unwrap_or_else(|| crate::i18n::tr("Fecha desconocida", "Unknown time").into());
         let mut flags = div().flex().items_center().gap(px(4.0));
         if row.is_latest {
-            flags = flags.child(badge(t, crate::i18n::tr("Última", "Latest"), BadgeKind::Accent));
+            flags = flags.child(badge(
+                t,
+                crate::i18n::tr("Última", "Latest"),
+                BadgeKind::Accent,
+            ));
         }
         if row.is_delete_marker {
-            flags = flags.child(badge(t, crate::i18n::tr("Borrado", "Deleted"), BadgeKind::Warn));
+            flags = flags.child(badge(
+                t,
+                crate::i18n::tr("Borrado", "Deleted"),
+                BadgeKind::Warn,
+            ));
         }
         list = list.child(
             div()
@@ -394,9 +437,15 @@ fn ready_body(t: &ActiveTheme, h: &History, cx: &mut Context<RustdianApp>) -> An
                 .child(if h.loading_version {
                     crate::i18n::tr("Cargando…", "Loading…")
                 } else if h.text.is_some() {
-                    crate::i18n::tr("Comparado con la nota actual (+ añade, - quita)", "Compared to current note (+ added, - removed)")
+                    crate::i18n::tr(
+                        "Comparado con la nota actual (+ añade, - quita)",
+                        "Compared to current note (+ added, - removed)",
+                    )
                 } else {
-                    crate::i18n::tr("Elige una versión a la izquierda", "Select a version on the left")
+                    crate::i18n::tr(
+                        "Elige una versión a la izquierda",
+                        "Select a version on the left",
+                    )
                 }),
         );
     if !h.note.is_empty() {
@@ -416,7 +465,10 @@ fn ready_body(t: &ActiveTheme, h: &History, cx: &mut Context<RustdianApp>) -> An
             .font_family(crate::ui::MONO_FONT)
             .text_size(px(12.0));
         if h.diff.iter().all(|l| l.tag == DiffTag::Same) {
-            lines = lines.child(div().text_color(t.tx3).child(crate::i18n::tr("Idéntica a la nota actual.", "Identical to current note.")));
+            lines = lines.child(div().text_color(t.tx3).child(crate::i18n::tr(
+                "Idéntica a la nota actual.",
+                "Identical to current note.",
+            )));
         }
         for line in h.diff.iter().take(DIFF_LIMIT) {
             let (mark, color) = match line.tag {

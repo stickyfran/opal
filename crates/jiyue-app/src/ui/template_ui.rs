@@ -80,7 +80,12 @@ pub struct State {
 /// Creates the filter field and its subscriptions. Called once, at start-up.
 pub fn init(app: &mut RustdianApp, cx: &mut Context<RustdianApp>) {
     let theme = app.theme;
-    let input = cx.new(|cx| LineInput::new(cx, crate::i18n::tr("Buscar plantillas…", "Search templates…")));
+    let input = cx.new(|cx| {
+        LineInput::new(
+            cx,
+            crate::i18n::tr("Buscar plantillas…", "Search templates…"),
+        )
+    });
     input.update(cx, |i, cx| i.set_theme(theme, cx));
     let changed = cx.subscribe(
         &input,
@@ -113,7 +118,10 @@ pub fn focus_on_open(app: &mut RustdianApp, window: &mut Window, cx: &mut Contex
 /// Opens the picker. Reads the templates folder now, so new templates appear at once.
 fn open(app: &mut RustdianApp, mode: Mode, cx: &mut Context<RustdianApp>) {
     if app.active_path().is_none() {
-        app.toast(ToastKind::Info, crate::i18n::tr("No hay nota abierta", "No open note"));
+        app.toast(
+            ToastKind::Info,
+            crate::i18n::tr("No hay nota abierta", "No open note"),
+        );
         return;
     }
     let root = app.vault.root_dir.clone();
@@ -153,7 +161,10 @@ fn confirm(app: &mut RustdianApp, cx: &mut Context<RustdianApp>) {
     let mode = s.mode;
     let root = app.vault.root_dir.clone();
     let Some(text) = jiyue_export::templates::read_template(&root, &item.path) else {
-        app.toast(ToastKind::Error, format!("Could not read template: {}", item.name));
+        app.toast(
+            ToastKind::Error,
+            format!("Could not read template: {}", item.name),
+        );
         close(app);
         cx.notify();
         return;
@@ -226,7 +237,13 @@ fn insert_at_caret(app: &mut RustdianApp, template: &str, cx: &mut Context<Rustd
         return;
     };
     let Some(editor) = app.editor_for(&path) else {
-        app.toast(ToastKind::Info, crate::i18n::tr("Abre una nota para insertar la plantilla", "Open a note to insert template"));
+        app.toast(
+            ToastKind::Info,
+            crate::i18n::tr(
+                "Abre una nota para insertar la plantilla",
+                "Open a note to insert template",
+            ),
+        );
         return;
     };
     let (anchor, head) = editor.read(cx).selection_offsets();
@@ -243,7 +260,13 @@ fn insert_at_caret(app: &mut RustdianApp, template: &str, cx: &mut Context<Rustd
         .map(|n| n.title.clone())
         .unwrap_or_default();
     let Some(ctx) = context(app, &title, &path, &selection, cx) else {
-        app.toast(ToastKind::Error, crate::i18n::tr("No se pudo leer la hora actual", "Could not read current time"));
+        app.toast(
+            ToastKind::Error,
+            crate::i18n::tr(
+                "No se pudo leer la hora actual",
+                "Could not read current time",
+            ),
+        );
         return;
     };
     let rendered = render_template(template, &ctx);
@@ -260,7 +283,13 @@ fn insert_at_caret(app: &mut RustdianApp, template: &str, cx: &mut Context<Rustd
         true
     });
     if !inserted {
-        app.toast(ToastKind::Info, crate::i18n::tr("Termina la composición antes de insertar la plantilla", "Finish IME composition before inserting template"));
+        app.toast(
+            ToastKind::Info,
+            crate::i18n::tr(
+                "Termina la composición antes de insertar la plantilla",
+                "Finish IME composition before inserting template",
+            ),
+        );
     }
 }
 
@@ -288,12 +317,21 @@ fn new_note_from(
         .map(|s| s.to_string_lossy().into_owned())
         .unwrap_or_default();
     let Some(ctx) = context(app, &stem, &rel, "", cx) else {
-        app.toast(ToastKind::Error, crate::i18n::tr("No se pudo leer la hora actual", "Could not read current time"));
+        app.toast(
+            ToastKind::Error,
+            crate::i18n::tr(
+                "No se pudo leer la hora actual",
+                "Could not read current time",
+            ),
+        );
         return;
     };
     let rendered = render_template(template, &ctx);
     if let Err(e) = fsops::write_atomic(&root.join(&rel), rendered.text.as_bytes()) {
-        app.toast(ToastKind::Error, format!("Could not write template content: {e:?}"));
+        app.toast(
+            ToastKind::Error,
+            format!("Could not write template content: {e:?}"),
+        );
         return;
     }
 
@@ -315,7 +353,10 @@ fn new_note_from(
     let offset = rendered.cursor_offset.unwrap_or(rendered.text.len());
     let (row, col) = pure::row_col(&rendered.text, offset);
     app.request_source_caret(row, col);
-    app.toast(ToastKind::Success, format!("Created note from template: {stem}"));
+    app.toast(
+        ToastKind::Success,
+        format!("Created note from template: {stem}"),
+    );
 }
 
 /// Creates a new note in the configured todo folder using the todo template (or built-in).
@@ -328,7 +369,10 @@ pub fn new_todo_note(app: &mut RustdianApp, cx: &mut Context<RustdianApp>) {
         let _ = fsops::create_folder(&root, todo_dir);
     }
     match files_ui::actions::create_note(app, todo_dir, pure::NEW_NOTE_TITLE, cx) {
-        Ok(_) => app.toast(ToastKind::Success, crate::i18n::tr("Lista de tareas creada", "Created todo list")),
+        Ok(_) => app.toast(
+            ToastKind::Success,
+            crate::i18n::tr("Lista de tareas creada", "Created todo list"),
+        ),
         Err(msg) => app.toast(ToastKind::Error, msg),
     }
     cx.notify();
@@ -356,7 +400,10 @@ pub fn init_standard_templates(app: &mut RustdianApp, cx: &mut Context<RustdianA
             );
         }
         Err(err) => {
-            app.toast(ToastKind::Error, format!("Failed to generate standard templates: {err}"));
+            app.toast(
+                ToastKind::Error,
+                format!("Failed to generate standard templates: {err}"),
+            );
         }
     }
     cx.notify();
@@ -480,7 +527,10 @@ pub fn overlays(app: &RustdianApp, cx: &mut Context<RustdianApp>) -> Vec<AnyElem
                 .py(px(12.0))
                 .text_size(px(13.0))
                 .text_color(t.tx3)
-                .child(crate::i18n::tr("No hay plantillas coincidentes", "No matching templates")),
+                .child(crate::i18n::tr(
+                    "No hay plantillas coincidentes",
+                    "No matching templates",
+                )),
         );
     }
     for (row, &idx) in s.shown.iter().take(ROW_LIMIT).enumerate() {

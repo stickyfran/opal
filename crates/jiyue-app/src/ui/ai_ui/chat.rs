@@ -108,15 +108,27 @@ pub fn send_draft(app: &mut RustdianApp, cx: &mut Context<RustdianApp>) {
         return;
     }
     if app.ext.ai.busy.is_some() {
-        app.toast(ToastKind::Warn, crate::i18n::tr("Generando respuesta; espera o detén primero", "Generating response; stop or wait first"));
+        app.toast(
+            ToastKind::Warn,
+            crate::i18n::tr(
+                "Generando respuesta; espera o detén primero",
+                "Generating response; stop or wait first",
+            ),
+        );
         return;
     }
     let cfg = effective_config(&app.ext.ai);
     let Some(entry) = cfg.chat_provider().cloned() else {
         let msg = if app.ext.ai.config.enabled {
-            crate::i18n::tr("Selecciona un proveedor de chat en Ajustes → IA", "Select a chat provider in Settings → AI")
+            crate::i18n::tr(
+                "Selecciona un proveedor de chat en Ajustes → IA",
+                "Select a chat provider in Settings → AI",
+            )
         } else {
-            crate::i18n::tr("IA desactivada; actívala en Ajustes → IA", "AI is disabled; enable it in Settings → AI")
+            crate::i18n::tr(
+                "IA desactivada; actívala en Ajustes → IA",
+                "AI is disabled; enable it in Settings → AI",
+            )
         };
         app.toast(ToastKind::Warn, msg);
         return;
@@ -135,14 +147,23 @@ pub fn send_draft(app: &mut RustdianApp, cx: &mut Context<RustdianApp>) {
         }
     }
     if excluded_note {
-        app.toast(ToastKind::Warn, crate::i18n::tr("Esta nota está excluida y no se enviará", "This note is excluded and will not be sent"));
+        app.toast(
+            ToastKind::Warn,
+            crate::i18n::tr(
+                "Esta nota está excluida y no se enviará",
+                "This note is excluded and will not be sent",
+            ),
+        );
     }
 
     let mut selection_text: Option<String> = None;
     if chips.selection {
         selection_text = editing::selection(app, cx).map(|t| t.text);
         if selection_text.is_none() {
-            app.toast(ToastKind::Info, crate::i18n::tr("No hay texto seleccionado", "No text selected"));
+            app.toast(
+                ToastKind::Info,
+                crate::i18n::tr("No hay texto seleccionado", "No text selected"),
+            );
         }
     }
 
@@ -227,7 +248,13 @@ pub fn start_stream(
     let cfg = effective_config(&app.ext.ai);
     let Some(entry) = cfg.chat_provider().cloned() else {
         if let Some(m) = message_mut(app, id) {
-            m.error = Some(AiError::Other(crate::i18n::tr("No hay proveedor de chat configurado", "No chat provider configured").into()));
+            m.error = Some(AiError::Other(
+                crate::i18n::tr(
+                    "No hay proveedor de chat configurado",
+                    "No chat provider configured",
+                )
+                .into(),
+            ));
         }
         return;
     };
@@ -356,7 +383,13 @@ pub fn oneshot(
 ) {
     let cfg = effective_config(&app.ext.ai);
     let Some(entry) = cfg.chat_provider().cloned() else {
-        app.toast(ToastKind::Warn, crate::i18n::tr("Activa la IA y elige un proveedor en Ajustes → IA", "Enable AI and select a chat provider in Settings → AI"));
+        app.toast(
+            ToastKind::Warn,
+            crate::i18n::tr(
+                "Activa la IA y elige un proveedor en Ajustes → IA",
+                "Enable AI and select a chat provider in Settings → AI",
+            ),
+        );
         return;
     };
     let cancel = CancelToken::new();

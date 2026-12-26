@@ -85,8 +85,13 @@ pub fn value_text(value: &Value) -> String {
                 format!("{n}")
             }
         }
-        Value::Bool(b) => if *b { crate::i18n::tr("Sí", "Yes") } else { crate::i18n::tr("No", "No") }.to_string(),
-        Value::List(items) => items.join("、"),
+        Value::Bool(b) => if *b {
+            crate::i18n::tr("Sí", "Yes")
+        } else {
+            crate::i18n::tr("No", "No")
+        }
+        .to_string(),
+        Value::List(items) => items.join(", "),
         Value::Null => String::new(),
     }
 }
@@ -132,13 +137,19 @@ pub fn parse_value(kind: Kind, raw: &str) -> Result<Value, &'static str> {
         Kind::Text => Ok(Value::Text(raw.to_string())),
         Kind::Number => match raw.parse::<f64>() {
             Ok(n) if n.is_finite() => Ok(Value::Number(n)),
-            _ => Err(crate::i18n::tr("Introduce un número, p. ej. 3 o 2.5", "Enter a number, e.g. 3 or 2.5")),
+            _ => Err(crate::i18n::tr(
+                "Introduce un número, p. ej. 3 o 2.5",
+                "Enter a number, e.g. 3 or 2.5",
+            )),
         },
         Kind::Date => {
             if is_valid_date(raw) {
                 Ok(Value::Date(raw.to_string()))
             } else {
-                Err(crate::i18n::tr("Formato de fecha: 2026-11-05", "Date format must be 2026-11-05"))
+                Err(crate::i18n::tr(
+                    "Formato de fecha: 2026-11-05",
+                    "Date format must be 2026-11-05",
+                ))
             }
         }
     }
@@ -215,19 +226,31 @@ pub fn is_tag_key(key: &str) -> bool {
 pub fn check_key(raw: &str, old: &str, others: &[String]) -> Result<String, &'static str> {
     let name = raw.trim();
     if name.is_empty() {
-        return Err(crate::i18n::tr("El nombre no puede estar vacío", "Name cannot be empty"));
+        return Err(crate::i18n::tr(
+            "El nombre no puede estar vacío",
+            "Name cannot be empty",
+        ));
     }
     if name == "---" || name == "..." {
-        return Err(crate::i18n::tr("El nombre no puede ser ---", "Name cannot be ---"));
+        return Err(crate::i18n::tr(
+            "El nombre no puede ser ---",
+            "Name cannot be ---",
+        ));
     }
     if name.chars().count() > 80 {
         return Err(crate::i18n::tr("Máximo 80 caracteres", "Name max 80 chars"));
     }
     if name.chars().any(char::is_control) {
-        return Err(crate::i18n::tr("El nombre no puede tener saltos de línea ni caracteres de control", "Name cannot contain newlines or control characters"));
+        return Err(crate::i18n::tr(
+            "El nombre no puede tener saltos de línea ni caracteres de control",
+            "Name cannot contain newlines or control characters",
+        ));
     }
     if name != old && others.iter().any(|o| o == name) {
-        return Err(crate::i18n::tr("Ya existe una propiedad con ese nombre", "Property already exists"));
+        return Err(crate::i18n::tr(
+            "Ya existe una propiedad con ese nombre",
+            "Property already exists",
+        ));
     }
     Ok(name.to_string())
 }
@@ -328,16 +351,16 @@ mod tests {
     #[test]
     fn add_property_uses_a_free_name() {
         let once = add_property(NOTE);
-        assert!(once.contains("属性:"));
+        assert!(once.contains("Property:"));
         match block_state(&once) {
-            Block::Props(props) => assert!(prop(&props, "属性").is_some()),
+            Block::Props(props) => assert!(prop(&props, "Property").is_some()),
             other => panic!("unexpected {other:?}"),
         }
         let twice = add_property(&once);
         match block_state(&twice) {
             Block::Props(props) => {
-                assert!(prop(&props, "属性").is_some());
-                assert!(prop(&props, "属性 2").is_some());
+                assert!(prop(&props, "Property").is_some());
+                assert!(prop(&props, "Property 2").is_some());
             }
             other => panic!("unexpected {other:?}"),
         }
@@ -365,10 +388,10 @@ mod tests {
     fn values_read_as_text() {
         assert_eq!(value_text(&Value::Number(3.0)), "3");
         assert_eq!(value_text(&Value::Number(2.5)), "2.5");
-        assert_eq!(value_text(&Value::Bool(true)), "是");
+        assert_eq!(value_text(&Value::Bool(true)), "Yes");
         assert_eq!(
             value_text(&Value::List(vec!["a".into(), "b".into()])),
-            "a、b"
+            "a, b"
         );
         assert_eq!(value_text(&Value::Date("2026-11-05".into())), "2026-11-05");
         assert_eq!(value_text(&Value::Null), "");
@@ -478,9 +501,18 @@ mod tests {
             check_key("title", "title", &others),
             Ok("title".to_string())
         );
-        assert_eq!(check_key("  ", "title", &others), Err("名称不能为空"));
-        assert_eq!(check_key("---", "title", &others), Err("名称不能是 ---"));
-        assert_eq!(check_key("状态", "title", &others), Err("已有同名属性"));
+        assert_eq!(
+            check_key("  ", "title", &others),
+            Err("Name cannot be empty")
+        );
+        assert_eq!(
+            check_key("---", "title", &others),
+            Err("Name cannot be ---")
+        );
+        assert_eq!(
+            check_key("状态", "title", &others),
+            Err("Property already exists")
+        );
         // Case-sensitive: a different case is another name.
         assert_eq!(
             check_key("Title", "title", &others),

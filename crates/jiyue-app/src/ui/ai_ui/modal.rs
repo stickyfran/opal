@@ -36,7 +36,8 @@ pub fn render(app: &RustdianApp, cx: &mut Context<RustdianApp>) -> AnyElement {
                 .and_then(|id| cfg.providers.iter().find(|p| p.id == id))
             {
                 Some(p) => format!("{}（{}）", p.name, host_of(&p.base_url)),
-                None => crate::i18n::tr("Sin proveedor seleccionado", "No provider selected").to_string(),
+                None => crate::i18n::tr("Sin proveedor seleccionado", "No provider selected")
+                    .to_string(),
             };
             let body = div()
                 .flex()
@@ -54,7 +55,14 @@ pub fn render(app: &RustdianApp, cx: &mut Context<RustdianApp>) -> AnyElement {
                     crate::i18n::tr("Las carpetas y etiquetas excluidas nunca se envían. Las claves se guardan en credentials.toml.", "Excluded folders/tags are never sent. API keys are stored in credentials.toml."),
                 ));
             let footer = vec![
-                button(&t, crate::i18n::tr("Cancelar", "Cancel"), ButtonKind::Secondary, None, closer(cx)).into_any_element(),
+                button(
+                    &t,
+                    crate::i18n::tr("Cancelar", "Cancel"),
+                    ButtonKind::Secondary,
+                    None,
+                    closer(cx),
+                )
+                .into_any_element(),
                 button(
                     &t,
                     crate::i18n::tr("Entendido, activar", "I Understand, Enable"),
@@ -66,16 +74,24 @@ pub fn render(app: &RustdianApp, cx: &mut Context<RustdianApp>) -> AnyElement {
                 )
                 .into_any_element(),
             ];
-            modal(&t, crate::i18n::tr("Activar IA", "Enable AI"), body, footer, 480.0, closer(cx))
+            modal(
+                &t,
+                crate::i18n::tr("Activar IA", "Enable AI"),
+                body,
+                footer,
+                480.0,
+                closer(cx),
+            )
         }
         Modal::Rewrite => {
             let body = div()
                 .flex()
                 .flex_col()
                 .gap(px(10.0))
-                .child(div().text_color(t.tx2).child(
-                    crate::i18n::tr("Escribe cómo quieres reescribir la selección. Verás un diff antes de aplicar.", "Enter rewrite instructions. A diff is shown before replacing."),
-                ))
+                .child(div().text_color(t.tx2).child(crate::i18n::tr(
+                    "Escribe cómo quieres reescribir la selección. Verás un diff antes de aplicar.",
+                    "Enter rewrite instructions. A diff is shown before replacing.",
+                )))
                 .child(
                     div()
                         .w(px(436.0))
@@ -83,7 +99,14 @@ pub fn render(app: &RustdianApp, cx: &mut Context<RustdianApp>) -> AnyElement {
                         .children(app.ext.ai.inputs.rewrite.clone()),
                 );
             let footer = vec![
-                button(&t, crate::i18n::tr("Cancelar", "Cancel"), ButtonKind::Secondary, None, closer(cx)).into_any_element(),
+                button(
+                    &t,
+                    crate::i18n::tr("Cancelar", "Cancel"),
+                    ButtonKind::Secondary,
+                    None,
+                    closer(cx),
+                )
+                .into_any_element(),
                 button(
                     &t,
                     crate::i18n::tr("Reescribir", "Rewrite"),
@@ -95,7 +118,14 @@ pub fn render(app: &RustdianApp, cx: &mut Context<RustdianApp>) -> AnyElement {
                 )
                 .into_any_element(),
             ];
-            modal(&t, crate::i18n::tr("Reescribir selección", "Rewrite Selection"), body, footer, 480.0, closer(cx))
+            modal(
+                &t,
+                crate::i18n::tr("Reescribir selección", "Rewrite Selection"),
+                body,
+                footer,
+                480.0,
+                closer(cx),
+            )
         }
         Modal::Summary => {
             let (provider, target_len) = {
@@ -103,7 +133,10 @@ pub fn render(app: &RustdianApp, cx: &mut Context<RustdianApp>) -> AnyElement {
                 let provider = cfg
                     .chat_provider()
                     .map(|p| format!("{}（{}）", p.name, host_of(&p.base_url)))
-                    .unwrap_or_else(|| crate::i18n::tr("Sin proveedor configurado", "No provider configured").into());
+                    .unwrap_or_else(|| {
+                        crate::i18n::tr("Sin proveedor configurado", "No provider configured")
+                            .into()
+                    });
                 let len = app
                     .ext
                     .ai
@@ -120,11 +153,19 @@ pub fn render(app: &RustdianApp, cx: &mut Context<RustdianApp>) -> AnyElement {
                 .child(paragraph(&format!(
                     "Send full note (~{target_len} chars) to {provider} for summary."
                 )))
-                .child(paragraph(
-                    crate::i18n::tr("El resumen aparecerá en el panel de IA para insertarlo si quieres.", "Summary appears in the AI panel and can be inserted at the top."),
-                ));
+                .child(paragraph(crate::i18n::tr(
+                    "El resumen aparecerá en el panel de IA para insertarlo si quieres.",
+                    "Summary appears in the AI panel and can be inserted at the top.",
+                )));
             let footer = vec![
-                button(&t, crate::i18n::tr("Cancelar", "Cancel"), ButtonKind::Secondary, None, closer(cx)).into_any_element(),
+                button(
+                    &t,
+                    crate::i18n::tr("Cancelar", "Cancel"),
+                    ButtonKind::Secondary,
+                    None,
+                    closer(cx),
+                )
+                .into_any_element(),
                 button(
                     &t,
                     crate::i18n::tr("Enviar y resumir", "Send & Summarize"),
@@ -136,7 +177,14 @@ pub fn render(app: &RustdianApp, cx: &mut Context<RustdianApp>) -> AnyElement {
                 )
                 .into_any_element(),
             ];
-            modal(&t, crate::i18n::tr("Resumir nota actual", "Summarize Note"), body, footer, 460.0, closer(cx))
+            modal(
+                &t,
+                crate::i18n::tr("Resumir nota actual", "Summarize Note"),
+                body,
+                footer,
+                460.0,
+                closer(cx),
+            )
         }
         Modal::DeleteProvider(id) => {
             let name = app
@@ -153,12 +201,20 @@ pub fn render(app: &RustdianApp, cx: &mut Context<RustdianApp>) -> AnyElement {
                 .flex_col()
                 .text_color(t.tx2)
                 .child(paragraph(&format!("Delete provider «{name}»?")))
-                .child(paragraph(
-                    crate::i18n::tr("Su clave API también se borrará de credentials.toml.", "Its saved API key will also be removed from credentials.toml."),
-                ));
+                .child(paragraph(crate::i18n::tr(
+                    "Su clave API también se borrará de credentials.toml.",
+                    "Its saved API key will also be removed from credentials.toml.",
+                )));
             let id = id.clone();
             let footer = vec![
-                button(&t, crate::i18n::tr("Cancelar", "Cancel"), ButtonKind::Secondary, None, closer(cx)).into_any_element(),
+                button(
+                    &t,
+                    crate::i18n::tr("Cancelar", "Cancel"),
+                    ButtonKind::Secondary,
+                    None,
+                    closer(cx),
+                )
+                .into_any_element(),
                 button(
                     &t,
                     crate::i18n::tr("Eliminar", "Delete"),
@@ -170,7 +226,14 @@ pub fn render(app: &RustdianApp, cx: &mut Context<RustdianApp>) -> AnyElement {
                 )
                 .into_any_element(),
             ];
-            modal(&t, crate::i18n::tr("Eliminar proveedor", "Delete Provider"), body, footer, 420.0, closer(cx))
+            modal(
+                &t,
+                crate::i18n::tr("Eliminar proveedor", "Delete Provider"),
+                body,
+                footer,
+                420.0,
+                closer(cx),
+            )
         }
     }
 }

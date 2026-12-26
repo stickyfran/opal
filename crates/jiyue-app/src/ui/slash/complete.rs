@@ -211,10 +211,7 @@ fn score_notes(
         };
 
         let detail = match matched_alias {
-            Some(alias) => format!(
-                "{}: {alias} · {path}",
-                crate::i18n::tr("Alias", "Alias")
-            ),
+            Some(alias) => format!("{}: {alias} · {path}", crate::i18n::tr("Alias", "Alias")),
             None => path.clone(),
         };
         scored.push((

@@ -60,7 +60,11 @@ impl Inputs {
         Self {
             s3_endpoint: line(cx, "https://s3.example.com", false),
             s3_region: line(cx, "us-east-1", false),
-            s3_bucket: line(cx, crate::i18n::tr("Nombre del bucket", "Bucket name"), false),
+            s3_bucket: line(
+                cx,
+                crate::i18n::tr("Nombre del bucket", "Bucket name"),
+                false,
+            ),
             s3_prefix: line(cx, "opal/notes/", false),
             s3_key: line(cx, "Access Key ID", false),
             s3_secret: line(cx, "Secret Access Key", true),
@@ -68,8 +72,19 @@ impl Inputs {
             dav_user: line(cx, crate::i18n::tr("Usuario", "Username"), false),
             dav_password: line(cx, crate::i18n::tr("Contraseña", "Password"), true),
             dav_root: line(cx, "opal/notes/", false),
-            e2ee_passphrase: line(cx, crate::i18n::tr("Frase E2EE (no la olvides)", "E2EE passphrase (do not lose)"), true),
-            device: line(cx, crate::i18n::tr("Nombre del dispositivo", "Device name"), false),
+            e2ee_passphrase: line(
+                cx,
+                crate::i18n::tr(
+                    "Frase E2EE (no la olvides)",
+                    "E2EE passphrase (do not lose)",
+                ),
+                true,
+            ),
+            device: line(
+                cx,
+                crate::i18n::tr("Nombre del dispositivo", "Device name"),
+                false,
+            ),
             ignore: cx.new(|cx| TextEditor::new("", theme, cx)),
         }
     }
@@ -992,7 +1007,10 @@ fn test_card(t: &ActiveTheme, test: &TestState) -> Option<AnyElement> {
                 .pt(px(6.0))
                 .text_size(px(12.0))
                 .text_color(t.tx3)
-                .child(crate::i18n::tr("Activa el versionado en el bucket para recuperar versiones anteriores.", "Enable bucket versioning to restore remote history.")),
+                .child(crate::i18n::tr(
+                    "Activa el versionado en el bucket para recuperar versiones anteriores.",
+                    "Enable bucket versioning to restore remote history.",
+                )),
         );
     } else if report.message.contains("s3:ListBucketVersions") {
         card = card.child(
@@ -1000,7 +1018,10 @@ fn test_card(t: &ActiveTheme, test: &TestState) -> Option<AnyElement> {
                 .pt(px(6.0))
                 .text_size(px(12.0))
                 .text_color(t.tx3)
-                .child(crate::i18n::tr("Versionado activo, pero falta permiso s3:ListBucketVersions.", "Versioning is on, but s3:ListBucketVersions permission is missing.")),
+                .child(crate::i18n::tr(
+                    "Versionado activo, pero falta permiso s3:ListBucketVersions.",
+                    "Versioning is on, but s3:ListBucketVersions permission is missing.",
+                )),
         );
     }
     if !report.conditional_put_supported {
@@ -1009,7 +1030,10 @@ fn test_card(t: &ActiveTheme, test: &TestState) -> Option<AnyElement> {
                 .pt(px(4.0))
                 .text_size(px(12.0))
                 .text_color(t.tx3)
-                .child(crate::i18n::tr("El servidor no admite escrituras condicionales.", "Server does not support conditional writes.")),
+                .child(crate::i18n::tr(
+                    "El servidor no admite escrituras condicionales.",
+                    "Server does not support conditional writes.",
+                )),
         );
     }
     if !report.message.is_empty() {
@@ -1025,7 +1049,11 @@ fn test_card(t: &ActiveTheme, test: &TestState) -> Option<AnyElement> {
 }
 
 fn yes_no(v: bool) -> &'static str {
-    if v { crate::i18n::tr("Sí", "Yes") } else { crate::i18n::tr("No", "No") }
+    if v {
+        crate::i18n::tr("Sí", "Yes")
+    } else {
+        crate::i18n::tr("No", "No")
+    }
 }
 
 fn ok_kind(v: bool) -> BadgeKind {
