@@ -161,7 +161,7 @@ class _ReaderPageState extends State<ReaderPage> {
         trimmed = encoded.trim();
       }
       if (trimmed.isEmpty) return;
-      // Same-note heading jump (e.g. from [TOC])
+      // Same-note heading jump (e.g. from [TOC]) stays instant.
       if (trimmed.startsWith('#')) {
         _scrollToHeading(trimmed.substring(1));
         return;
@@ -173,11 +173,78 @@ class _ReaderPageState extends State<ReaderPage> {
       trimmed = 'https://$trimmed';
     }
 
-    // External URLs: http, https, mailto
     final lower = trimmed.toLowerCase();
-    if (lower.startsWith('http://') ||
+    final isExternal = lower.startsWith('http://') ||
         lower.startsWith('https://') ||
-        lower.startsWith('mailto:')) {
+        lower.startsWith('mailto:');
+
+    // Show clickable popup before opening (parity with Desktop link popup).
+    final colors = widget.themeProvider.colors;
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => JiyueDialog(
+        colors: colors,
+        icon: 'link',
+        title: isExternal
+            ? tr('Abrir enlace externo', 'Open external link')
+            : tr('Abrir nota enlazada', 'Open linked note'),
+        content: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              trimmed,
+              maxLines: 3,
+              overflow: TextOverflow.ellipsis,
+              style: TextStyle(
+                fontSize: JiyueTokens.fontSm,
+                color: colors.textPrimary,
+                fontWeight: FontWeight.w500,
+              ),
+            ),
+            const SizedBox(height: 8),
+            Text(
+              isExternal
+                  ? tr('En escritorio: Shift + clic abre directo en el navegador.', 'On desktop: Shift + click opens directly in browser.')
+                  : tr('En escritorio: Shift + clic abre la nota directo.', 'On desktop: Shift + click opens the note directly.'),
+              style: TextStyle(
+                fontSize: JiyueTokens.fontXs,
+                color: colors.textMuted,
+              ),
+            ),
+          ],
+        ),
+        actions: [
+          JiyueButton(
+            colors: colors,
+            label: tr('Copiar', 'Copy'),
+            icon: 'copy',
+            kind: JiyueButtonKind.secondary,
+            size: JiyueControlSize.sm,
+            onPressed: () {
+              Clipboard.setData(ClipboardData(text: trimmed));
+              Navigator.of(ctx).pop(false);
+              ScaffoldMessenger.of(context).showSnackBar(
+                SnackBar(content: Text(tr('Enlace copiado', 'Link copied'))),
+              );
+            },
+          ),
+          const SizedBox(width: 8),
+          JiyueButton(
+            colors: colors,
+            label: isExternal ? tr('Abrir enlace', 'Open Link') : tr('Abrir nota', 'Open Note'),
+            icon: isExternal ? 'link' : 'eye',
+            kind: JiyueButtonKind.primary,
+            size: JiyueControlSize.sm,
+            onPressed: () => Navigator.of(ctx).pop(true),
+          ),
+        ],
+      ),
+    );
+    if (confirmed != true || !mounted) return;
+
+    // External URLs: http, https, mailto
+    if (isExternal) {
       final uri = Uri.tryParse(trimmed);
       if (uri != null) {
         final launched = await launchUrl(
@@ -221,7 +288,6 @@ class _ReaderPageState extends State<ReaderPage> {
         beforePipe.split('#').first.replaceAll(RegExp(r'\.md$', caseSensitive: false), '').trim();
     if (cleanTitle.isEmpty) return;
 
-    final colors = widget.themeProvider.colors;
     final shouldCreate = await showDialog<bool>(
       context: context,
       builder: (ctx) {
