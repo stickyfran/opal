@@ -3153,6 +3153,30 @@ struct SelectedImage {
     code_input: Option<Entity<crate::ui::widgets::LineInput>>,
 }
 
+#[derive(Clone, Debug)]
+enum SelectedLinkTarget {
+    Url(String),
+    Wiki(String),
+    Markdown(String),
+}
+
+impl SelectedLinkTarget {
+    fn display(&self) -> &str {
+        match self {
+            SelectedLinkTarget::Url(u) => u.as_str(),
+            SelectedLinkTarget::Wiki(w) => w.as_str(),
+            SelectedLinkTarget::Markdown(m) => m.as_str(),
+        }
+    }
+}
+
+/// Floating link confirmation popup shown on plain click; `Shift + click` opens directly.
+struct SelectedLink {
+    target: SelectedLinkTarget,
+    /// Editor-local coordinates `(x, y)` where the link was clicked.
+    pos: (f32, f32),
+}
+
 /// Rewrites the width token on an image embed (`![[a.png|300]]`, `![alt|300](a.png)`, or `<img ...>`).
 pub fn rewrite_image_width(src_line: &str, width: Option<u32>) -> String {
     let trimmed = src_line.trim();
@@ -3297,6 +3321,8 @@ pub struct TextEditor {
     vim_yank: String,
     /// Selected image box with floating action toolbar + dropdown code editor.
     selected_image: Option<SelectedImage>,
+    /// Floating link popup shown on plain click (`Shift + click` opens directly).
+    selected_link: Option<SelectedLink>,
     /// Pointer is over a link or widget: the pointing-hand cursor (see `hand_cursor`).
     hand: bool,
     /// Currently hovered wikilink inner text and the pointer position in window coordinates.
@@ -3366,6 +3392,7 @@ impl TextEditor {
             vim_pending: None,
             vim_yank: String::new(),
             selected_image: None,
+            selected_link: None,
             hand: false,
             hover_wikilink: None,
             hover_memo: None,
@@ -3586,8 +3613,9 @@ impl TextEditor {
         _window: &mut Window,
         cx: &mut Context<Self>,
     ) {
-        if ev.keystroke.key.as_str() == "escape" && self.selected_image.is_some() {
+        if ev.keystroke.key.as_str() == "escape" && (self.selected_image.is_some() || self.selected_link.is_some()) {
             self.selected_image = None;
+            self.selected_link = None;
             cx.stop_propagation();
             cx.notify();
             return;
@@ -4383,9 +4411,21 @@ impl TextEditor {
             cx.write_to_clipboard(ClipboardItem::new_string(code));
             return;
         }
-        // The title bar of a note embed or Dataview link opens its note.
+        // The title bar of a note embed or Dataview link: Shift+click opens directly, plain click shows popup.
         if let Some(raw) = self.layout.link_at(bx, by) {
-            cx.emit(OpenLink::Wiki(raw));
+            if ev.modifiers.shift {
+                self.selected_link = None;
+                cx.emit(OpenLink::Wiki(raw));
+            } else {
+                let lx = (bx + self.layout.col_left).max(8.0);
+                let ly = (by + PAD_TOP - self.scroll_y).max(8.0);
+                self.selected_image = None;
+                self.selected_link = Some(SelectedLink {
+                    target: SelectedLinkTarget::Wiki(raw),
+                    pos: (lx, ly),
+                });
+                cx.notify();
+            }
             return;
         }
         // A `[TOC]` row jumps the caret straight to the heading.
@@ -4417,8 +4457,8 @@ impl TextEditor {
             }
             return;
         }
-        // Clicking anywhere outside an image clears the image selection box.
-        if self.selected_image.take().is_some() {
+        // Clicking anywhere outside an image/link clears selection popups.
+        if self.selected_image.take().is_some() || self.selected_link.take().is_some() {
             cx.notify();
         }
         // The title row of a foldable callout toggles its fold (in memory; the source is kept).
@@ -4432,21 +4472,20 @@ impl TextEditor {
             self.toggle_fold_line(header_line, cx);
             return;
         }
-        // A table cell: open links directly on click (Obsidian parity), otherwise edit the cell source.
+        // A table cell: Shift+click opens links directly, plain click shows link popup with Shift+click notice.
         if let Some(at) = self.layout.table_source_at(bx, by) {
             if !ev.modifiers.alt && ev.click_count <= 1 {
-                if !self.in_code(at)
+                let target = if !self.in_code(at)
                     && let Some(inner) = wikilink_inner_at(self.state.text(), at)
                 {
-                    cx.emit(OpenLink::Wiki(inner));
-                    return;
-                }
-                if let Some(url) = self.url_under(at) {
-                    cx.open_url(&url);
-                    return;
-                }
-                if let Some(target) = self.md_link_under(at) {
-                    cx.emit(OpenLink::Markdown(target));
+                    Some(SelectedLinkTarget::Wiki(inner))
+                } else if let Some(url) = self.url_under(at) {
+                    Some(SelectedLinkTarget::Url(url))
+                } else {
+                    self.md_link_under(at).map(SelectedLinkTarget::Markdown)
+                };
+                if let Some(tgt) = target {
+                    self.open_or_popup_link(tgt, ev.modifiers.shift, bx, by, cx);
                     return;
                 }
             }
@@ -4476,18 +4515,17 @@ impl TextEditor {
                     self.jump_footnote(footnote::Jump::Definition(n), cx);
                     return;
                 }
-                if !self.in_code(link_idx)
+                let target = if !self.in_code(link_idx)
                     && let Some(inner) = wikilink_inner_at(self.state.text(), link_idx)
                 {
-                    cx.emit(OpenLink::Wiki(inner));
-                    return;
-                }
-                if let Some(url) = self.url_under(link_idx) {
-                    cx.open_url(&url);
-                    return;
-                }
-                if let Some(target) = self.md_link_under(link_idx) {
-                    cx.emit(OpenLink::Markdown(target));
+                    Some(SelectedLinkTarget::Wiki(inner))
+                } else if let Some(url) = self.url_under(link_idx) {
+                    Some(SelectedLinkTarget::Url(url))
+                } else {
+                    self.md_link_under(link_idx).map(SelectedLinkTarget::Markdown)
+                };
+                if let Some(tgt) = target {
+                    self.open_or_popup_link(tgt, ev.modifiers.shift, bx, by, cx);
                     return;
                 }
             }
@@ -6206,6 +6244,181 @@ impl Render for TextEditor {
                 editor: cx.entity(),
             })
             .when_some(self.render_selected_image_overlay(cx), |d, el| d.child(el))
+            .when_some(self.render_selected_link_overlay(cx), |d, el| d.child(el))
+    }
+}
+
+impl TextEditor {
+    fn open_or_popup_link(
+        &mut self,
+        target: SelectedLinkTarget,
+        shift_held: bool,
+        bx: f32,
+        by: f32,
+        cx: &mut Context<Self>,
+    ) {
+        if shift_held {
+            self.selected_link = None;
+            self.activate_link_target(target, cx);
+            return;
+        }
+        let lx = (bx + self.layout.col_left).max(8.0);
+        let ly = (by + PAD_TOP - self.scroll_y).max(8.0);
+        self.selected_image = None;
+        self.selected_link = Some(SelectedLink {
+            target,
+            pos: (lx, ly),
+        });
+        cx.notify();
+    }
+
+    fn activate_link_target(&mut self, target: SelectedLinkTarget, cx: &mut Context<Self>) {
+        match target {
+            SelectedLinkTarget::Url(url) => cx.open_url(&url),
+            SelectedLinkTarget::Wiki(inner) => cx.emit(OpenLink::Wiki(inner)),
+            SelectedLinkTarget::Markdown(path) => cx.emit(OpenLink::Markdown(path)),
+        }
+    }
+
+    /// Floating popup shown when clicking a link without Shift: lets the user click to open,
+    /// copy the URL/target, and displays the `Shift + click` direct-open hint.
+    fn render_selected_link_overlay(&mut self, cx: &mut Context<Self>) -> Option<gpui::AnyElement> {
+        use crate::i18n::tr;
+        use crate::ui::icons::icon;
+        let sel = self.selected_link.as_ref()?;
+        let t = self.theme;
+        let max_left = (self.layout.col_left + self.layout.wrap_width - 310.0).max(12.0);
+        let left = sel.pos.0.min(max_left).max(12.0);
+        let top = (sel.pos.1 + 14.0).max(12.0);
+        let is_external = matches!(sel.target, SelectedLinkTarget::Url(_));
+        let display_text = sel.target.display().to_string();
+        let target_open = sel.target.clone();
+        let target_copy = sel.target.display().to_string();
+
+        Some(
+            div()
+                .id("link_popup_overlay")
+                .absolute()
+                .left(px(left))
+                .top(px(top))
+                .w(px(300.0))
+                .p(px(10.0))
+                .rounded(px(8.0))
+                .bg(t.panel)
+                .border_1()
+                .border_color(t.border_default)
+                .flex()
+                .flex_col()
+                .gap(px(8.0))
+                .on_mouse_down(MouseButton::Left, |_, _, cx| cx.stop_propagation())
+                .child(
+                    div()
+                        .flex()
+                        .items_center()
+                        .gap(px(6.0))
+                        .child(icon(if is_external { "globe" } else { "link" }, 13.0, t.ac))
+                        .child(
+                            div()
+                                .flex_1()
+                                .text_size(px(12.0))
+                                .text_color(t.tx)
+                                .overflow_hidden()
+                                .whitespace_nowrap()
+                                .child(SharedString::from(display_text)),
+                        )
+                        .child(
+                            div()
+                                .id("link_popup_close")
+                                .cursor_pointer()
+                                .px(px(4.0))
+                                .rounded(px(4.0))
+                                .hover(|s| s.bg(t.hover))
+                                .child(icon("x", 12.0, t.tx3))
+                                .on_mouse_down(
+                                    MouseButton::Left,
+                                    cx.listener(|this, _: &MouseDownEvent, _, cx| {
+                                        cx.stop_propagation();
+                                        this.selected_link = None;
+                                        cx.notify();
+                                    }),
+                                ),
+                        ),
+                )
+                .child(
+                    div()
+                        .text_size(px(11.0))
+                        .text_color(t.tx3)
+                        .child(if is_external {
+                            tr("Consejo: Shift + clic abre directo en el navegador", "Tip: Shift + click opens directly in browser")
+                        } else {
+                            tr("Consejo: Shift + clic abre la nota directo", "Tip: Shift + click opens the note directly")
+                        }),
+                )
+                .child(
+                    div()
+                        .flex()
+                        .items_center()
+                        .justify_end()
+                        .gap(px(6.0))
+                        .child(
+                            div()
+                                .id("link_popup_copy")
+                                .cursor_pointer()
+                                .px(px(8.0))
+                                .py(px(4.0))
+                                .rounded(px(5.0))
+                                .bg(t.elevated)
+                                .flex()
+                                .items_center()
+                                .gap(px(4.0))
+                                .text_size(px(11.5))
+                                .text_color(t.tx2)
+                                .hover(|s| s.bg(t.hover))
+                                .child(icon("copy", 12.0, t.tx2))
+                                .child(tr("Copiar", "Copy"))
+                                .on_mouse_down(
+                                    MouseButton::Left,
+                                    cx.listener(move |this, _: &MouseDownEvent, _, cx| {
+                                        cx.stop_propagation();
+                                        cx.write_to_clipboard(ClipboardItem::new_string(target_copy.clone()));
+                                        this.selected_link = None;
+                                        cx.notify();
+                                    }),
+                                ),
+                        )
+                        .child(
+                            div()
+                                .id("link_popup_open")
+                                .cursor_pointer()
+                                .px(px(10.0))
+                                .py(px(4.0))
+                                .rounded(px(5.0))
+                                .bg(t.ac)
+                                .flex()
+                                .items_center()
+                                .gap(px(4.0))
+                                .text_size(px(11.5))
+                                .text_color(t.ac_on)
+                                .child(icon(if is_external { "globe" } else { "eye" }, 12.0, t.ac_on))
+                                .child(if is_external {
+                                    tr("Abrir enlace", "Open Link")
+                                } else {
+                                    tr("Abrir nota", "Open Note")
+                                })
+                                .on_mouse_down(
+                                    MouseButton::Left,
+                                    cx.listener(move |this, _: &MouseDownEvent, _, cx| {
+                                        cx.stop_propagation();
+                                        let tgt = target_open.clone();
+                                        this.selected_link = None;
+                                        this.activate_link_target(tgt, cx);
+                                        cx.notify();
+                                    }),
+                                ),
+                        ),
+                )
+                .into_any_element(),
+        )
     }
 }
 
