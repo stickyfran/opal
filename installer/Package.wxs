@@ -1,0 +1,211 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  Jiyue (霁月) Windows installer, WiX Toolset v6 (`wix build`, schema v4 namespace).
+
+  Per-user install: files go to %LOCALAPPDATA%\Programs\Jiyue, no administrator rights needed.
+  The platform (x64 or arm64) is set by the wix -arch option of build.ps1 (-Arch). The install folder
+  is LocalAppData in both cases, so no ProgramFiles64Folder is used. Components are Bitness="always64".
+  Built by installer\build.ps1, which passes the variables below with -d:
+    ProductVersion  version from crates\jiyue-app\Cargo.toml
+    JiyueExeSource  path of the release jiyue.exe
+    IconFile        path of crates\jiyue-app\assets\logo\jiyue.ico
+    LicenseMitSource / LicenseApacheSource / NoticesSource  LICENSE-MIT, LICENSE-APACHE and
+                    THIRD_PARTY_NOTICES.md at the repository root
+
+  UpgradeCode (generated once, never change it: it identifies the product for upgrades):
+    {F48B69CA-0C87-4698-A62A-0D80DE358AAF}
+
+  User vaults are never installed, changed or removed by this package. The app keeps its own
+  data in the vault folder (for example %USERPROFILE%\Documents\Jiyue) and in %LOCALAPPDATA%\Jiyue\cache.
+-->
+<Wix xmlns="http://wixtoolset.org/schemas/v4/wxs"
+     xmlns:ui="http://wixtoolset.org/schemas/v4/wxs/ui"
+     xmlns:util="http://wixtoolset.org/schemas/v4/wxs/util">
+
+  <Package Name="!(loc.ProductName)"
+           Manufacturer="limitcool"
+           Version="$(var.ProductVersion)"
+           UpgradeCode="{F48B69CA-0C87-4698-A62A-0D80DE358AAF}"
+           Scope="perUser"
+          
+           Compressed="yes">
+
+    <MajorUpgrade DowngradeErrorMessage="!(loc.DowngradeError)" />
+    <MediaTemplate EmbedCab="yes" />
+
+    <!-- Ask a running Jiyue to close (it saves its unsaved text) before files are replaced. -->
+    <util:CloseApplication Id="CloseJiyue"
+                           Target="jiyue.exe"
+                           CloseMessage="yes"
+                           RebootPrompt="no"
+                           Description="!(loc.CloseAppDescription)" />
+
+    <!-- Icon of the installer dialogs and of the entry in Apps and Features (Settings > Apps). -->
+    <Icon Id="JiyueIcon.ico" SourceFile="$(var.IconFile)" />
+    <Property Id="ARPPRODUCTICON" Value="JiyueIcon.ico" />
+    <Property Id="ARPCOMMENTS" Value="!(loc.ProductComment)" />
+    <Property Id="ARPNOREPAIR" Value="1" />
+    <!-- Install folder of the previous install (written by CmpJiyueExe), so that a later uninstall or
+         repair without INSTALLFOLDER on the command line finds the files. -->
+    <Property Id="INSTALLFOLDER" Secure="yes">
+      <RegistrySearch Id="PreviousInstallFolder" Root="HKCU" Key="Software\Jiyue\Install"
+                      Name="InstallFolder" Type="directory" />
+    </Property>
+
+    <!-- WixUI_InstallDir with LicenseAgreementDlg skipped: Welcome -> InstallDir -> VerifyReady -> Finish. -->
+    <ui:WixUI Id="WixUI_InstallDir" InstallDirectory="INSTALLFOLDER" />
+    <UI>
+      <Publish Dialog="WelcomeDlg"
+               Control="Next"
+               Event="NewDialog"
+               Value="InstallDirDlg"
+               Order="2"
+               Condition="NOT Installed" />
+      <Publish Dialog="InstallDirDlg"
+               Control="Back"
+               Event="NewDialog"
+               Value="WelcomeDlg"
+               Order="2" />
+    </UI>
+
+    <Feature Id="Core"
+             Title="!(loc.FeatureCoreTitle)"
+             Description="!(loc.FeatureCoreDesc)"
+             Level="1"
+             AllowAbsent="no">
+      <ComponentRef Id="CmpJiyueExe" />
+      <ComponentRef Id="CmpStartMenu" />
+      <ComponentRef Id="CmpLicenseMit" />
+      <ComponentRef Id="CmpLicenseApache" />
+      <ComponentRef Id="CmpNotices" />
+    </Feature>
+
+    <Feature Id="DesktopShortcut"
+             Title="!(loc.FeatureDesktopTitle)"
+             Description="!(loc.FeatureDesktopDesc)"
+             Level="2">
+      <ComponentRef Id="CmpDesktop" />
+    </Feature>
+
+    <Feature Id="MarkdownVerb"
+             Title="!(loc.FeatureMarkdownTitle)"
+             Description="!(loc.FeatureMarkdownDesc)"
+             Level="2">
+      <ComponentRef Id="CmpMarkdownVerb" />
+    </Feature>
+
+    <!-- Folders -->
+    <StandardDirectory Id="LocalAppDataFolder">
+      <Directory Id="ProgramsFolderPerUser" Name="Programs">
+        <Directory Id="INSTALLFOLDER" Name="Jiyue" />
+      </Directory>
+    </StandardDirectory>
+
+    <StandardDirectory Id="ProgramMenuFolder">
+      <Directory Id="StartMenuFolderJiyue" Name="!(loc.StartMenuFolderName)" />
+    </StandardDirectory>
+
+    <StandardDirectory Id="DesktopFolder" />
+
+    <!-- Program files. -->
+    <!-- Per-user components use a HKCU registry key as key path (ICE38). Windows Installer removes
+         that registry value before the files, so the files are also listed in RemoveFile: otherwise
+         the component looks already gone and the .exe files stay behind. The Programs folder is
+         removed only when empty (RemoveFolder, ICE64). -->
+    <Component Id="CmpJiyueExe" Guid="{405BCFA7-4EEB-47F0-B332-19ADB47D5D0F}" Directory="INSTALLFOLDER" Bitness="always64">
+      <File Id="JiyueExe" Name="jiyue.exe" Source="$(var.JiyueExeSource)" KeyPath="no" />
+      <RemoveFile Id="RemoveJiyueExe" Directory="INSTALLFOLDER" Name="jiyue.exe" On="uninstall" />
+      <RemoveFolder Id="RemoveInstallFolder" Directory="INSTALLFOLDER" On="uninstall" />
+      <RemoveFolder Id="RemoveProgramsFolder" Directory="ProgramsFolderPerUser" On="uninstall" />
+      <!-- Remembers the install folder: with a registry key path, Windows Installer cannot find the
+           files from their location, so a later uninstall reads this value (see RegistrySearch). -->
+      <RegistryValue Root="HKCU" Key="Software\Jiyue\Install" Name="InstallFolder"
+                     Type="string" Value="[INSTALLFOLDER]" />
+      <RegistryValue Root="HKCU" Key="Software\Jiyue\Install" Name="ProgramFiles"
+                     Type="integer" Value="1" KeyPath="yes" />
+    </Component>
+
+    <!-- Licence and third-party notices, installed next to the program (feature Core). Because per-user
+         components use HKCU registry keys as their key paths (ICE38), RemoveFile is needed just like
+         CmpJiyueExe so uninstall removes these files and lets RemoveInstallFolder delete custom folders. -->
+    <Component Id="CmpLicenseMit" Guid="{26A6FEE9-C728-43A4-B22C-82FF631BE625}" Directory="INSTALLFOLDER" Bitness="always64">
+      <File Id="LicenseMit" Name="LICENSE-MIT" Source="$(var.LicenseMitSource)" KeyPath="no" />
+      <RemoveFile Id="RemoveLicenseMit" Directory="INSTALLFOLDER" Name="LICENSE-MIT" On="uninstall" />
+      <RegistryValue Root="HKCU" Key="Software\Jiyue\Install" Name="LicenseMit"
+                     Type="integer" Value="1" KeyPath="yes" />
+    </Component>
+    <Component Id="CmpLicenseApache" Guid="{0140F1E6-2AA6-4D0D-8517-83DA05DB3724}" Directory="INSTALLFOLDER" Bitness="always64">
+      <File Id="LicenseApache" Name="LICENSE-APACHE" Source="$(var.LicenseApacheSource)" KeyPath="no" />
+      <RemoveFile Id="RemoveLicenseApache" Directory="INSTALLFOLDER" Name="LICENSE-APACHE" On="uninstall" />
+      <RegistryValue Root="HKCU" Key="Software\Jiyue\Install" Name="LicenseApache"
+                     Type="integer" Value="1" KeyPath="yes" />
+    </Component>
+    <Component Id="CmpNotices" Guid="{E93E7E44-BD40-4899-98C2-C98473BF838B}" Directory="INSTALLFOLDER" Bitness="always64">
+      <File Id="ThirdPartyNotices" Name="THIRD_PARTY_NOTICES.md" Source="$(var.NoticesSource)" KeyPath="no" />
+      <RemoveFile Id="RemoveThirdPartyNotices" Directory="INSTALLFOLDER" Name="THIRD_PARTY_NOTICES.md" On="uninstall" />
+      <RegistryValue Root="HKCU" Key="Software\Jiyue\Install" Name="Notices"
+                     Type="integer" Value="1" KeyPath="yes" />
+    </Component>
+
+    <!-- Start Menu entry. The vault is the Documents\Jiyue folder; the app creates it on first run. -->
+    <Component Id="CmpStartMenu" Directory="StartMenuFolderJiyue" Bitness="always64">
+      <Shortcut Id="ShortcutStartMenu"
+                Name="!(loc.ShortcutName)"
+                Description="!(loc.ShortcutDescription)"
+                Target="[INSTALLFOLDER]jiyue.exe"
+                Arguments="--vault &quot;[PersonalFolder]Jiyue&quot;"
+                WorkingDirectory="INSTALLFOLDER"
+                Icon="JiyueIcon.ico" />
+      <RemoveFolder Id="RemoveStartMenuFolderJiyue" On="uninstall" />
+      <RegistryValue Root="HKCU" Key="Software\Jiyue\Install" Name="StartMenuShortcut"
+                     Type="integer" Value="1" KeyPath="yes" />
+    </Component>
+
+    <!-- Optional: desktop shortcut (feature DesktopShortcut, off by default). -->
+    <Component Id="CmpDesktop" Directory="DesktopFolder" Bitness="always64">
+      <Shortcut Id="ShortcutDesktop"
+                Name="!(loc.ShortcutName)"
+                Description="!(loc.ShortcutDescription)"
+                Target="[INSTALLFOLDER]jiyue.exe"
+                Arguments="--vault &quot;[PersonalFolder]Jiyue&quot;"
+                WorkingDirectory="INSTALLFOLDER"
+                Icon="JiyueIcon.ico" />
+      <RegistryValue Root="HKCU" Key="Software\Jiyue\Install" Name="DesktopShortcut"
+                     Type="integer" Value="1" KeyPath="yes" />
+    </Component>
+
+    <!--
+      Optional (feature MarkdownVerb, off by default): an "Open with" entry for .md files.
+      The default handler of .md is NOT changed: Jiyue is only added to the "Open with" list
+      (OpenWithProgids) and to the right-click menu (SystemFileAssociations verb).
+      jiyue.exe opens the clicked note: the file path passed as "%1" is resolved to its vault
+      (nearest ancestor with .jiyue or .obsidian, otherwise the file folder).
+    -->
+    <Component Id="CmpMarkdownVerb" Directory="INSTALLFOLDER" Bitness="always64">
+      <RegistryKey Root="HKCU" Key="Software\Classes\Jiyue.Markdown">
+        <RegistryValue Type="string" Value="!(loc.MarkdownProgIdName)" />
+        <RegistryKey Key="DefaultIcon">
+          <RegistryValue Type="string" Value="[INSTALLFOLDER]jiyue.exe,0" />
+        </RegistryKey>
+        <RegistryKey Key="shell\open\command">
+          <RegistryValue Type="string"
+                         Value="&quot;[INSTALLFOLDER]jiyue.exe&quot; --vault &quot;[PersonalFolder]Jiyue&quot; &quot;%1&quot;" />
+        </RegistryKey>
+      </RegistryKey>
+      <RegistryKey Root="HKCU" Key="Software\Classes\.md\OpenWithProgids">
+        <RegistryValue Name="Jiyue.Markdown" Type="string" Value="" />
+      </RegistryKey>
+      <RegistryKey Root="HKCU" Key="Software\Classes\SystemFileAssociations\.md\shell\JiyueOpen">
+        <RegistryValue Type="string" Value="!(loc.MarkdownVerbLabel)" />
+        <RegistryValue Name="Icon" Type="string" Value="[INSTALLFOLDER]jiyue.exe" />
+        <RegistryKey Key="command">
+          <RegistryValue Type="string"
+                         Value="&quot;[INSTALLFOLDER]jiyue.exe&quot; --vault &quot;[PersonalFolder]Jiyue&quot; &quot;%1&quot;" />
+        </RegistryKey>
+      </RegistryKey>
+      <RegistryValue Root="HKCU" Key="Software\Jiyue\Install" Name="MarkdownVerb"
+                     Type="integer" Value="1" KeyPath="yes" />
+    </Component>
+
+  </Package>
+</Wix>

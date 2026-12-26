@@ -1,0 +1,67 @@
+name: Install Linux apt packages (cached)
+description: Install apt packages while caching downloaded .deb archives via actions/cache.
+
+inputs:
+  packages:
+    description: Whitespace-separated list of apt packages to install
+    required: true
+
+runs:
+  using: composite
+  steps:
+    - id: meta
+      shell: bash
+      env:
+        PACKAGES: ${{ inputs.packages }}
+      run: |
+        set -euo pipefail
+        os_ver=$(. /etc/os-release && echo "${ID}-${VERSION_ID}")
+        pkg_hash=$(printf '%s\n' "$PACKAGES" | tr '[:space:]' '\n' | sed '/^$/d' | sort -u | sha256sum | awk '{print substr($1,1,16)}')
+        echo "os_ver=${os_ver}" >> "$GITHUB_OUTPUT"
+        echo "img_ver=${ImageVersion:-unknown}" >> "$GITHUB_OUTPUT"
+        echo "pkg_hash=${pkg_hash}" >> "$GITHUB_OUTPUT"
+
+    - id: apt_cache
+      uses: actions/cache@v6
+      with:
+        path: ~/.cache/apt-debs
+        key: apt-v2-${{ steps.meta.outputs.os_ver }}-${{ runner.arch }}-${{ steps.meta.outputs.pkg_hash }}-${{ steps.meta.outputs.img_ver }}
+
+    - name: Install packages
+      shell: bash
+      env:
+        PACKAGES: ${{ inputs.packages }}
+      run: |
+        set -euo pipefail
+        cache_dir="$HOME/.cache/apt-debs"
+        mkdir -p "$cache_dir/partial"
+
+        set -f
+        pkgs=()
+        for p in $PACKAGES; do
+          pkgs+=("$p")
+        done
+        set +f
+
+        for attempt in 1 2 3; do
+          if sudo apt-get update \
+            -o Acquire::Languages=none \
+            -o Acquire::Retries=5 \
+            -o Acquire::http::No-Cache=true \
+            -o Acquire::By-Hash=yes; then
+            break
+          fi
+          if [ "$attempt" -eq 3 ]; then
+            echo "apt-get update failed after 3 attempts" >&2
+            exit 1
+          fi
+          sudo rm -rf /var/lib/apt/lists/*
+          sleep 5
+        done
+        sudo env DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends \
+          -o APT::Sandbox::User=root \
+          -o APT::Keep-Downloaded-Packages=true \
+          -o Dir::Cache::archives="$cache_dir" \
+          "${pkgs[@]}"
+        sudo rm -rf "$cache_dir/partial" "$cache_dir/lock"
+        sudo chown -R "$(id -u):$(id -g)" "$cache_dir"
