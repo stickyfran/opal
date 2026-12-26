@@ -17,7 +17,7 @@ class JiyueBottomBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    const tabs = [
+    final tabs = [
       ('folder', tr('Bóveda', 'Vault')),
       ('calendar', tr('Capturas', 'Inbox')),
       ('search', tr('Buscar', 'Search')),

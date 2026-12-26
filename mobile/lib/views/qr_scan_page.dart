@@ -230,7 +230,7 @@ class _QrScanPageState extends State<QrScanPage> {
 
   @override
   Widget build(BuildContext context) {
-    const cam = JiyueThemeColors.ink;
+    final cam = JiyueThemeColors.ink;
     final colors = widget.colors;
     final ctrl = _controller;
 

@@ -80,12 +80,12 @@ class PlatformBridge {
     }
   }
 
-  static Future<bool> shareFile(String filePath, {String title = tr('Exportar nota', 'Export note')}) async {
+  static Future<bool> shareFile(String filePath, {String? title}) async {
     if (!Platform.isAndroid) return false;
     try {
       return await _platformChannel.invokeMethod<bool>('shareFile', <String, dynamic>{
             'filePath': filePath,
-            'title': title,
+            'title': title ?? tr('Exportar nota', 'Export note'),
           }) ??
           false;
     } on MissingPluginException {

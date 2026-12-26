@@ -4,15 +4,27 @@ import 'dart:io';
 import '../models/exported_config.dart';
 
 enum PolishStyle {
-  smart(tr('Pulido IA', 'Polish'), 'sparkles', tr('Mejora gramática y fluidez manteniendo Markdown', 'Fix grammar & flow while preserving Markdown')),
-  professional(tr('Profesional', 'Professional'), 'book-2', tr('Tono riguroso, claro y objetivo', 'Formal, precise, objective tone')),
-  casual(tr('Natural', 'Casual'), 'bulb', tr('Tono cercano, claro y expresivo', 'Friendly, clear, expressive tone')),
-  summarize(tr('Resumir', 'Summarize'), 'list', tr('Extrae ideas clave y tareas', 'Extract key points and action items'));
+  smart('sparkles'),
+  professional('book-2'),
+  casual('bulb'),
+  summarize('list');
 
-  final String label;
   final String icon;
-  final String description;
-  const PolishStyle(this.label, this.icon, this.description);
+  const PolishStyle(this.icon);
+
+  String get label => switch (this) {
+        PolishStyle.smart => tr('Pulido IA', 'Polish'),
+        PolishStyle.professional => tr('Profesional', 'Professional'),
+        PolishStyle.casual => tr('Natural', 'Casual'),
+        PolishStyle.summarize => tr('Resumir', 'Summarize'),
+      };
+
+  String get description => switch (this) {
+        PolishStyle.smart => tr('Mejora gramática y fluidez manteniendo Markdown', 'Fix grammar & flow while preserving Markdown'),
+        PolishStyle.professional => tr('Tono riguroso, claro y objetivo', 'Formal, precise, objective tone'),
+        PolishStyle.casual => tr('Tono cercano, claro y expresivo', 'Friendly, clear, expressive tone'),
+        PolishStyle.summarize => tr('Extrae ideas clave y tareas', 'Extract key points and action items'),
+      };
 }
 
 class AiService {
