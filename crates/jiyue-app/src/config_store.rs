@@ -457,20 +457,30 @@ pub fn startup_window(cx: &App, default_size: (f32, f32)) -> WindowBounds {
             _ => WindowBounds::Windowed(bounds),
         };
     }
-    WindowBounds::Windowed(Bounds::centered(
-        None,
-        size(px(default_size.0), px(default_size.1)),
-        cx,
-    ))
+    let fallback = Bounds::centered(None, size(px(default_size.0), px(default_size.1)), cx);
+    match saved.mode.as_str() {
+        "maximized" => WindowBounds::Maximized(fallback),
+        "fullscreen" => WindowBounds::Fullscreen(fallback),
+        _ => WindowBounds::Windowed(fallback),
+    }
 }
 
 /// Saves the window's place and size (called when the window is asked to close). Minimised
 /// windows report no usable size and are skipped.
 pub fn save_window(window: &Window) {
-    let (mode, bounds): (&str, Bounds<Pixels>) = match window.window_bounds() {
-        WindowBounds::Windowed(b) => ("windowed", b),
-        WindowBounds::Maximized(b) => ("maximized", b),
-        WindowBounds::Fullscreen(b) => ("fullscreen", b),
+    let bounds: Bounds<Pixels> = match window.window_bounds() {
+        WindowBounds::Windowed(b) | WindowBounds::Maximized(b) | WindowBounds::Fullscreen(b) => b,
+    };
+    let mode = if window.is_fullscreen() {
+        "fullscreen"
+    } else if window.is_maximized() {
+        "maximized"
+    } else {
+        match window.window_bounds() {
+            WindowBounds::Maximized(_) => "maximized",
+            WindowBounds::Fullscreen(_) => "fullscreen",
+            WindowBounds::Windowed(_) => "windowed",
+        }
     };
     let width = f32::from(bounds.size.width);
     let height = f32::from(bounds.size.height);

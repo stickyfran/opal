@@ -2415,7 +2415,7 @@ fn open_chooser(cx: &mut App, kind: ThemeKind) {
         }),
         app_id: Some("opal".to_string()),
         window_min_size: Some(size(px(640.0), px(480.0))),
-        window_decorations: cfg!(target_os = "linux").then_some(gpui::WindowDecorations::Client),
+        window_decorations: cfg!(target_os = "linux").then_some(gpui::WindowDecorations::Server),
         ..Default::default()
     };
     let _ = cx.open_window(options, move |_, cx| {
@@ -2486,11 +2486,10 @@ fn main() {
                 }),
                 app_id: Some("opal".to_string()),
                 window_min_size: Some(size(px(960.0), px(600.0))),
-                // Linux: the tab strip is the title bar, so the desktop's own bar is turned off.
-                // Windows and macOS keep their defaults (the native frame is kept or hidden by
-                // `appears_transparent`).
+                // Linux: use server-side decorations so KDE/GNOME provide native resize handles,
+                // borders, snapping/tiling, and maximize/minimize controls.
                 window_decorations: cfg!(target_os = "linux")
-                    .then_some(gpui::WindowDecorations::Client),
+                    .then_some(gpui::WindowDecorations::Server),
                 ..Default::default()
             };
             // The shortcut registry: read keymap.json, then bind the GPUI keys from it.
